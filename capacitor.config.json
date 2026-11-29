@@ -1,0 +1,6 @@
+{
+  "appId": "app.livestreamstudio.android",
+  "appName": "LiveStream Studio",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
