@@ -1,0 +1,27 @@
+name: Build Android
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm install
+      - run: |
+          mkdir www
+          cp *.html *.png *.jpg *.svg *.mp4 *.webmanifest sw.js www/ 2>/dev/null || true
+          cp -r dark www/ 2>/dev/null || true
+          cp "tour-poster (1).jpg" www/ 2>/dev/null || true
+      - run: npx cap add android
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiveStream-Studio-app
+          path: android/app/build/outputs/apk/debug/app-debug.apk
