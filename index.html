@@ -11356,7 +11356,18 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       + '<button id="tour-go" type="button" style="border:0;border-radius:30px;padding:15px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#f6d77a,#e0a93a);color:#1a1204">Get started</button></div>';
     document.body.appendChild(ov);
     const v = ov.querySelector("#tour-v");
-    const close = () => { mark(); open = false; try { v.pause(); } catch (e) { /* ignore */ } ov.remove(); };
+    /* Only the tour may play while it is open: silence every other video/audio (feed, loops, etc.). */
+    const held = new Set();
+    const quiet = () => { document.querySelectorAll("video,audio").forEach((m) => { if (m === v) return; if (!m.paused) { held.add(m); try { m.pause(); } catch (e) { /* ignore */ } } }); };
+    const onPlay = (e) => { const m = e.target; if (m && m !== v && (m.tagName === "VIDEO" || m.tagName === "AUDIO")) { held.add(m); try { m.pause(); } catch (x) { /* ignore */ } } };
+    document.addEventListener("play", onPlay, true);
+    quiet(); const qi = setInterval(quiet, 250);
+    const close = () => {
+      mark(); open = false; clearInterval(qi); document.removeEventListener("play", onPlay, true);
+      try { v.pause(); } catch (e) { /* ignore */ }
+      ov.remove();
+      held.forEach((m) => { try { if (m.isConnected && m.hasAttribute("autoplay")) m.play().catch(() => {}); } catch (e) { /* ignore */ } });
+    };
     ov.querySelector("#tour-skip").onclick = close;
     ov.querySelector("#tour-go").onclick = close;
     ov.querySelector("#tour-snd").onclick = (e) => { v.muted = !v.muted; e.currentTarget.textContent = v.muted ? "🔇" : "🔊"; if (v.paused) v.play().catch(() => {}); };
@@ -11371,7 +11382,11 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     v.addEventListener("ended", close);
     v.addEventListener("error", close);
     v.addEventListener("click", () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
-    const p = v.play(); if (p && p.catch) p.catch(() => { /* autoplay blocked: tap the video to play */ });
+    const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    const snd = ov.querySelector("#tour-snd");
+    const startPlay = () => { const p = v.play(); if (p && p.catch) p.catch(() => { if (!v.muted) { v.muted = true; snd.textContent = "🔇"; v.play().catch(() => {}); } }); };
+    if (native) { v.muted = false; snd.textContent = "🔊"; }
+    startPlay();
   }
   window.LS = window.LS || {};
   LS.showTour = show;
