@@ -11366,7 +11366,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       mark(); open = false; clearInterval(qi); document.removeEventListener("play", onPlay, true);
       try { v.pause(); } catch (e) { /* ignore */ }
       ov.remove();
-      held.forEach((m) => { try { if (m.isConnected && m.hasAttribute("autoplay")) m.play().catch(() => {}); } catch (e) { /* ignore */ } });
+      held.forEach((m) => { try { if (m.isConnected) m.play().catch(() => {}); } catch (e) { /* ignore */ } });
     };
     ov.querySelector("#tour-skip").onclick = close;
     ov.querySelector("#tour-go").onclick = close;
