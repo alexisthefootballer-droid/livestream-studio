@@ -19,6 +19,16 @@ jobs:
           cp -r dark www/ 2>/dev/null || true
           cp "tour-poster (1).jpg" www/ 2>/dev/null || true
       - run: npx cap add android
+      - run: |
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; s=${d##*:}
+            mkdir -p $RES/mipmap-$n
+            convert icon-maskable-512.png -resize ${s}x${s} $RES/mipmap-$n/ic_launcher.png
+            convert icon-maskable-512.png -resize ${s}x${s} -alpha set \( +clone -channel A -evaluate set 0 +channel -fill white -draw "circle $((s/2)),$((s/2)) $((s/2)),0" \) -compose DstIn -composite $RES/mipmap-$n/ic_launcher_round.png
+            rm -f $RES/mipmap-$n/ic_launcher_foreground.png
+          done
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
