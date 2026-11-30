@@ -20,15 +20,26 @@ jobs:
           cp "tour-poster (1).jpg" www/ 2>/dev/null || true
       - run: npx cap add android
       - run: |
-          RES=android/app/src/main/res
-          rm -rf $RES/mipmap-anydpi-v26
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${d%%:*}; s=${d##*:}
-            mkdir -p $RES/mipmap-$n
-            convert icon-maskable-512.png -resize ${s}x${s} $RES/mipmap-$n/ic_launcher.png
-            convert icon-maskable-512.png -resize ${s}x${s} -alpha set \( +clone -channel A -evaluate set 0 +channel -fill white -draw "circle $((s/2)),$((s/2)) $((s/2)),0" \) -compose DstIn -composite $RES/mipmap-$n/ic_launcher_round.png
-            rm -f $RES/mipmap-$n/ic_launcher_foreground.png
-          done
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          import os, shutil
+          res = "android/app/src/main/res"
+          shutil.rmtree(res + "/mipmap-anydpi-v26", ignore_errors=True)
+          src = Image.open("icon-maskable-512.png").convert("RGBA")
+          for n, s in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+              d = res + "/mipmap-" + n
+              os.makedirs(d, exist_ok=True)
+              im = src.resize((s, s), Image.LANCZOS)
+              im.save(d + "/ic_launcher.png")
+              m = Image.new("L", (s * 4, s * 4), 0)
+              ImageDraw.Draw(m).ellipse((0, 0, s * 4 - 1, s * 4 - 1), fill=255)
+              m = m.resize((s, s), Image.LANCZOS)
+              r = im.copy(); r.putalpha(m)
+              r.save(d + "/ic_launcher_round.png")
+              fg = d + "/ic_launcher_foreground.png"
+              if os.path.exists(fg): os.remove(fg)
+          PY
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
