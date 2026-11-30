@@ -754,7 +754,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
   /* Big-gift reactions: full-screen animations built from emoji (original, no TikTok artwork).
      Gifts not listed here and not in the Basic group get a small "pop". Basic gifts keep floating icons. */
   LS.GIFT_FX = {
-    "Lion": { k: "lion", sfx: "roar", icon: "🦁", tint: "#ffb300", extra: ["✨", "🔥", "⭐"] },
+    "Lion": { k: "lionsvg", sfx: "launch", icon: "🦁", tint: "#ffb300", extra: ["✨", "🔥", "⭐"] },
     "Dragon": { k: "dragon", sfx: "dragon", icon: "🐉", tint: "#ff3d00" },
     "Phoenix": { k: "rise", icon: "🔥", tint: "#ff6d00", trail: "✨" },
     "Falcon": { k: "fly", icon: "🦅", tint: "#4fc3f7", trail: "💨", diag: true },
@@ -907,7 +907,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       r.animate([{ transform: "scale(.3)", opacity: 0.9 }, { transform: "scale(5)", opacity: 0 }], { duration: 1000, easing: "ease-out", fill: "forwards" });
       setTimeout(() => r.remove(), 1100);
     };
-    const DUR = { pop: 3200, roar: 3400, fly: cfg.slow ? 5200 : 3800, rise: 3400, drop: 3400, launch: 2600, swirl: 4200, rain: 3800, jets: 3600, run: 3800, lion: 5400, dragon: 6000, rocketx: 5200, galaxyx: 5800, epic: 6200 };
+    const DUR = { pop: 3200, roar: 3400, fly: cfg.slow ? 5200 : 3800, rise: 3400, drop: 3400, launch: 2600, swirl: 4200, rain: 3800, jets: 3600, run: 3800, lion: 5400, dragon: 6000, rocketx: 5200, galaxyx: 5800, epic: 6200, lionsvg: 6800 };
     const dur = small ? 2400 : DUR[cfg.k] || 3200;
     LS.sfx(cfg.sfx || (small ? "pop" : cfg.k), who === "You" ? 1 : 0.4);
     if (cfg.shake) shake(900);
@@ -939,6 +939,105 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
 
     const cx = W / 2;
     switch (cfg.k) {
+      case "lionsvg": {
+        /* A drawn lion: runs in from the right, skids to the middle, then rears up and roars. */
+        const svgW = Math.min(W * 1.08, 560), svgH = svgW * 0.66, cyL = H * 0.44;
+        const el$ = (css) => { const d = document.createElement("div"); d.style.cssText = css; layer.appendChild(d); return d; };
+        const vg = el$("position:absolute;inset:0;background:radial-gradient(circle at 50% 45%, transparent 0%, rgba(0,0,0,.78) 100%)");
+        vg.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: dur, fill: "forwards" });
+        const rs = Math.max(W, H) * 1.8;
+        const rays = el$(`left:${cx}px;top:${cyL}px;width:${rs}px;height:${rs}px;background:repeating-conic-gradient(rgba(255,190,40,.7) 0 6deg, transparent 6deg 16deg);position:absolute`);
+        rays.className = "gfx-rays";
+        rays.animate([{ transform: "translate(-50%,-50%) rotate(0deg)", opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 0.85, offset: 0.46 }, { opacity: 0.85, offset: 0.84 }, { transform: "translate(-50%,-50%) rotate(180deg)", opacity: 0 }], { duration: dur, fill: "forwards" });
+        const wrap = el$(`position:absolute;left:${(W - svgW) / 2}px;top:${cyL - svgH / 2}px;width:${svgW}px;height:${svgH}px;will-change:transform,opacity;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))`);
+        wrap.innerHTML = `<svg viewBox="0 0 400 264" width="${svgW}" height="${svgH}" style="overflow:visible">
+          <defs>
+            <radialGradient id="lbody" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f6b955"/><stop offset="1" stop-color="#d98a22"/></radialGradient>
+            <radialGradient id="lmane" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#b8631f"/><stop offset="1" stop-color="#6a300c"/></radialGradient>
+          </defs>
+          <ellipse cx="200" cy="246" rx="140" ry="11" fill="#000" opacity=".28"/>
+          <g id="lbob">
+            <g id="ltail" style="transform-box:fill-box;transform-origin:0% 100%"><path d="M300 132 C348 116 374 84 362 48" fill="none" stroke="#e39a2f" stroke-width="11" stroke-linecap="round"/><ellipse cx="362" cy="42" rx="15" ry="21" fill="#6a300c"/></g>
+            <g class="lleg" data-ph="0.5" style="transform-box:fill-box;transform-origin:50% 8%"><g transform="translate(292,168)"><rect x="-11" y="0" width="22" height="64" rx="11" fill="#c27a1c"/><ellipse cx="-3" cy="68" rx="17" ry="9" fill="#a8610f"/></g></g>
+            <g class="lleg" data-ph="0" style="transform-box:fill-box;transform-origin:50% 8%"><g transform="translate(138,170)"><rect x="-11" y="0" width="22" height="62" rx="11" fill="#c27a1c"/><ellipse cx="-3" cy="66" rx="17" ry="9" fill="#a8610f"/></g></g>
+            <path d="M118 128 C118 82 184 84 236 88 C292 92 316 108 312 150 C308 192 250 202 200 200 C150 200 116 180 118 128Z" fill="url(#lbody)"/>
+            <path d="M150 188 C190 206 258 206 296 186 C280 208 200 218 150 188Z" fill="#f3d08c" opacity=".85"/>
+            <g class="lleg" data-ph="0" style="transform-box:fill-box;transform-origin:50% 8%"><g transform="translate(272,172)"><rect x="-12" y="0" width="24" height="64" rx="12" fill="#e39a2f"/><ellipse cx="-3" cy="68" rx="18" ry="10" fill="#c27a1c"/></g></g>
+            <g class="lleg" data-ph="0.5" style="transform-box:fill-box;transform-origin:50% 8%"><g transform="translate(160,174)"><rect x="-12" y="0" width="24" height="62" rx="12" fill="#e39a2f"/><ellipse cx="-3" cy="66" rx="18" ry="10" fill="#c27a1c"/></g></g>
+            <g id="lhead" style="transform-box:view-box;transform-origin:92px 150px">
+              <g id="lmane" style="transform-box:fill-box;transform-origin:50% 55%">
+                <circle cx="96" cy="124" r="64" fill="url(#lmane)"/>
+                ${Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return `<circle cx="${(96 + Math.cos(a) * 58).toFixed(1)}" cy="${(124 + Math.sin(a) * 58).toFixed(1)}" r="19" fill="${i % 2 ? "#8a4513" : "#a05618"}"/>`; }).join("")}
+                <circle cx="96" cy="124" r="52" fill="#9a4f15"/>
+              </g>
+              <circle cx="62" cy="86" r="15" fill="#e39a2f"/><circle cx="62" cy="86" r="8" fill="#f4a8a0"/>
+              <circle cx="130" cy="86" r="15" fill="#e39a2f"/><circle cx="130" cy="86" r="8" fill="#f4a8a0"/>
+              <circle cx="96" cy="126" r="43" fill="url(#lbody)"/>
+              <ellipse cx="96" cy="144" rx="27" ry="21" fill="#f8dca0"/>
+              <g id="ljawin" style="transform-box:fill-box;transform-origin:50% 0%;transform:scaleY(0.05)"><ellipse cx="96" cy="156" rx="21" ry="20" fill="#7a1010"/><ellipse cx="96" cy="168" rx="12" ry="7" fill="#e8566a"/></g>
+              <g id="lchin" style="transform-box:fill-box;transform-origin:50% 0%"><path d="M76 152 Q96 168 116 152 Q96 160 76 152Z" fill="#f2cf8c"/></g>
+              <path d="M86 150 L90 160 L94 150Z" fill="#fff"/><path d="M98 150 L102 160 L106 150Z" fill="#fff"/>
+              <path d="M88 134 L104 134 L96 144Z" fill="#3a1d0d"/>
+              <path id="lmouth" d="M96 144 L96 150 M96 150 Q86 158 78 150 M96 150 Q106 158 114 150" fill="none" stroke="#3a1d0d" stroke-width="3" stroke-linecap="round"/>
+              <g id="leyes" style="transform-box:fill-box;transform-origin:50% 50%"><circle cx="78" cy="116" r="7" fill="#2a160a"/><circle cx="114" cy="116" r="7" fill="#2a160a"/><circle cx="80" cy="114" r="2.4" fill="#fff"/><circle cx="116" cy="114" r="2.4" fill="#fff"/></g>
+              <path d="M66 104 Q78 98 88 106 M104 106 Q114 98 126 104" fill="none" stroke="#6a300c" stroke-width="4" stroke-linecap="round" id="lbrows"/>
+            </g>
+          </g>
+        </svg>`;
+        const q = (sel) => wrap.querySelector(sel);
+        const legs = Array.from(wrap.querySelectorAll(".lleg"));
+        /* gallop */
+        const runMs = dur * 0.4;
+        wrap.animate([{ transform: `translateX(${W * 0.75 + svgW / 2}px) scale(.9)` }, { transform: "translateX(0) scale(1)" }], { duration: runMs, easing: "cubic-bezier(.15,.75,.3,1)", fill: "both" });
+        const legAnims = legs.map((l) => l.animate([{ transform: "rotate(-42deg)" }, { transform: "rotate(42deg)" }, { transform: "rotate(-42deg)" }], { duration: 300, iterations: Infinity, delay: -Number(l.dataset.ph) * 300 }));
+        const bob = q("#lbob").animate([{ transform: "translateY(0)" }, { transform: "translateY(-9px)" }, { transform: "translateY(0)" }], { duration: 150, iterations: Infinity });
+        const tail = q("#ltail").animate([{ transform: "rotate(-14deg)" }, { transform: "rotate(14deg)" }, { transform: "rotate(-14deg)" }], { duration: 300, iterations: Infinity });
+        const mane = q("#lmane").animate([{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 300, iterations: Infinity });
+        /* dust behind the feet while running */
+        const t0r = performance.now();
+        const dustIv = setInterval(() => {
+          if (!layer.isConnected || performance.now() - t0r > runMs) return clearInterval(dustIv);
+          const p = Math.min(1, (performance.now() - t0r) / runMs), ex = 1 - Math.pow(1 - p, 3);
+          const x = (W * 0.75 + svgW / 2) * (1 - ex) + cx + svgW * 0.3;
+          const d = el$(`position:absolute;left:${x}px;top:${cyL + svgH * 0.38}px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle, rgba(230,200,150,.9), rgba(230,200,150,0));`);
+          d.animate([{ transform: "scale(.4)", opacity: 0.9 }, { transform: `translate(${rnd(20, 70)}px,${rnd(-30, -6)}px) scale(${rnd(1.6, 2.6)})`, opacity: 0 }], { duration: 700, fill: "forwards" });
+          setTimeout(() => d.remove(), 760);
+        }, 55);
+        /* stop + roar */
+        const tStop = runMs;
+        setTimeout(() => {
+          legAnims.forEach((a) => a.cancel()); bob.cancel(); tail.cancel(); mane.cancel();
+          legs.forEach((l, i) => l.animate([{ transform: "rotate(30deg)" }, { transform: `rotate(${i % 2 ? -4 : 6}deg)` }], { duration: 260, easing: "ease-out", fill: "forwards" }));
+          q("#ltail").animate([{ transform: "rotate(-14deg)" }, { transform: "rotate(10deg)" }, { transform: "rotate(-6deg)" }], { duration: 900, fill: "forwards" });
+          for (let i = 0; i < 6; i++) { const d = el$(`position:absolute;left:${cx + svgW * 0.1 + rnd(-30, 80)}px;top:${cyL + svgH * 0.4}px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle, rgba(230,200,150,.9), rgba(230,200,150,0))`); d.animate([{ transform: "scale(.5)", opacity: 0.9 }, { transform: `translate(${rnd(30, 120)}px,${rnd(-40, -8)}px) scale(2.4)`, opacity: 0 }], { duration: 800, fill: "forwards" }); setTimeout(() => d.remove(), 850); }
+          shake(300);
+        }, tStop);
+        const roar = (label, big) => {
+          const head = q("#lhead"), jaw = q("#ljawin"), chin = q("#lchin"), mouth = q("#lmouth"), brows = q("#lbrows");
+          mouth.style.opacity = 0;
+          head.animate([{ transform: "rotate(0deg) scale(1)" }, { transform: `rotate(${big ? -16 : -11}deg) scale(${big ? 1.22 : 1.14})`, offset: 0.18 }, { transform: `rotate(${big ? -16 : -11}deg) scale(${big ? 1.22 : 1.14})`, offset: 0.78 }, { transform: "rotate(0deg) scale(1)" }], { duration: 1500, fill: "forwards" });
+          jaw.animate([{ transform: "scaleY(.05)" }, { transform: "scaleY(1.25)", offset: 0.18 }, { transform: "scaleY(1.05)", offset: 0.3 }, { transform: "scaleY(1.25)", offset: 0.5 }, { transform: "scaleY(1.1)", offset: 0.78 }, { transform: "scaleY(.05)" }], { duration: 1500, fill: "forwards" }).onfinish = () => { mouth.style.opacity = 1; };
+          chin.animate([{ transform: "translateY(0)" }, { transform: "translateY(20px)", offset: 0.18 }, { transform: "translateY(16px)", offset: 0.4 }, { transform: "translateY(20px)", offset: 0.55 }, { transform: "translateY(18px)", offset: 0.78 }, { transform: "translateY(0)" }], { duration: 1500, fill: "forwards" });
+          brows.animate([{ transform: "translateY(0)" }, { transform: "translateY(5px)", offset: 0.18 }, { transform: "translateY(5px)", offset: 0.78 }, { transform: "translateY(0)" }], { duration: 1500, fill: "forwards" });
+          wrap.animate([{ transform: "scale(1)" }, { transform: `scale(${big ? 1.12 : 1.07})`, offset: 0.18 }, { transform: `scale(${big ? 1.12 : 1.07})`, offset: 0.78 }, { transform: "scale(1)" }], { duration: 1500, fill: "forwards" });
+          LS.sfx("roar", who === "You" ? 1 : 0.4);
+          shake(big ? 900 : 700);
+          const flash = el$("position:absolute;inset:0;background:#fff;opacity:0");
+          flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 260, fill: "forwards" }); setTimeout(() => flash.remove(), 300);
+          [0, 150, 300].forEach((d, i) => setTimeout(() => ring(cx - svgW * 0.14, cyL - svgH * 0.06, i % 2 ? "#fff" : cfg.tint), d));
+          const t = el$(`position:absolute;left:50%;top:${cyL + svgH * 0.5 + 24}px;font-weight:900;font-size:${Math.round(Math.min(76, (W * 0.9) / (label.length * 0.78)))}px;letter-spacing:2px;color:#fff;white-space:nowrap;text-shadow:0 6px 0 #b36b00, 0 0 34px #ffb300`);
+          t.textContent = label;
+          t.animate([{ transform: "translate(-50%,-50%) scale(0) rotate(-6deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.45) rotate(-3deg)", opacity: 1, offset: 0.2 }, { transform: "translate(-50%,-50%) scale(1) rotate(-2deg)", opacity: 1, offset: 0.34 }, { transform: "translate(-50%,-50%) scale(1.06) rotate(-2deg)", opacity: 1, offset: 0.8 }, { transform: "translate(-50%,-50%) scale(1.3)", opacity: 0 }], { duration: 1500, fill: "forwards" });
+          setTimeout(() => t.remove(), 1600);
+          burst(cx, cyL, cfg.extra, big ? 34 : 24, W * 0.6, 38);
+        };
+        setTimeout(() => roar("ROARRR!", false), tStop + 450);
+        setTimeout(() => roar("ROARRRR!!", true), tStop + 2250);
+        /* leave */
+        setTimeout(() => wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" }), dur - 700);
+        title0: { const tt = el$(`position:absolute;left:50%;top:${H * 0.14}px;font-weight:900;font-size:${Math.min(40, W * 0.1)}px;letter-spacing:3px;color:#fff;white-space:nowrap;text-shadow:0 3px 0 #b36b00,0 0 22px #ffb300`); tt.textContent = `${who === "You" ? "YOU" : who.toUpperCase()} SENT LION`; tt.animate([{ transform: "translate(-50%,-50%) scale(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.15)", opacity: 1, offset: 0.1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.2 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: dur, fill: "forwards" }); }
+        break;
+      }
       case "lion": {
         const cy = H * 0.42, sz = W * 0.72;
         const vg = document.createElement("div");
