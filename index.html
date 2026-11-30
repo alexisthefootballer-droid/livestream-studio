@@ -772,8 +772,41 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     "Confetti": { k: "rain", icon: "🎊", small: true, count: 18, glyphs: ["🎊", "🎉", "✨", "🎈"] },
   };
 
+  /* Automatic effect for every gift that has no hand-made one: style comes from the gift's look, size from its price. */
+  LS.autoFx = function (g) {
+    if (g.group === "Basic") return null;
+    const e = g.icon, n = g.name, c = g.cost || 1;
+    const hash = Array.from(n).reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    const TINTS = ["#ff4081", "#7c4dff", "#00e5ff", "#ffab00", "#69f0ae", "#ff6e40", "#40c4ff", "#e040fb", "#ffd740", "#ff5252"];
+    const tint = TINTS[hash % TINTS.length];
+    const has = (list) => list.some((x) => e.indexOf(x) >= 0);
+    const hearts = has(["💕", "💖", "💗", "❤", "💘", "😘", "🥰", "💌", "🌹"]);
+    const music = has(["🎶", "🎵", "🎸", "🥁", "🎷", "🎤", "🎼", "🔔", "🪘", "🪈", "📻", "🎹", "🎺", "🪕"]);
+    const flyer = has(["🦅", "🦢", "🕊", "🦋", "🐦", "🦇", "✈", "🧚", "🧝", "🐝", "🦉"]);
+    const runner = has(["🐕", "🐴", "🐱", "🐹", "🐌", "🐄", "🐔", "🐧", "🦀", "🐸", "🐙", "🚗", "🏍", "🚂", "🚌", "🐯", "🐼", "🐻", "🦊", "🐵", "🐘", "⚽"]);
+    const trail = hearts ? "💕" : music ? "🎵" : flyer ? "✨" : runner ? "💨" : "✨";
+    const extra = hearts ? ["💖", "💕", "✨"] : music ? ["🎶", "🎵", "✨"] : flyer ? ["✨", "🌟"] : ["✨", "⭐", "🎊"];
+    const glyphs = [e, e, trail, extra[0]];
+    if (c < 100) return { k: "pop", small: true, extra: [extra[0], extra[1]] };
+    if (c < 500) {
+      if (flyer) return { k: "fly", tint, trail, slow: false, diag: hash % 2 === 0 };
+      if (runner) return { k: "run", tint, trail };
+      if (music || hearts) return { k: "rain", small: true, count: 16, glyphs, tint };
+      return { k: "pop", tint, extra };
+    }
+    if (c < 2000) {
+      if (flyer) return { k: "fly", tint, trail, slow: true, wave: true, shake: false };
+      if (runner) return { k: "run", tint, trail, shake: false };
+      if (hearts) return { k: "swirl", tint, orbit: ["❤️", "💖", "💕"] };
+      if (music) return { k: "swirl", tint, orbit: ["🎶", "🎵", "🎼"] };
+      return { k: hash % 2 ? "drop" : "rise", tint, extra, trail };
+    }
+    if (c < 10000) return { k: "rise", tint, trail, still: hash % 2 === 0, shake: true, sfx: "burst" };
+    return { k: "swirl", tint, orbit: [e, "✨", "🌟", extra[0]], shake: true, sfx: "burst" };
+  };
+
   LS.giftFx = function (root, g, who) {
-    const cfg = LS.GIFT_FX[g.name] || (g.group === "Basic" ? null : { k: "pop", small: true, extra: ["✨"] });
+    const cfg = LS.GIFT_FX[g.name] || LS.autoFx(g);
     if (root && who === "You") LS.combo(root, g);
     if (!cfg || !root) {
       if (who === "You") LS.sfx("tick", 0.8);
@@ -836,6 +869,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     const DUR = { pop: 3200, roar: 3400, fly: cfg.slow ? 5200 : 3800, rise: 3400, drop: 3400, launch: 2600, swirl: 4200, rain: 3800, jets: 3600, run: 3800, lion: 5400, dragon: 6000, rocketx: 5200, galaxyx: 5800 };
     const dur = small ? 2400 : DUR[cfg.k] || 3200;
     LS.sfx(cfg.sfx || (small ? "pop" : cfg.k), who === "You" ? 1 : 0.4);
+    if (cfg.shake) shake(900);
     const trailer = (emoji, posAt, every, life, sz, delay = 0) => {
       const t0 = performance.now() + delay;
       const iv = setInterval(() => {
