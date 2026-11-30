@@ -842,8 +842,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       if (music) return { k: "swirl", tint, orbit: ["🎶", "🎵", "🎼"] };
       return { k: hash % 2 ? "drop" : "rise", tint, extra, trail };
     }
-    if (c < 10000) return { k: "rise", tint, trail, still: hash % 2 === 0, shake: true, sfx: "burst" };
-    return { k: "swirl", tint, orbit: [e, "✨", "🌟", extra[0]], shake: true, sfx: "burst" };
+    const v = flyer || runner || has(["🚀", "🏍", "🚗", "🚂", "🚌", "🛸", "🏎"]) ? "flight" : hearts ? "hearts" : music ? "fireworks" : ["legend", "portal", "fireworks"][hash % 3];
+    return { k: "epic", v, tint, extra: ["✨", "⭐", "🌟", ...extra], orbit: hearts ? ["❤️", "💖", "💕", "💗"] : null, cine: c >= 10000, shake: true, sfx: c >= 10000 ? "dragon" : "burst" };
   };
 
   LS.giftFx = function (root, g, who) {
@@ -907,7 +907,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       r.animate([{ transform: "scale(.3)", opacity: 0.9 }, { transform: "scale(5)", opacity: 0 }], { duration: 1000, easing: "ease-out", fill: "forwards" });
       setTimeout(() => r.remove(), 1100);
     };
-    const DUR = { pop: 3200, roar: 3400, fly: cfg.slow ? 5200 : 3800, rise: 3400, drop: 3400, launch: 2600, swirl: 4200, rain: 3800, jets: 3600, run: 3800, lion: 5400, dragon: 6000, rocketx: 5200, galaxyx: 5800 };
+    const DUR = { pop: 3200, roar: 3400, fly: cfg.slow ? 5200 : 3800, rise: 3400, drop: 3400, launch: 2600, swirl: 4200, rain: 3800, jets: 3600, run: 3800, lion: 5400, dragon: 6000, rocketx: 5200, galaxyx: 5800, epic: 6200 };
     const dur = small ? 2400 : DUR[cfg.k] || 3200;
     LS.sfx(cfg.sfx || (small ? "pop" : cfg.k), who === "You" ? 1 : 0.4);
     if (cfg.shake) shake(900);
@@ -1129,6 +1129,117 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
           }, dur * fr)
         );
         setTimeout(() => { burst(cx, cy, ["✨", "⭐", "💫", "🌟"], 30, W * 0.6, 36); ring(cx, cy, "#fff"); }, dur * 0.85);
+        break;
+      }
+      case "epic": {
+        const cy = H * 0.42, sz = W * 0.8;
+        const T = cfg.tint || "#ffb300";
+        const el$ = (css, parent) => { const d = document.createElement("div"); d.style.cssText = css; (parent || layer).appendChild(d); return d; };
+        const fade = (el, a = 0.12, b = 0.85, peak = 1) => el.animate([{ opacity: 0 }, { opacity: peak, offset: a }, { opacity: peak, offset: b }, { opacity: 0 }], { duration: dur, fill: "forwards" });
+        /* dark vignette so the scene pops */
+        fade(el$("position:absolute;inset:0;background:radial-gradient(circle at 50% 42%, transparent 0%, rgba(0,0,0,.78) 100%)"));
+        /* cinematic bars for the very biggest gifts */
+        if (cfg.cine) {
+          const bh = H * 0.1;
+          const t = el$(`position:absolute;left:0;right:0;top:0;height:${bh}px;background:#000`);
+          const b = el$(`position:absolute;left:0;right:0;bottom:0;height:${bh}px;background:#000`);
+          t.animate([{ transform: `translateY(-${bh}px)` }, { transform: "translateY(0)", offset: 0.1 }, { transform: "translateY(0)", offset: 0.9 }, { transform: `translateY(-${bh}px)` }], { duration: dur, fill: "forwards" });
+          b.animate([{ transform: `translateY(${bh}px)` }, { transform: "translateY(0)", offset: 0.1 }, { transform: "translateY(0)", offset: 0.9 }, { transform: `translateY(${bh}px)` }], { duration: dur, fill: "forwards" });
+        }
+        /* spinning light rays in the gift's colour */
+        const rs = Math.max(W, H) * 1.8;
+        const rays = el$(`left:${cx}px;top:${cy}px;width:${rs}px;height:${rs}px;background:repeating-conic-gradient(${T}cc 0 6deg, transparent 6deg 16deg)`);
+        rays.className = "gfx-rays";
+        rays.animate([{ transform: "translate(-50%,-50%) rotate(0deg)", opacity: 0 }, { opacity: 0.85, offset: 0.12 }, { opacity: 0.85, offset: 0.82 }, { transform: "translate(-50%,-50%) rotate(220deg)", opacity: 0 }], { duration: dur, fill: "forwards" });
+        const glow = (sp) => { sp.style.filter = `drop-shadow(0 0 ${Math.round(W * 0.08)}px ${T}) drop-shadow(0 8px 24px rgba(0,0,0,.5))`; return sp; };
+        /* big floating title */
+        const title = (txt, y, size) => {
+          const t = el$(`position:absolute;left:50%;top:${y}px;font-weight:900;font-size:${size}px;letter-spacing:2px;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 4px 0 ${T}, 0 0 28px ${T};text-transform:uppercase;max-width:96%`);
+          t.textContent = txt;
+          t.animate([{ transform: "translate(-50%,-50%) scale(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.25)", opacity: 1, offset: 0.12 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.2 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.85 }, { transform: "translate(-50%,-50%) scale(1.1)", opacity: 0 }], { duration: dur, fill: "forwards" });
+          return t;
+        };
+        const fw = (x, y, n = 26) => {
+          const colors = [T, "#ffffff", "#ffe082", "#ff80ab", "#80d8ff"];
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2, d = rnd(W * 0.16, W * 0.34), col = pickOf(colors);
+            const dot = el$(`position:absolute;left:${x}px;top:${y}px;width:9px;height:9px;border-radius:50%;background:${col};box-shadow:0 0 10px ${col}`);
+            dot.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d + 30}px) scale(.3)`, opacity: 0 }], { duration: rnd(900, 1400), easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" });
+            setTimeout(() => dot.remove(), 1500);
+          }
+          ring(x, y, T);
+        };
+        const v = cfg.v || "legend";
+        if (v === "flight") {
+          /* the gift screams across the screen twice, leaving a sonic streak */
+          const gs = W * 0.62;
+          for (let pass = 0; pass < 2; pass++) {
+            const start = dur * (0.12 + pass * 0.34), len = dur * 0.34;
+            const y0 = H * (pass ? 0.62 : 0.28), y1 = H * (pass ? 0.34 : 0.56), dir = pass ? -1 : 1;
+            const sp = glow(sprite(icon, gs));
+            sp.animate(frames((p) => [dir > 0 ? -gs + p * (W + 2 * gs) : W + gs - p * (W + 2 * gs), y0 + (y1 - y0) * p, 1 + Math.sin(p * Math.PI) * 0.25, dir > 0 ? -8 : 8, 1], 30, gs), { duration: len, delay: start, fill: "both" });
+            for (let k = 0; k < 7; k++) {
+              const ln = el$(`position:absolute;height:${rnd(3, 7)}px;width:${W * rnd(0.4, 0.8)}px;top:${y0 + (y1 - y0) * 0.5 + rnd(-gs * 0.4, gs * 0.4)}px;left:0;background:linear-gradient(${dir > 0 ? "90deg" : "270deg"}, transparent, #fff, ${T});border-radius:4px;opacity:0`);
+              ln.animate([{ transform: `translateX(${dir > 0 ? -W : W}px)`, opacity: 0.9 }, { transform: `translateX(${dir > 0 ? W : -W}px)`, opacity: 0 }], { duration: len * 0.7, delay: start + k * 40, fill: "both" });
+            }
+            setTimeout(() => { shake(500); ring(cx, (y0 + y1) / 2, T); }, start + len * 0.45);
+          }
+          title(g.name, H * 0.2, Math.min(52, W * 0.13));
+          setTimeout(() => { burst(cx, H * 0.45, cfg.extra || ["✨", "⭐"], 30, W * 0.6, 36); fw(cx, H * 0.45); }, dur * 0.8);
+        } else if (v === "fireworks") {
+          const sp = glow(sprite(icon, sz * 0.8));
+          sp.animate(frames((p) => [cx, cy, (p < 0.14 ? p / 0.14 * 1.2 : 1.2 - Math.min(0.2, (p - 0.14) * 1.2)) + Math.sin(p * 24) * 0.02, Math.sin(p * 14) * 3, p > 0.88 ? 1 - (p - 0.88) / 0.12 : 1], 80, sz * 0.8), { duration: dur, fill: "forwards" });
+          const t0 = performance.now();
+          const iv = setInterval(() => {
+            if (!layer.isConnected || performance.now() - t0 > dur * 0.82) return clearInterval(iv);
+            fw(rnd(W * 0.12, W * 0.88), rnd(H * 0.14, H * 0.62), 22);
+            LS.sfx("pop", who === "You" ? 0.5 : 0.2);
+          }, 330);
+          title(g.name, H * 0.74, Math.min(48, W * 0.12));
+        } else if (v === "portal") {
+          for (let i = 0; i < 6; i++) {
+            const r = el$(`position:absolute;left:${cx}px;top:${cy}px;width:${W * 1.2}px;height:${W * 1.2}px;margin:${-W * 0.6}px 0 0 ${-W * 0.6}px;border-radius:50%;border:5px solid ${i % 2 ? "#fff" : T};box-shadow:0 0 22px ${T}`);
+            r.animate([{ transform: "scale(1.4)", opacity: 0 }, { opacity: 0.9, offset: 0.4 }, { transform: "scale(0.08)", opacity: 0 }], { duration: 1300, delay: i * 190, fill: "both" });
+          }
+          const sp = glow(sprite(icon, sz * 0.85));
+          sp.animate(frames((p) => [cx, cy, p < 0.2 ? 0.05 : p < 0.34 ? 0.05 + ((p - 0.2) / 0.14) * 1.25 : 1.25 - Math.min(0.2, (p - 0.34) * 0.5) + Math.sin(p * 20) * 0.02, p < 0.34 ? (p / 0.34) * 360 : 0, p > 0.88 ? 1 - (p - 0.88) / 0.12 : 1], 90, sz * 0.85), { duration: dur, fill: "forwards" });
+          setTimeout(() => { burst(cx, cy, cfg.extra || ["✨", "⭐", "💫"], 36, W * 0.7, 38); ring(cx, cy, "#fff"); shake(700); }, dur * 0.32);
+          setTimeout(() => fw(cx - W * 0.3, cy - H * 0.12, 20), dur * 0.5);
+          setTimeout(() => fw(cx + W * 0.3, cy - H * 0.1, 20), dur * 0.58);
+          title(g.name, H * 0.72, Math.min(48, W * 0.12));
+        } else if (v === "hearts") {
+          const sp = glow(sprite(icon, sz * 0.8));
+          sp.animate(frames((p) => [cx, cy, (p < 0.15 ? p / 0.15 * 1.25 : 1.25) * (1 + Math.max(0, Math.sin(p * 40)) * 0.07), 0, p > 0.88 ? 1 - (p - 0.88) / 0.12 : 1], 90, sz * 0.8), { duration: dur, fill: "forwards" });
+          const t0 = performance.now();
+          const iv = setInterval(() => {
+            if (!layer.isConnected || performance.now() - t0 > dur * 0.8) return clearInterval(iv);
+            const size = rnd(26, 62), x = rnd(W * 0.05, W * 0.95), el = sprite(pickOf(cfg.orbit || ["❤️", "💖", "💕"]), size);
+            el.animate([{ transform: tf(x, H + 40, 0.6, 0, size), opacity: 0 }, { opacity: 1, offset: 0.12 }, { transform: tf(x + rnd(-80, 80), -60, 1.2, rnd(-40, 40), size), opacity: 1 }], { duration: rnd(2200, 3600), fill: "forwards" });
+            setTimeout(() => el.remove(), 3700);
+          }, 70);
+          setTimeout(() => { ring(cx, cy, T); setTimeout(() => ring(cx, cy, "#fff"), 200); burst(cx, cy, cfg.orbit || ["❤️", "💖"], 28, W * 0.55, 38); }, dur * 0.14);
+          title(g.name, H * 0.74, Math.min(48, W * 0.12));
+        } else {
+          /* "legend": giant gift slams in with a shockwave, then fireworks */
+          const sp = glow(sprite(icon, sz));
+          sp.animate(frames((p) => {
+            const sc = p < 0.15 ? 0.1 + (p / 0.15) * 1.15 : p < 0.22 ? 1.25 - ((p - 0.15) / 0.07) * 0.15 : 1.1 + Math.sin(p * 20) * 0.025;
+            const jit = (p > 0.14 && p < 0.26);
+            return [cx + (jit ? rnd(-8, 8) : 0), cy + (jit ? rnd(-6, 6) : 0), sc, 0, p > 0.88 ? 1 - (p - 0.88) / 0.12 : 1];
+          }, 100, sz), { duration: dur, fill: "forwards" });
+          setTimeout(() => { ring(cx, cy, T); setTimeout(() => ring(cx, cy, "#fff"), 160); setTimeout(() => ring(cx, cy, T), 320); burst(cx, cy, cfg.extra || ["✨", "⭐", "🔥"], 34, W * 0.65, 40); shake(800); }, dur * 0.14);
+          setTimeout(() => fw(W * 0.25, H * 0.2, 24), dur * 0.4);
+          setTimeout(() => fw(W * 0.75, H * 0.26, 24), dur * 0.5);
+          setTimeout(() => fw(cx, H * 0.14, 28), dur * 0.62);
+          const t0 = performance.now();
+          const ev = setInterval(() => {
+            if (!layer.isConnected || performance.now() - t0 > dur * 0.9) return clearInterval(ev);
+            const esz = rnd(16, 34), x = rnd(0, W), el = sprite(pickOf(cfg.extra || ["✨", "⭐"]), esz);
+            el.animate([{ transform: tf(x, H + 20, 1, 0, esz), opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: tf(x + rnd(-60, 60), H * rnd(0.25, 0.7), 0.6, rnd(-60, 60), esz), opacity: 0 }], { duration: rnd(1500, 2600), fill: "forwards" });
+            setTimeout(() => el.remove(), 2700);
+          }, 70);
+          title(g.name, H * 0.76, Math.min(50, W * 0.125));
+        }
         break;
       }
       case "fly": {
