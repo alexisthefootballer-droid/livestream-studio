@@ -849,7 +849,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
   /* Video gifts: real clips (like TikTok's). Add a file name here and upload the .mp4 to GitHub; no code change needed.
      If the file is missing or fails, the drawn animation plays instead. */
   /* Green-screen gift videos: put gift-lion.mp4 etc. next to index.html. Missing file = the built-in animation plays. */
-  LS.VIDEO_FX = { "Lion": { src: "gift-lion.mp4", chroma: true } };
+  LS.VIDEO_FX = { "Lion": { src: "gift-lion.mp4", fit: "banner" } };
   LS.videoGift = function (root, g, who, srcOrOpts, fallback) {
     const opts = typeof srcOrOpts === "string" ? { src: srcOrOpts } : srcOrOpts || {};
     const src = opts.src, chroma = !!opts.chroma;
@@ -858,11 +858,15 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     root.querySelectorAll(":scope > .gfx-video").forEach((x) => x.remove());
     const layer = document.createElement("div");
     layer.className = "gfx gfx-video";
-    if (!chroma) layer.style.background = "#000";
+    const banner = opts.fit === "banner";
+    if (!chroma && !banner) layer.style.background = "#000";
     const v = document.createElement("video");
     v.src = src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
     v.crossOrigin = "anonymous";
-    v.style.cssText = chroma ? "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none" : "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
+    const FADE = "linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent)";
+    v.style.cssText = chroma ? "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"
+      : banner ? `position:absolute;left:-8%;width:116%;height:auto;top:46%;transform:translateY(-50%);-webkit-mask-image:${FADE};-webkit-mask-composite:source-in;mask-image:${FADE};mask-composite:intersect`
+      : "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
     v.volume = who === "You" ? 1 : 0.5;
     v.muted = !(LS.audio && LS.audio.on);
     layer.appendChild(v);
@@ -880,8 +884,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         const pr = gl.createProgram();
         gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
         gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 sc;uniform float fade;" +
-          "void main(){vec2 q=(u-.5)*sc+.5;vec4 c=texture2D(t,q);float gd=c.g-max(c.r,c.b);float a=1.-smoothstep(.06,.26,gd);" +
-          "c.g=min(c.g,max(c.r,c.b)+.03*(1.-a)+.02);a*=fade;gl_FragColor=vec4(c.rgb*a,a);}"));
+          "void main(){vec2 q=(u-.5)*sc+.5;vec4 c=texture2D(t,q);float gd=c.g-max(c.r,c.b);float a=1.-smoothstep(.10,.34,gd);" +
+          "c.g=min(c.g,max(c.r,c.b));c.rgb*=1.0+.08*(1.-a);a*=fade;a*=smoothstep(1.,.86,q.y);gl_FragColor=vec4(c.rgb*a,a);}"));
         gl.linkProgram(pr); gl.useProgram(pr);
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -912,7 +916,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         raf = requestAnimationFrame(draw);
       };
       raf = requestAnimationFrame(draw);
-    } else if (!chroma) {
+    } else if (!chroma && !banner) {
       const vg = document.createElement("div");
       vg.style.cssText = "position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%);pointer-events:none";
       layer.appendChild(vg);
