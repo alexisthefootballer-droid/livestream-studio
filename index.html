@@ -178,7 +178,7 @@ body.immersive #tabbar { display: none; }
 .gift-grid small { color: var(--muted); font-size: 11px; text-align: center; line-height: 1.15; }
 
 /* go live */
-.preview { position: relative; margin: 0 16px; aspect-ratio: 3 / 4; max-height: 52vh; width: calc(100% - 32px); border-radius: 20px; overflow: hidden; background: #000; }
+.preview { position: relative; margin: 0; aspect-ratio: 3 / 4; max-height: 66vh; width: 100%; border-radius: 0; overflow: hidden; background: #000; }
 .preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .preview-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: var(--muted); font-size: 40px; line-height: 1.4; background: radial-gradient(circle at 50% 30%, #1d1d33, #07070d); }
 .preview-empty small { font-size: 13px; }
@@ -263,7 +263,7 @@ body.immersive #tabbar { display: none; }
 
 /* split-screen stage */
 .stagebox { position: absolute; inset: 0; background: #000; }
-.preview .stagebox { border-radius: 20px; }
+.preview .stagebox { border-radius: 0; }
 .sx { position: absolute; inset: 0; display: grid; background: #000; overflow: hidden; }
 .sx .pane { position: relative; overflow: hidden; min-width: 0; min-height: 0; }
 .sx video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -754,7 +754,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
   /* Big-gift reactions: full-screen animations built from emoji (original, no TikTok artwork).
      Gifts not listed here and not in the Basic group get a small "pop". Basic gifts keep floating icons. */
   LS.GIFT_FX = {
-    "Lion": { k: "lionsvg", sfx: "launch", icon: "🦁", tint: "#ffb300", extra: ["✨", "🔥", "⭐"] },
+    "Lion": { k: "lion3d", sfx: "launch", icon: "🦁", tint: "#ffb300", extra: ["✨", "🔥", "⭐"] },
     "Dragon": { k: "dragon", sfx: "dragon", icon: "🐉", tint: "#ff3d00" },
     "Phoenix": { k: "rise", icon: "🔥", tint: "#ff6d00", trail: "✨" },
     "Falcon": { k: "fly", icon: "🦅", tint: "#4fc3f7", trail: "💨", diag: true },
@@ -887,7 +887,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     const vs = !skipVideo && LS.VIDEO_FX && LS.VIDEO_FX[g.name];
     if (root && !skipVideo) LS.giftBanner(root, g, who);
     if (vs && root && LS.videoGift(root, g, who, vs, () => LS.giftFx(root, g, who, true))) return true;
-    const cfg = LS.GIFT_FX[g.name] || LS.autoFx(g);
+    let cfg = LS.GIFT_FX[g.name] || LS.autoFx(g);
+    if (cfg && cfg.k === "lion3d" && !(LS.webgl && LS.webgl())) cfg = Object.assign({}, cfg, { k: "lionsvg" });
     if (!cfg || !root) {
       if (who === "You") LS.sfx("tick", 0.8);
       return false;
@@ -946,7 +947,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       r.animate([{ transform: "scale(.3)", opacity: 0.9 }, { transform: "scale(5)", opacity: 0 }], { duration: 1000, easing: "ease-out", fill: "forwards" });
       setTimeout(() => r.remove(), 1100);
     };
-    const DUR = { pop: 3200, roar: 3400, fly: cfg.slow ? 5200 : 3800, rise: 3400, drop: 3400, launch: 2600, swirl: 4200, rain: 3800, jets: 3600, run: 3800, lion: 5400, dragon: 6000, rocketx: 5200, galaxyx: 5800, epic: 6200, lionsvg: 6800 };
+    const DUR = { pop: 3200, roar: 3400, fly: cfg.slow ? 5200 : 3800, rise: 3400, drop: 3400, launch: 2600, swirl: 4200, rain: 3800, jets: 3600, run: 3800, lion: 5400, dragon: 6000, rocketx: 5200, galaxyx: 5800, epic: 6200, lionsvg: 6800, lion3d: 7600 };
     const dur = small ? 2400 : DUR[cfg.k] || 3200;
     LS.sfx(cfg.sfx || (small ? "pop" : cfg.k), who === "You" ? 1 : 0.4);
     if (cfg.shake) shake(900);
@@ -978,6 +979,33 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
 
     const cx = W / 2;
     switch (cfg.k) {
+      case "lion3d": {
+        /* Real-time 3D lion (WebGL): gallops in from the right, turns to the camera and roars twice. */
+        const el$ = (css) => { const d = document.createElement("div"); d.style.cssText = css; layer.appendChild(d); return d; };
+        const vg = el$("position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, transparent 25%, rgba(0,0,0,.7) 100%)");
+        vg.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }], { duration: dur, fill: "forwards" });
+        const h3 = LS.lion3dStart(layer, W, H, dur);
+        const tm = (h3 && h3.times) || { R1: dur * 0.44, R2: dur * 0.64, RUN_END: dur * 0.36 };
+        const cyL = H * 0.5;
+        const roar3 = (label, big) => {
+          LS.sfx("roar", who === "You" ? 1 : 0.4);
+          shake(big ? 900 : 700);
+          const flash = el$("position:absolute;inset:0;background:#fff;opacity:0");
+          flash.animate([{ opacity: 0.5 }, { opacity: 0 }], { duration: 260, fill: "forwards" }); setTimeout(() => flash.remove(), 300);
+          [0, 150, 300].forEach((d, i) => setTimeout(() => ring(cx, cyL, i % 2 ? "#fff" : cfg.tint), d));
+          const t = el$(`position:absolute;left:50%;top:${H * 0.8}px;font-weight:900;font-size:${Math.round(Math.min(76, (W * 0.9) / (label.length * 0.78)))}px;letter-spacing:2px;color:#fff;white-space:nowrap;text-shadow:0 6px 0 #b36b00, 0 0 34px #ffb300`);
+          t.textContent = label;
+          t.animate([{ transform: "translate(-50%,-50%) scale(0) rotate(-6deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.4) rotate(-3deg)", opacity: 1, offset: 0.2 }, { transform: "translate(-50%,-50%) scale(1) rotate(-2deg)", opacity: 1, offset: 0.75 }, { transform: "translate(-50%,-50%) scale(1.1) rotate(-2deg)", opacity: 0 }], { duration: 1500, fill: "forwards" });
+          setTimeout(() => t.remove(), 1600);
+          burst(cx, cyL, cfg.extra, big ? 30 : 20, W * 0.6, 36);
+        };
+        setTimeout(() => roar3("ROARRR!", false), tm.R1 + 200);
+        setTimeout(() => roar3("ROARRRR!!", true), tm.R2 + 200);
+        /* hoof-beats while it runs */
+        for (let i = 0; i < 6; i++) setTimeout(() => { if (layer.isConnected) shake(120); }, 200 + i * 330);
+        el$(`position:absolute;left:50%;top:${H * 0.12}px;transform:translateX(-50%);font-weight:900;font-size:${Math.min(40, W * 0.1)}px;letter-spacing:3px;color:#fff;white-space:nowrap;text-shadow:0 3px 0 #b36b00,0 0 22px #ffb300`).textContent = `${who === "You" ? "YOU" : who} SENT LION`.toUpperCase();
+        break;
+      }
       case "lionsvg": {
         /* A drawn lion: runs in from the right, skids to the middle, then rears up and roars. */
         const svgW = Math.min(W * 1.08, 560), svgH = svgW * 0.66, cyL = H * 0.44;
@@ -11749,6 +11777,329 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   const start = () => setTimeout(wait, 1200);
   if (document.readyState === "complete") start(); else window.addEventListener("load", start);
 })();
+</script>
+<script>
+/* LiveStream Studio - real-time 3D lion (raw WebGL, no libraries). */
+(function () {
+  var LS = (window.LS = window.LS || {});
+  var okCache = null;
+  LS.webgl = function () {
+    if (okCache !== null) return okCache;
+    try {
+      var c = document.createElement("canvas");
+      var g = c.getContext("webgl") || c.getContext("experimental-webgl");
+      okCache = !!g;
+      if (g && g.getExtension("WEBGL_lose_context")) g.getExtension("WEBGL_lose_context").loseContext();
+    } catch (e) { okCache = false; }
+    return okCache;
+  };
+
+  /* ---------- tiny matrix helpers (column-major) ---------- */
+  function id() { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }
+  function mul(a, b) {
+    var o = new Float32Array(16);
+    for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) {
+      var s = 0;
+      for (var k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+      o[c * 4 + r] = s;
+    }
+    return o;
+  }
+  function T(x, y, z) { var m = id(); m[12] = x; m[13] = y; m[14] = z; return m; }
+  function S(x, y, z) { var m = id(); m[0] = x; m[5] = y; m[10] = z; return m; }
+  function RX(a) { var m = id(), c = Math.cos(a), s = Math.sin(a); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; }
+  function RY(a) { var m = id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; }
+  function RZ(a) { var m = id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; }
+  function persp(fovy, asp, n, f) {
+    var t = 1 / Math.tan(fovy / 2), m = new Float32Array(16);
+    m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = (2 * f * n) / (n - f);
+    return m;
+  }
+  function lookAt(e, c, u) {
+    var z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]], l = Math.hypot(z[0], z[1], z[2]);
+    z = [z[0] / l, z[1] / l, z[2] / l];
+    var x = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]];
+    l = Math.hypot(x[0], x[1], x[2]); x = [x[0] / l, x[1] / l, x[2] / l];
+    var y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    var m = id();
+    m[0] = x[0]; m[4] = x[1]; m[8] = x[2];
+    m[1] = y[0]; m[5] = y[1]; m[9] = y[2];
+    m[2] = z[0]; m[6] = z[1]; m[10] = z[2];
+    m[12] = -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]);
+    m[13] = -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]);
+    m[14] = -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]);
+    return m;
+  }
+  function normalMat(m) {
+    var a = m[0], b = m[1], c = m[2], d = m[4], e = m[5], f = m[6], g = m[8], h = m[9], i = m[10];
+    var A = e * i - f * h, B = f * g - d * i, C = d * h - e * g;
+    var det = a * A + b * B + c * C || 1;
+    var o = new Float32Array(9);
+    o[0] = A / det; o[1] = (c * h - b * i) / det; o[2] = (b * f - c * e) / det;
+    o[3] = B / det; o[4] = (a * i - c * g) / det; o[5] = (c * d - a * f) / det;
+    o[6] = C / det; o[7] = (b * g - a * h) / det; o[8] = (a * e - b * d) / det;
+    /* inverse is stored column-wise above; transposing it for normals = use as-is with transpose=false */
+    return o;
+  }
+  function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function outCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  var VS = "attribute vec3 aP;attribute vec3 aN;uniform mat4 uMVP;uniform mat4 uM;uniform mat3 uNM;varying vec3 vN;varying vec3 vW;varying vec3 vO;" +
+    "void main(){vO=aP;vN=normalize(uNM*aN);vec4 w=uM*vec4(aP,1.);vW=w.xyz;gl_Position=uMVP*vec4(aP,1.);}";
+  var FS = "precision mediump float;varying vec3 vN;varying vec3 vW;varying vec3 vO;" +
+    "uniform vec3 uC;uniform vec3 uC2;uniform vec3 uCam;uniform float uFur;uniform float uSpec;uniform float uRim;uniform float uMode;uniform float uA;" +
+    "float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}" +
+    "float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);" +
+    "return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y)," +
+    "mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}" +
+    "void main(){" +
+    "if(uMode>.5){float a=uA*pow(1.-clamp(length(vO.xz),0.,1.),1.6);gl_FragColor=vec4(0.,0.,0.,a);return;}" +
+    "vec3 N=normalize(vN);vec3 V=normalize(uCam-vW);" +
+    "float fn=vn(vO*uFur);float fn2=vn(vO*uFur*2.3+7.);" +
+    "N=normalize(N+(vec3(vn(vO*uFur+1.),vn(vO*uFur+2.),vn(vO*uFur+3.))-.5)*(uFur>0.?.32:0.));" +
+    "vec3 L1=normalize(vec3(-.45,.85,.6));vec3 L2=normalize(vec3(.8,.25,.35));" +
+    "float d1=pow(clamp(dot(N,L1)*.5+.5,0.,1.),1.6);float d2=clamp(dot(N,L2)*.5+.5,0.,1.);" +
+    "vec3 base=mix(uC,uC2,smoothstep(.05,-.75,vO.y));" +
+    "base*=(uFur>0.?(.78+.42*fn*.65+.42*fn2*.35):1.);" +
+    "vec3 col=base*(.24+1.05*d1*vec3(1.,.93,.82)+.30*d2*vec3(.55,.65,1.));" +
+    "float rim=pow(1.-clamp(dot(N,V),0.,1.),2.6);col+=rim*uRim*vec3(1.,.8,.5);" +
+    "vec3 R=reflect(-L1,N);col+=pow(clamp(dot(R,V),0.,1.),24.)*uSpec*vec3(1.,.95,.85);" +
+    "gl_FragColor=vec4(col*uA,uA);}";
+
+  function sphereMesh(gl, nlat, nlon) {
+    var P = [], I = [];
+    for (var i = 0; i <= nlat; i++) {
+      var th = (i * Math.PI) / nlat, st = Math.sin(th), ct = Math.cos(th);
+      for (var j = 0; j <= nlon; j++) {
+        var ph = (j * 2 * Math.PI) / nlon;
+        var x = st * Math.cos(ph), y = ct, z = st * Math.sin(ph);
+        P.push(x, y, z, x, y, z);
+      }
+    }
+    for (i = 0; i < nlat; i++) for (j = 0; j < nlon; j++) {
+      var a = i * (nlon + 1) + j, b = a + nlon + 1;
+      I.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    var vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
+    var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.STATIC_DRAW);
+    return { vb: vb, ib: ib, n: I.length };
+  }
+
+  /* start(): creates the canvas in `layer` and animates. cb receives {roar(n)} hooks via opts. Returns false if no WebGL. */
+  LS.lion3dStart = function (layer, W, H, dur, opts) {
+    opts = opts || {};
+    var cv = document.createElement("canvas");
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.cssText = "position:absolute;left:0;top:0;width:" + W + "px;height:" + H + "px;pointer-events:none;will-change:opacity";
+    var gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true });
+    if (!gl) return false;
+    layer.appendChild(cv);
+
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+    var pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return false; }
+    gl.useProgram(pr);
+    var mesh = sphereMesh(gl, 22, 30);
+    var aP = gl.getAttribLocation(pr, "aP"), aN = gl.getAttribLocation(pr, "aN");
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ib);
+    gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);
+    var U = {};
+    ["uMVP", "uM", "uNM", "uC", "uC2", "uCam", "uFur", "uSpec", "uRim", "uMode", "uA"].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+
+    var C = {
+      body: hex("#d99a38"), belly: hex("#f3d79a"), leg: hex("#cf8f2e"), paw: hex("#b9792a"), muz: hex("#f6dfae"),
+      nose: hex("#4b2a2e"), mane1: hex("#7a3a12"), mane2: hex("#5a2608"), mane3: hex("#a85f1f"), white: [1, 1, 1],
+      iris: hex("#d89a12"), pupil: [.05, .04, .04], mouth: hex("#8f1820"), tongue: hex("#e86a7a"), tuft: hex("#3a1c0c"), ear: hex("#f0a8a0")
+    };
+    var cur = id(), stack = [], VP = id(), camPos = [0, 2, 9];
+    function push() { stack.push(cur); cur = new Float32Array(cur); }
+    function pop() { cur = stack.pop(); }
+    function tr(x, y, z) { cur = mul(cur, T(x, y, z)); }
+    function rx(a) { cur = mul(cur, RX(a)); }
+    function ry(a) { cur = mul(cur, RY(a)); }
+    function rz(a) { cur = mul(cur, RZ(a)); }
+    function ell(sx, sy, sz, c, o) {
+      o = o || {};
+      var m = mul(cur, S(sx, sy, sz));
+      gl.uniformMatrix4fv(U.uM, false, m);
+      gl.uniformMatrix4fv(U.uMVP, false, mul(VP, m));
+      gl.uniformMatrix3fv(U.uNM, false, normalMat(m));
+      gl.uniform3fv(U.uC, c); gl.uniform3fv(U.uC2, o.c2 || c);
+      gl.uniform1f(U.uFur, o.fur === undefined ? 0 : o.fur);
+      gl.uniform1f(U.uSpec, o.spec === undefined ? 0.06 : o.spec);
+      gl.uniform1f(U.uRim, o.rim === undefined ? 0.35 : o.rim);
+      gl.uniform1f(U.uMode, o.mode || 0);
+      gl.uniform1f(U.uA, o.a === undefined ? 1 : o.a);
+      gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_SHORT, 0);
+    }
+
+    /* ---------- the lion ---------- */
+    var manes = [];
+    for (var ring = 0; ring < 4; ring++) {
+      var cnt = [14, 22, 30, 36][ring];
+      for (var k = 0; k < cnt; k++) manes.push({ a: (k / cnt) * Math.PI * 2 + ring * 0.37, ring: ring, ph: Math.random() * 6.28, ln: 0.9 + Math.random() * 0.3 });
+    }
+    function rz0(f,k){return f?-k*0.1:k*0.2;}
+    function leg(front, side, t, run, phase, stand) {
+      /* hip joint */
+      push();
+      tr(front ? -0.95 : 0.98, 1.2, side * 0.34);
+      var A = run * (front ? 0.95 : 0.8) * Math.sin(phase);
+      var kneeB = run * Math.max(0, Math.sin(phase + (front ? 1.7 : 2.2))) * 1.25;
+      rz(A);
+      push(); tr(0, -0.29, 0); ell(0.2, 0.34, 0.19, C.leg, { fur: 3, c2: C.leg, rim: 0.25 }); pop();
+      /* knee */
+      tr(0, -0.58, 0);
+      rz(front ? -kneeB * 0.9 : kneeB);
+      push(); tr(0, -0.28, 0); ell(0.14, 0.3, 0.14, C.leg, { fur: 3, rim: 0.25 }); pop();
+      tr(0, -0.56, 0);
+      rz(-A * 0.5 - rz0(front, kneeB));
+      push(); tr(-0.1, -0.07, 0); ell(0.22, 0.1, 0.17, C.paw, { fur: 2, spec: 0.02 }); pop();
+      pop();
+    }
+    function drawLion(t, st) {
+      /* st: {run, phase, roar, yaw, pos, jaw, headUp, breathe, tailW} */
+      push();
+      tr(st.pos[0], st.pos[1], st.pos[2]);
+      ry(st.yaw);
+      /* shadow */
+      push(); tr(0, 0.02, 0); ell(2.1, 0.01, 1.0, C.nose, { mode: 1, a: 0.5 }); pop();
+      var bob = st.run * 0.1 * Math.sin(st.phase * 2) + st.breathe * 0.02;
+      tr(0, bob, 0);
+      push(); rz(st.run * 0.05 * Math.sin(st.phase + 0.6));
+      /* torso */
+      push(); tr(0, 1.35, 0); ell(1.45, 0.62, 0.58, C.body, { fur: 3.2, c2: C.belly, rim: 0.4 }); pop();
+      push(); tr(-0.95, 1.42, 0); ell(0.78, 0.72, 0.63, C.body, { fur: 3.2, c2: C.belly, rim: 0.4 }); pop();
+      push(); tr(1.0, 1.36, 0); ell(0.72, 0.62, 0.58, C.body, { fur: 3.2, c2: C.belly, rim: 0.4 }); pop();
+      /* chest mane drape */
+      push(); tr(-1.25, 1.2, 0); ell(0.55, 0.55, 0.5, C.mane1, { fur: 5, rim: 0.3 }); pop();
+      /* legs */
+      leg(true, 1, t, st.run, st.phase, 0);
+      leg(true, -1, t, st.run, st.phase + 0.5, 0);
+      leg(false, 1, t, st.run, st.phase + 2.6, 0);
+      leg(false, -1, t, st.run, st.phase + 3.1, 0);
+      /* tail */
+      push(); tr(1.62, 1.5, 0); rz(0.85 + st.tailW * 0.35);
+      for (var s = 0; s < 5; s++) {
+        ell(0.09, 0.22, 0.09, C.leg, { fur: 4 });
+        tr(0, 0.34, 0); rz(-0.28 + Math.sin(t * 5 + s * 0.8) * 0.12 * (0.4 + st.tailW));
+      }
+      tr(0, 0.12, 0); ell(0.15, 0.27, 0.15, C.tuft, { fur: 4 });
+      pop();
+      /* neck + head */
+      push(); tr(-1.55, 1.78, 0); rz(-0.5 - st.headUp * 0.25);
+      ell(0.62, 0.52, 0.48, C.body, { fur: 3, rim: 0.4 });
+      pop();
+      push(); tr(-1.95, 2.05 + st.headUp * 0.08, 0); rz(-st.headUp * 0.45 + Math.sin(t * 2) * 0.01);
+      drawHead(t, st);
+      pop();
+      pop();
+      pop();
+    }
+    function drawHead(t, st) {
+      var j = st.jaw;
+      /* mane */
+      for (var i = 0; i < manes.length; i++) {
+        var m = manes[i];
+        var R = 0.5 + m.ring * 0.13 + st.mane * 0.05 * m.ring;
+        var sw = Math.sin(t * 3 + m.ph) * 0.035 + st.run * Math.sin(st.phase * 2 + m.ph) * 0.04;
+        push();
+        tr(0.2 + m.ring * 0.12, Math.cos(m.a) * (R + sw), Math.sin(m.a) * (R + sw) * 1.05);
+        rx(m.a - Math.PI / 2 + Math.PI / 2);
+        var col = m.ring === 0 ? C.mane1 : m.ring === 1 ? C.mane3 : m.ring === 2 ? C.mane1 : C.mane2;
+        ell(0.15 + m.ring * 0.025, 0.25 * m.ln + st.mane * 0.04 + m.ring * 0.04, 0.12, col, { fur: 6, rim: 0.08, spec: 0.0 });
+        pop();
+      }
+      /* back of mane fills the gap */
+      push(); tr(0.3, 0, 0); ell(0.5, 0.78, 0.78, C.mane2, { fur: 4, rim: 0.3 }); pop();
+      /* skull */
+      push(); ell(0.58, 0.52, 0.52, C.body, { fur: 5, c2: C.body, rim: 0.45 }); pop();
+      /* ears */
+      [1, -1].forEach(function (sd) {
+        push(); tr(0.02, 0.5, sd * 0.34); ell(0.12, 0.13, 0.1, C.body, { fur: 3 }); tr(-0.03, 0, sd * 0.02); ell(0.07, 0.08, 0.06, C.ear, { spec: 0 }); pop();
+      });
+      /* brow + eyes */
+      [1, -1].forEach(function (sd) {
+        push(); tr(-0.38, 0.17, sd * 0.28);
+        push(); tr(0.02, 0.1, 0); rz(-0.15); rx(-sd * (0.38 + 0.3 * st.angry)); ell(0.12, 0.05, 0.14, C.mane1, { fur: 6 }); pop();
+        ell(0.085, 0.085, 0.085, C.white, { spec: 0.5, rim: 0 });
+        push(); tr(-0.055, 0, sd * 0.012); ell(0.055, 0.06, 0.06, C.iris, { spec: 0.9, rim: 0 }); tr(-0.03, 0, 0); ell(0.028, 0.04, 0.04, C.pupil, { spec: 1, rim: 0 }); pop();
+        pop();
+      });
+      /* muzzle + nose */
+      push(); tr(-0.46, -0.1, 0); ell(0.34, 0.24, 0.33, C.muz, { fur: 4, rim: 0.3 }); pop();
+      push(); tr(-0.62, 0.05, 0); ell(0.15, 0.11, 0.2, C.muz, { fur: 4 }); pop();
+      push(); tr(-0.76, 0.1, 0); ell(0.11, 0.08, 0.15, C.nose, { spec: 0.6, rim: 0.1 }); pop();
+      /* mouth opening */
+      push(); tr(-0.4, -0.22, 0);
+      if (j > 0.03) {
+        push(); ry(0); ell(0.3, 0.02 + j * 0.2, 0.22, C.mouth, { spec: 0.2, rim: 0 }); pop();
+      }
+      /* upper teeth */
+      [1, -1].forEach(function (sd) { push(); tr(-0.28, -0.03, sd * 0.1); ell(0.035, 0.09 + 0.05 * Math.min(1, j * 3), 0.035, C.white, { spec: 0.6, rim: 0 }); pop(); });
+      /* lower jaw */
+      push(); tr(0.15, 0, 0); rz(j * 0.85);
+      push(); tr(-0.32, -0.04, 0); ell(0.34, 0.09, 0.25, C.muz, { fur: 4, rim: 0.3 }); pop();
+      if (j > 0.03) {
+        push(); tr(-0.35, 0.03, 0); ell(0.19, 0.05, 0.13, C.tongue, { spec: 0.4, rim: 0 }); pop();
+        [1, -1].forEach(function (sd) { push(); tr(-0.52, 0.06, sd * 0.1); ell(0.03, 0.08, 0.03, C.white, { spec: 0.6, rim: 0 }); pop(); });
+      }
+      pop();
+      pop();
+    }
+
+    /* ---------- timeline ---------- */
+    var t0 = performance.now(), raf = 0, dead = false;
+    var RUN_END = dur * 0.36, R1 = dur * 0.44, R2 = dur * 0.64;
+    function env(t, a, len) { var u = t - a; if (u < 0 || u > len) return 0; return Math.min(1, u / 180) * Math.min(1, (len - u) / 260); }
+    function frame(now) {
+      if (dead) return;
+      if (!layer.isConnected) { stop(); return; }
+      render(now - t0);
+      if (now - t0 < dur) raf = requestAnimationFrame(frame); else stop();
+    }
+    function render(ms) {
+      var t = ms / 1000;
+      var p = clamp(ms / RUN_END, 0, 1), e = outCubic(p);
+      var pos = [lerp(6.2, 0.1, e), 0, lerp(-6.5, 0.6, e)];
+      var runAmt = ms < RUN_END * 0.7 ? 1 : 1 - ease((ms - RUN_END * 0.7) / (RUN_END * 0.3 + 250));
+      var phase = ms * 0.0125 * (0.55 + 0.45 * Math.max(runAmt, 0.001));
+      var face = ease((ms - RUN_END * 0.55) / 900);
+      var yaw = lerp(0.62, 1.42, face) + (1 - e) * 0.0;
+      var r1 = env(ms, R1, 1500), r2 = env(ms, R2, 1650), roar = Math.max(r1, r2 * 1.1);
+      var jaw = roar * (0.8 + 0.12 * Math.sin(ms * 0.02)) * (r2 > r1 ? 1.1 : 1);
+      var st = { run: runAmt, phase: phase, pos: pos, yaw: yaw, jaw: jaw, headUp: roar, mane: roar, breathe: Math.sin(t * 3), tailW: runAmt > 0.5 ? 0.1 : 0.7 + 0.3 * Math.sin(t * 2), angry: roar };
+      /* camera */
+      var push2 = ease((ms - RUN_END * 0.8) / 1200) * 0.9 + roar * 0.25;
+      var eye = [0.15 * Math.sin(t * 1.3), 2.2 - push2 * 0.12, 9.4 - push2];
+      camPos = eye;
+      VP = mul(persp(0.78, W / H, 0.5, 60), lookAt(eye, [0, 1.55 + roar * 0.12, 0], [0, 1, 0]));
+      gl.uniform3fv(U.uCam, eye);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      cur = id(); stack.length = 0;
+      drawLion(t, st);
+      var fade = ms > dur - 800 ? 1 - (ms - (dur - 800)) / 800 : 1;
+      cv.style.opacity = Math.max(0, Math.min(1, fade * Math.min(1, ms / 250)));
+    }
+    function stop() {
+      dead = true; cancelAnimationFrame(raf);
+      try { var x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch (e) { /* ignore */ }
+      cv.remove();
+    }
+    if (!opts.manual) raf = requestAnimationFrame(frame);
+    return { render: render, stop: stop, times: { R1: R1, R2: R2, RUN_END: RUN_END } };
+  };
+})();
+
 </script>
 </body>
 </html>
