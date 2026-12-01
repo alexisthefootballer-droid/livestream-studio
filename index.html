@@ -848,31 +848,84 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
 
   /* Video gifts: real clips (like TikTok's). Add a file name here and upload the .mp4 to GitHub; no code change needed.
      If the file is missing or fails, the drawn animation plays instead. */
-  LS.VIDEO_FX = {};
-  LS.videoGift = function (root, g, who, src, fallback) {
+  /* Green-screen gift videos: put gift-lion.mp4 etc. next to index.html. Missing file = the built-in animation plays. */
+  LS.VIDEO_FX = { "Lion": { src: "gift-lion.mp4", chroma: true } };
+  LS.videoGift = function (root, g, who, srcOrOpts, fallback) {
+    const opts = typeof srcOrOpts === "string" ? { src: srcOrOpts } : srcOrOpts || {};
+    const src = opts.src, chroma = !!opts.chroma;
     const W = root.clientWidth, H = root.clientHeight;
     if (!W || !H) return false;
     root.querySelectorAll(":scope > .gfx-video").forEach((x) => x.remove());
     const layer = document.createElement("div");
     layer.className = "gfx gfx-video";
-    layer.style.background = "#000";
+    if (!chroma) layer.style.background = "#000";
     const v = document.createElement("video");
     v.src = src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
-    v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
+    v.crossOrigin = "anonymous";
+    v.style.cssText = chroma ? "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none" : "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
     v.volume = who === "You" ? 1 : 0.5;
     v.muted = !(LS.audio && LS.audio.on);
     layer.appendChild(v);
-    const vg = document.createElement("div");
-    vg.style.cssText = "position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%);pointer-events:none";
-    layer.appendChild(vg);
+    let gl = null, cv = null, raf = 0, tex = null, U = null;
+    if (chroma) {
+      /* WebGL chroma key: removes the green background so the animal plays right on top of the live screen */
+      try {
+        cv = document.createElement("canvas");
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+        gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true });
+        if (!gl) throw new Error("nogl");
+        const sh = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); return o; };
+        const pr = gl.createProgram();
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 sc;uniform float fade;" +
+          "void main(){vec2 q=(u-.5)*sc+.5;vec4 c=texture2D(t,q);float gd=c.g-max(c.r,c.b);float a=1.-smoothstep(.06,.26,gd);" +
+          "c.g=min(c.g,max(c.r,c.b)+.03*(1.-a)+.02);a*=fade;gl_FragColor=vec4(c.rgb*a,a);}"));
+        gl.linkProgram(pr); gl.useProgram(pr);
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+        tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        U = { sc: gl.getUniformLocation(pr, "sc"), fade: gl.getUniformLocation(pr, "fade") };
+        gl.viewport(0, 0, cv.width, cv.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        layer.appendChild(cv);
+      } catch (e) { gl = null; }
+    }
+    const useChroma = chroma && gl;
+    if (useChroma) {
+      const draw = () => {
+        if (!layer.isConnected) return;
+        if (v.readyState >= 2 && v.videoWidth) {
+          const va = v.videoWidth / v.videoHeight, ca = W / H;
+          gl.uniform2f(U.sc, va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
+          const left = v.duration && isFinite(v.duration) ? v.duration - v.currentTime : 9;
+          gl.uniform1f(U.fade, Math.min(1, left / 0.4));
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
+          gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        raf = requestAnimationFrame(draw);
+      };
+      raf = requestAnimationFrame(draw);
+    } else if (!chroma) {
+      const vg = document.createElement("div");
+      vg.style.cssText = "position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%);pointer-events:none";
+      layer.appendChild(vg);
+    }
     layer.style.opacity = 0;
     root.appendChild(layer);
     let done = false;
     const end = (failed) => {
       if (done) return; done = true;
-      clearTimeout(guard);
-      if (failed) { layer.remove(); if (fallback) fallback(); return; }
-      layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: "forwards" }).onfinish = () => layer.remove();
+      clearTimeout(guard); cancelAnimationFrame(raf);
+      const cleanup = () => { try { const x = gl && gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch (e) { /* ignore */ } layer.remove(); };
+      if (failed) { cleanup(); if (fallback) fallback(); return; }
+      layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: useChroma ? 150 : 450, fill: "forwards" }).onfinish = cleanup;
     };
     const guard = setTimeout(() => end(!v.currentTime), 12000);
     v.addEventListener("ended", () => end(false));
