@@ -850,9 +850,12 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
      If the file is missing or fails, the drawn animation plays instead. */
   /* Green-screen gift videos: put gift-lion.mp4 etc. next to index.html. Missing file = the built-in animation plays. */
   LS.VIDEO_FX = { "Lion": { src: "gift-lion.mp4", fit: "banner" } };
+  /* More gift videos: gift-videos.json maps a gift name to its video, e.g. {"Dragon":{"src":"gift-dragon.mp4","fit":"banner"}}.
+     fit: "banner" = soft-edged across the middle, "chroma" = green screen removed, "full" = whole screen. */
+  try { fetch("gift-videos.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && typeof j === "object") Object.assign(LS.VIDEO_FX, j); }).catch(() => {}); } catch (e) { /* ignore */ }
   LS.videoGift = function (root, g, who, srcOrOpts, fallback) {
     const opts = typeof srcOrOpts === "string" ? { src: srcOrOpts } : srcOrOpts || {};
-    const src = opts.src, chroma = !!opts.chroma;
+    const src = opts.src, chroma = !!opts.chroma || opts.fit === "chroma";
     const W = root.clientWidth, H = root.clientHeight;
     if (!W || !H) return false;
     root.querySelectorAll(":scope > .gfx-video").forEach((x) => x.remove());
