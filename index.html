@@ -846,9 +846,48 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     return { k: "epic", v, tint, extra: ["✨", "⭐", "🌟", ...extra], orbit: hearts ? ["❤️", "💖", "💕", "💗"] : null, cine: c >= 10000, shake: true, sfx: c >= 10000 ? "dragon" : "burst" };
   };
 
-  LS.giftFx = function (root, g, who) {
+  /* Video gifts: real clips (like TikTok's). Add a file name here and upload the .mp4 to GitHub; no code change needed.
+     If the file is missing or fails, the drawn animation plays instead. */
+  LS.VIDEO_FX = {};
+  LS.videoGift = function (root, g, who, src, fallback) {
+    const W = root.clientWidth, H = root.clientHeight;
+    if (!W || !H) return false;
+    root.querySelectorAll(":scope > .gfx-video").forEach((x) => x.remove());
+    const layer = document.createElement("div");
+    layer.className = "gfx gfx-video";
+    layer.style.background = "#000";
+    const v = document.createElement("video");
+    v.src = src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+    v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
+    v.volume = who === "You" ? 1 : 0.5;
+    v.muted = !(LS.audio && LS.audio.on);
+    layer.appendChild(v);
+    const vg = document.createElement("div");
+    vg.style.cssText = "position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%);pointer-events:none";
+    layer.appendChild(vg);
+    layer.style.opacity = 0;
+    root.appendChild(layer);
+    let done = false;
+    const end = (failed) => {
+      if (done) return; done = true;
+      clearTimeout(guard);
+      if (failed) { layer.remove(); if (fallback) fallback(); return; }
+      layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: "forwards" }).onfinish = () => layer.remove();
+    };
+    const guard = setTimeout(() => end(!v.currentTime), 12000);
+    v.addEventListener("ended", () => end(false));
+    v.addEventListener("error", () => end(true));
+    v.addEventListener("playing", () => { layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: "forwards" }); });
+    const p = v.play();
+    if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => end(true)); });
+    return true;
+  };
+
+  LS.giftFx = function (root, g, who, skipVideo) {
+    const vs = !skipVideo && LS.VIDEO_FX && LS.VIDEO_FX[g.name];
+    if (root && !skipVideo) LS.giftBanner(root, g, who);
+    if (vs && root && LS.videoGift(root, g, who, vs, () => LS.giftFx(root, g, who, true))) return true;
     const cfg = LS.GIFT_FX[g.name] || LS.autoFx(g);
-    if (root) LS.giftBanner(root, g, who);
     if (!cfg || !root) {
       if (who === "You") LS.sfx("tick", 0.8);
       return false;
