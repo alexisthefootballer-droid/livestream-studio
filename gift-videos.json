@@ -46,5 +46,37 @@
   "Splash the Whale": {
     "src": "gift-splash-the-whale.mp4",
     "img": "gift-img-splash-the-whale.jpg"
+  },
+  "Atlas' Dream": {
+    "src": "gift-atlas-dream.mp4",
+    "img": "gift-img-atlas-dream.jpg"
+  },
+  "Coco's Coinbot": {
+    "src": "gift-coco-coinbot.mp4",
+    "img": "gift-img-coco-coinbot.jpg"
+  },
+  "Future Journey": {
+    "src": "gift-future-journey.mp4",
+    "img": "gift-img-future-journey.jpg"
+  },
+  "G.O.A.T. Busker": {
+    "src": "gift-goat-busker.mp4",
+    "img": "gift-img-goat-busker.jpg"
+  },
+  "Sports Car": {
+    "src": "gift-sports-car.mp4",
+    "img": "gift-img-sports-car.jpg"
+  },
+  "Motorcycle": {
+    "src": "gift-motorcycle.mp4",
+    "img": "gift-img-motorcycle.jpg"
+  },
+  "Titan vs World": {
+    "src": "gift-titan-vs-world.mp4",
+    "img": "gift-img-titan-vs-world.jpg"
+  },
+  "You Are Wanted!": {
+    "src": "gift-you-are-wanted.mp4",
+    "img": "gift-img-you-are-wanted.jpg"
   }
 }
