@@ -78,5 +78,45 @@
   "You Are Wanted!": {
     "src": "gift-you-are-wanted.mp4",
     "img": "gift-img-you-are-wanted.jpg"
+  },
+  "Match Maniac": {
+    "src": "gift-match-maniac.mp4",
+    "img": "gift-img-match-maniac.jpg"
+  },
+  "Party Bus": {
+    "src": "gift-party-bus.mp4",
+    "img": "gift-img-party-bus.jpg"
+  },
+  "Ray Serenade": {
+    "src": "gift-ray-serenade.mp4",
+    "img": "gift-img-ray-serenade.jpg"
+  },
+  "Sunset Speedway": {
+    "src": "gift-sunset-speedway.mp4",
+    "img": "gift-img-sunset-speedway.jpg"
+  },
+  "Level Ship": {
+    "src": "gift-level-ship.mp4",
+    "img": "gift-img-level-ship.jpg"
+  },
+  "Siren's Aria": {
+    "src": "gift-sirens-aria.mp4",
+    "img": "gift-img-sirens-aria.jpg"
+  },
+  "Premium Shuttle": {
+    "src": "gift-premium-shuttle.mp4",
+    "img": "gift-img-premium-shuttle.jpg"
+  },
+  "LiveStream Shuttle": {
+    "src": "gift-livestream-shuttle.mp4",
+    "img": "gift-img-livestream-shuttle.jpg"
+  },
+  "Stadium": {
+    "src": "gift-stadium.mp4",
+    "img": "gift-img-stadium.jpg"
+  },
+  "Ruby Nebula": {
+    "src": "gift-ruby-nebula.mp4",
+    "img": "gift-img-ruby-nebula.jpg"
   }
 }
