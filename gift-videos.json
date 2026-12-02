@@ -1,3 +1,4 @@
 {
-  "Lion": { "src": "gift-lion.mp4", "fit": "banner" }
+  "Lion": { "src": "gift-lion.mp4", "fit": "banner" },
+  "White Lion": { "src": "gift-white-lion.mp4" }
 }
