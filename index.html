@@ -2437,9 +2437,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         <div class="gift-sheet hidden" id="gifts">
           <div class="gift-bal" id="giftBal"></div>
           <div class="gift-msg" id="giftMsg" role="status"></div>
-          <div class="gift-tabs" id="giftTabs">
-            ${LS.GIFT_GROUPS.map((grp, i) => `<button data-t="${i}" class="${i === 0 ? "on" : ""}">${grp.name}</button>`).join("")}
-          </div>
+          <div class="gift-sec" id="giftSec"><button data-s="small" class="on">Small gifts</button><button data-s="big">✨ Big gifts</button></div>
+          <div class="gift-tabs" id="giftTabs"></div>
           <div class="gift-grid" id="giftGrid"></div>
         </div>
       </div>`;
@@ -2505,19 +2504,37 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       e.currentTarget.textContent = LS.audio.on ? "🔊" : "🔇";
       if (LS.audio.on) LS.sfx("tick", 1);
     });
+    const BIG_MIN = 2000;
+    let gSec = "small", gTab = "";
     function showGiftGroup(t) {
-      let offset = 0;
-      for (let i = 0; i < t; i++) offset += LS.GIFT_GROUPS[i].gifts.length;
-      $("#giftGrid", view).innerHTML = LS.GIFT_GROUPS[t].gifts
-        .map((g, i) => `<button data-g="${offset + i}"><span>${g[0]}</span><small>${g[1]}</small><small class="gp"><i class="coin"></i> ${LS.GIFT_PRICE[g[1]] || 1}</small></button>`)
+      if (t != null) gTab = t;
+      const big = gSec === "big";
+      let list = [];
+      LS.GIFTS.forEach((g, idx) => { if ((g.cost >= BIG_MIN) === big) list.push({ g, idx }); });
+      const tabs = $("#giftTabs", view);
+      if (big) {
+        tabs.style.display = "none";
+        list.sort((x, y) => x.g.cost - y.g.cost);
+      } else {
+        tabs.style.display = "";
+        const names = [];
+        list.forEach((x) => { if (!names.includes(x.g.group)) names.push(x.g.group); });
+        if (!names.includes(gTab)) gTab = names[0];
+        tabs.innerHTML = names.map((n) => `<button data-t="${n}" class="${n === gTab ? "on" : ""}">${n}</button>`).join("");
+        list = list.filter((x) => x.g.group === gTab);
+      }
+      $("#giftGrid", view).innerHTML = list
+        .map((x) => `<button data-g="${x.idx}"><span>${x.g.icon}</span><small>${x.g.name}</small><small class="gp"><i class="coin"></i> ${x.g.cost.toLocaleString()}</small></button>`)
         .join("");
-      $$("#giftTabs button", view).forEach((x) => x.classList.toggle("on", +x.dataset.t === t));
+      $$("#giftSec button", view).forEach((x) => x.classList.toggle("on", x.dataset.s === gSec));
       $("#giftGrid", view).scrollTop = 0;
     }
-    showGiftGroup(0);
+    showGiftGroup(null);
     $("#gifts", view).addEventListener("click", (e) => {
       const tab = e.target.closest("[data-t]");
-      if (tab) { showGiftGroup(+tab.dataset.t); return; }
+      const sec = e.target.closest("[data-s]");
+      if (sec) { gSec = sec.dataset.s; showGiftGroup(null); return; }
+      if (tab) { showGiftGroup(tab.dataset.t); return; }
       const b = e.target.closest("[data-g]");
       if (!b) return;
       const g = LS.GIFTS[+b.dataset.g];
