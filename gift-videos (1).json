@@ -1,0 +1,82 @@
+{
+  "Lion": {
+    "src": "gift-lion.mp4",
+    "img": "gift-img-lion.jpg"
+  },
+  "White Lion": {
+    "src": "gift-white-lion.mp4",
+    "img": "gift-img-white-lion.jpg"
+  },
+  "Thunder Falcon": {
+    "src": "gift-thunder-falcon.mp4",
+    "img": "gift-img-thunder-falcon.jpg"
+  },
+  "Lucky and Lion": {
+    "src": "gift-lucky-and-lion.mp4",
+    "img": "gift-img-lucky-and-lion.jpg"
+  },
+  "Blow Ruby Kisses": {
+    "src": "gift-blow-ruby-kisses.mp4",
+    "img": "gift-img-blow-ruby-kisses.jpg"
+  },
+  "LiveStream Universe": {
+    "src": "gift-livestream-universe.mp4",
+    "img": "gift-img-livestream-universe.jpg"
+  },
+  "Pegasus": {
+    "src": "gift-pegasus.mp4",
+    "img": "gift-img-pegasus.jpg"
+  },
+  "Fire Phoenix": {
+    "src": "gift-fire-phoenix.mp4",
+    "img": "gift-img-fire-phoenix.jpg"
+  },
+  "LiveStream Stars": {
+    "src": "gift-livestream-stars.mp4",
+    "img": "gift-img-livestream-stars.jpg"
+  },
+  "Dragon Flame": {
+    "src": "gift-dragon-flame.mp4",
+    "img": "gift-img-dragon-flame.jpg"
+  },
+  "Whale Diving": {
+    "src": "gift-whale-diving.mp4",
+    "img": "gift-img-whale-diving.jpg"
+  },
+  "Splash the Whale": {
+    "src": "gift-splash-the-whale.mp4",
+    "img": "gift-img-splash-the-whale.jpg"
+  },
+  "Atlas' Dream": {
+    "src": "gift-atlas-dream.mp4",
+    "img": "gift-img-atlas-dream.jpg"
+  },
+  "Coco's Coinbot": {
+    "src": "gift-coco-coinbot.mp4",
+    "img": "gift-img-coco-coinbot.jpg"
+  },
+  "Future Journey": {
+    "src": "gift-future-journey.mp4",
+    "img": "gift-img-future-journey.jpg"
+  },
+  "G.O.A.T. Busker": {
+    "src": "gift-goat-busker.mp4",
+    "img": "gift-img-goat-busker.jpg"
+  },
+  "Sports Car": {
+    "src": "gift-sports-car.mp4",
+    "img": "gift-img-sports-car.jpg"
+  },
+  "Motorcycle": {
+    "src": "gift-motorcycle.mp4",
+    "img": "gift-img-motorcycle.jpg"
+  },
+  "Titan vs World": {
+    "src": "gift-titan-vs-world.mp4",
+    "img": "gift-img-titan-vs-world.jpg"
+  },
+  "You Are Wanted!": {
+    "src": "gift-you-are-wanted.mp4",
+    "img": "gift-img-you-are-wanted.jpg"
+  }
+}
