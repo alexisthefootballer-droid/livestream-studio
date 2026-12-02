@@ -164,6 +164,7 @@ body.immersive #tabbar { display: none; }
 .gb-t { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .gb-t b { font-size: 13px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gb-t small { font-size: 11.5px; color: #ffd86b; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gb-ic img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; display: block; }
 .gb-ic { font-size: 30px; flex: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 .gb-n { font-weight: 900; font-style: italic; font-size: 28px; color: #ffd400; text-shadow: 0 2px 0 #b36b00, 0 0 12px #ff9100; padding-left: 2px; transform-origin: left center; }
 .gfx-text { position: absolute; left: 50%; transform: translate(-50%, -50%); font-weight: 900; font-size: 54px; letter-spacing: 2px; color: #fff; text-shadow: 0 4px 0 #b36b00, 0 0 24px #ffb300; white-space: nowrap; }
@@ -809,7 +810,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       b.className = "gb"; b._key = key; b._n = 1; b._t = Date.now();
       let av = "";
       try { av = LS.photo ? LS.photo(who === "You" ? (LS.myProfile || { display_name: "You" }) : { display_name: who }, 38) : ""; } catch (e) { av = ""; }
-      b.innerHTML = `<span class="gb-av">${av || "🙂"}</span><span class="gb-t"><b>${LS.esc(who === "You" ? ((LS.myProfile && (LS.myProfile.display_name || LS.myProfile.username)) || "You") : who)}</b><small>Sent ${LS.esc(g.name)}</small></span><span class="gb-ic">${g.icon}</span><span class="gb-n"></span>`;
+      b.innerHTML = `<span class="gb-av">${av || "🙂"}</span><span class="gb-t"><b>${LS.esc(who === "You" ? ((LS.myProfile && (LS.myProfile.display_name || LS.myProfile.username)) || "You") : who)}</b><small>Sent ${LS.esc(g.name)}</small></span><span class="gb-ic">${(LS.VIDEO_FX && LS.VIDEO_FX[g.name] && LS.VIDEO_FX[g.name].img) ? `<img src="${LS.VIDEO_FX[g.name].img}" alt="">` : g.icon}</span><span class="gb-n"></span>`;
       while (st.children.length >= 4) st.firstChild.remove();
       st.appendChild(b);
       b.animate([{ transform: "translateX(-120%)", opacity: 0 }, { transform: "translateX(0)", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,1.2,.4,1)", fill: "forwards" });
