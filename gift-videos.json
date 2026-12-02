@@ -14,5 +14,37 @@
   "Lucky and Lion": {
     "src": "gift-lucky-and-lion.mp4",
     "img": "gift-img-lucky-and-lion.jpg"
+  },
+  "Blow Ruby Kisses": {
+    "src": "gift-blow-ruby-kisses.mp4",
+    "img": "gift-img-blow-ruby-kisses.jpg"
+  },
+  "LiveStream Universe": {
+    "src": "gift-livestream-universe.mp4",
+    "img": "gift-img-livestream-universe.jpg"
+  },
+  "Pegasus": {
+    "src": "gift-pegasus.mp4",
+    "img": "gift-img-pegasus.jpg"
+  },
+  "Fire Phoenix": {
+    "src": "gift-fire-phoenix.mp4",
+    "img": "gift-img-fire-phoenix.jpg"
+  },
+  "LiveStream Stars": {
+    "src": "gift-livestream-stars.mp4",
+    "img": "gift-img-livestream-stars.jpg"
+  },
+  "Dragon Flame": {
+    "src": "gift-dragon-flame.mp4",
+    "img": "gift-img-dragon-flame.jpg"
+  },
+  "Whale Diving": {
+    "src": "gift-whale-diving.mp4",
+    "img": "gift-img-whale-diving.jpg"
+  },
+  "Splash the Whale": {
+    "src": "gift-splash-the-whale.mp4",
+    "img": "gift-img-splash-the-whale.jpg"
   }
 }
