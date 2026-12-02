@@ -194,11 +194,11 @@ body.immersive #tabbar { display: none; }
 .gift-msg:empty { display: none; }
 .gift-grid .gp { color: #ffd86b; font-size: 10px; font-weight: 700; }
 .gift-grid button { position: relative; border: 2px solid transparent; }
-.gift-grid button.sel { background: #2a2a44; border-color: #fe2c55; padding-bottom: 0; overflow: hidden; }
+.gift-grid button.sel { background: #2a2a44; border-color: #fe2c55; overflow: hidden; }
 .gift-grid button.sel span { transform: scale(1.18); }
 .gift-grid span { transition: transform .15s; }
 .gift-grid img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 12px rgba(255,190,90,.45); }
-.gift-grid .snd { align-self: stretch; margin: 2px -2px 0; padding: 7px 0; background: #fe2c55; color: #fff; font-weight: 800; font-size: 13px; text-align: center; }
+.gift-grid .snd { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; line-height: 30px; background: #fe2c55; color: #fff; font-weight: 800; font-size: 14px; text-align: center; }
 .gift-pin { font-size: 12px; color: var(--muted); padding: 0 4px; flex: none; display: flex; justify-content: space-between; }
 .rc-notice { margin: 4px 16px 12px; padding: 12px 14px; border-radius: 12px; background: var(--card); color: var(--muted); font-size: 13px; line-height: 1.45; }
 .rc-bal { padding: 8px 16px 12px; font-size: 16px; }
@@ -2535,7 +2535,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       $("#giftPin", view).innerHTML = big ? "<span>📌 Pinned: gifts with video effects come first</span>" : "";
       $("#giftGrid", view).innerHTML = list
         .map((x) => { const on = x.idx === gSel, im = vfx[x.g.name] && vfx[x.g.name].img;
-          return `<button data-g="${x.idx}" class="${on ? "sel" : ""}"><span>${im ? `<img src="${im}" alt="">` : x.g.icon}</span><small>${x.g.name}</small>${on ? `<b class="snd" data-send="1">Send</b>` : `<small class="gp"><i class="coin"></i> ${x.g.cost.toLocaleString()}</small>`}</button>`; })
+          return `<button data-g="${x.idx}" class="${on ? "sel" : ""}"><span>${im ? `<img src="${im}" alt="">` : x.g.icon}</span><small>${x.g.name}</small><small class="gp" style="${on ? "visibility:hidden" : ""}"><i class="coin"></i> ${x.g.cost.toLocaleString()}</small>${on ? `<b class="snd" data-send="1">Send</b>` : ""}</button>`; })
         .join("");
       $$("#giftSec button", view).forEach((x) => x.classList.toggle("on", x.dataset.s === gSec));
       $("#giftGrid", view).scrollTop = 0;
