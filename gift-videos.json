@@ -1,14 +1,18 @@
 {
   "Lion": {
-    "src": "gift-lion.mp4"
+    "src": "gift-lion.mp4",
+    "img": "gift-img-lion.jpg"
   },
   "White Lion": {
-    "src": "gift-white-lion.mp4"
+    "src": "gift-white-lion.mp4",
+    "img": "gift-img-white-lion.jpg"
   },
   "Thunder Falcon": {
-    "src": "gift-thunder-falcon.mp4"
+    "src": "gift-thunder-falcon.mp4",
+    "img": "gift-img-thunder-falcon.jpg"
   },
   "Lucky and Lion": {
-    "src": "gift-lucky-and-lion.mp4"
+    "src": "gift-lucky-and-lion.mp4",
+    "img": "gift-img-lucky-and-lion.jpg"
   }
 }
