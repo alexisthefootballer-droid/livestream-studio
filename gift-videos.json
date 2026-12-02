@@ -118,5 +118,9 @@
   "Ruby Nebula": {
     "src": "gift-ruby-nebula.mp4",
     "img": "gift-img-ruby-nebula.jpg"
+  },
+  "Amusement Park": {
+    "src": "gift-amusement-park.mp4",
+    "img": "gift-img-amusement-park.jpg"
   }
 }
