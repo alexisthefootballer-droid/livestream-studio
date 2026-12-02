@@ -1,4 +1,12 @@
 {
-  "Lion": { "src": "gift-lion.mp4", "fit": "banner" },
-  "White Lion": { "src": "gift-white-lion.mp4" }
+  "Lion": {
+    "src": "gift-lion.mp4",
+    "fit": "banner"
+  },
+  "White Lion": {
+    "src": "gift-white-lion.mp4"
+  },
+  "Thunder Falcon": {
+    "src": "gift-thunder-falcon.mp4"
+  }
 }
