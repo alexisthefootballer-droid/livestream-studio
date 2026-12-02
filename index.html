@@ -9798,6 +9798,54 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     return () => { clearInterval(tmo); if (stop) stop(); if (c) c(); };
   };
 
+  /* swipe up / down on a live to go to the next / previous live */
+  const prevRoomSwipe = S.room;
+  S.room = function (view, id) {
+    const c = prevRoomSwipe.apply(this, arguments);
+    let n = 0, off = null;
+    const tmo = setInterval(() => {
+      n++;
+      const room = view.querySelector(".room");
+      if (room) { clearInterval(tmo); attach(room); } else if (n > 40) clearInterval(tmo);
+    }, 300);
+    let order = null;
+    async function getOrder() {
+      if (order) return order;
+      let ids = [];
+      try {
+        if (sb) {
+          const since = new Date(Date.now() - 60000).toISOString();
+          const { data } = await sb.from("streams").select("id,viewer_count").eq("is_live", true).gt("last_seen", since).order("viewer_count", { ascending: false }).limit(30);
+          ids = (data || []).map((r) => r.id);
+        }
+      } catch (e) { /* ignore */ }
+      (LS.CREATORS || []).forEach((x) => { if (!ids.includes(x.id)) ids.push(x.id); });
+      order = ids; return ids;
+    }
+    function attach(room) {
+      let sx = 0, sy = 0, t0 = 0, ok = false;
+      const blocked = (el) => el && el.closest && el.closest("input,textarea,select,button,a,.gift-sheet,.seat-sheet,.pip,[class*='sheet'],[class*='modal'],[role='dialog']");
+      const hint = document.createElement("div");
+      hint.textContent = "⬆ Swipe up for the next live";
+      hint.style.cssText = "position:absolute;left:50%;bottom:130px;transform:translateX(-50%);z-index:9;background:rgba(0,0,0,.55);color:#fff;padding:7px 14px;border-radius:999px;font-size:13px;pointer-events:none;transition:opacity .6s";
+      try { if (!sessionStorage.getItem("swipeHint")) { sessionStorage.setItem("swipeHint", "1"); room.appendChild(hint); setTimeout(() => { hint.style.opacity = "0"; }, 3500); setTimeout(() => hint.remove(), 4300); } } catch (e) { /* ignore */ }
+      room.addEventListener("touchstart", (e) => {
+        const t = e.touches[0]; sx = t.clientX; sy = t.clientY; t0 = Date.now(); ok = e.touches.length === 1 && !blocked(e.target);
+      }, { passive: true });
+      room.addEventListener("touchend", async (e) => {
+        if (!ok) return; ok = false;
+        const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dy) < 90 || Math.abs(dx) > Math.abs(dy) * 0.6 || Date.now() - t0 > 900) return;
+        const ids = await getOrder();
+        if (ids.length < 2) return;
+        let i = ids.indexOf(id);
+        i = i < 0 ? 0 : (i + (dy < 0 ? 1 : -1) + ids.length) % ids.length;
+        location.hash = "#/live/" + ids[i];
+      }, { passive: true });
+    }
+    return () => { clearInterval(tmo); if (c) c(); };
+  };
+
   /* host: save the switch when going live */
   const prevBc = LS.startBroadcast;
   LS.startBroadcast = async function (o) {
