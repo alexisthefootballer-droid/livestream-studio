@@ -166,7 +166,7 @@ body.immersive #tabbar { display: none; }
 .gb-t { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .gb-t b { font-size: 13px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gb-t small { font-size: 11.5px; color: #ffd86b; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gb-ic img { width: 64px; height: 36px; border-radius: 6px; object-fit: cover; display: block; }
+.gb-ic img { width: 46px; height: 46px; border-radius: 0; object-fit: contain; display: block; }
 .gb-ic { font-size: 30px; flex: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 .gb-n { font-weight: 900; font-style: italic; font-size: 28px; color: #ffd400; text-shadow: 0 2px 0 #b36b00, 0 0 12px #ff9100; padding-left: 2px; transform-origin: left center; }
 .gfx-text { position: absolute; left: 50%; transform: translate(-50%, -50%); font-weight: 900; font-size: 54px; letter-spacing: 2px; color: #fff; text-shadow: 0 4px 0 #b36b00, 0 0 24px #ffb300; white-space: nowrap; }
@@ -176,7 +176,7 @@ body.immersive #tabbar { display: none; }
 .gift-tabs button { flex: none; padding: 7px 12px; border-radius: 999px; background: var(--card2); color: var(--muted); font-size: 13px; white-space: nowrap; }
 .gift-tabs button.on { background: #fff; color: #111; font-weight: 600; }
 .gift-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow-y: auto; overflow-x: hidden; min-height: 0; }
-.gift-grid button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 8px; border-radius: 12px; background: var(--card2); }
+.gift-grid button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 8px; border-radius: 12px; background: transparent; }
 .gift-grid span { font-size: 26px; line-height: 1.1; max-width: 100%; display: flex; justify-content: center; }
 .gift-grid small { color: var(--muted); font-size: 10.5px; text-align: center; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; box-sizing: border-box; }
 
@@ -200,7 +200,7 @@ body.immersive #tabbar { display: none; }
 .gift-grid button.sel { background: #2a2a44; border-color: #fe2c55; overflow: hidden; }
 .gift-grid button.sel span { transform: scale(1.18); }
 .gift-grid span { transition: transform .15s; }
-.gift-grid img { width: 100%; max-width: 74px; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; object-fit: cover; box-shadow: 0 0 12px rgba(255,190,90,.45); }
+.gift-grid img { width: 100%; max-width: 66px; height: auto; aspect-ratio: 1 / 1; border-radius: 0; object-fit: contain; box-shadow: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
 .gift-grid .snd { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; line-height: 30px; background: #fe2c55; color: #fff; font-weight: 800; font-size: 14px; text-align: center; }
 .gift-pin { font-size: 12px; color: var(--muted); padding: 0 4px; flex: none; display: flex; justify-content: space-between; }
 .rc-notice { margin: 4px 16px 12px; padding: 12px 14px; border-radius: 12px; background: var(--card); color: var(--muted); font-size: 13px; line-height: 1.45; }
