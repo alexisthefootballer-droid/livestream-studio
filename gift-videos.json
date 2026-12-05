@@ -152,24 +152,31 @@
     "img": "gift-cut-green-guardian.webp"
   },
   "Puppy Rocker": {
-    "src": "gift-puppy-rocker.mp4"
+    "src": "gift-puppy-rocker.mp4",
+    "img": "gift-cut-puppy-rocker.webp"
   },
   "Sleepy Cub": {
-    "src": "gift-sleepy-cub.mp4"
+    "src": "gift-sleepy-cub.mp4",
+    "img": "gift-cut-sleepy-cub.webp"
   },
   "Lucky Cub": {
-    "src": "gift-lucky-cub.mp4"
+    "src": "gift-lucky-cub.mp4",
+    "img": "gift-cut-lucky-cub.webp"
   },
   "Lantern Lion": {
-    "src": "gift-lantern-lion.mp4"
+    "src": "gift-lantern-lion.mp4",
+    "img": "gift-cut-lantern-lion.webp"
   },
   "Storm Lion": {
-    "src": "gift-storm-lion.mp4"
+    "src": "gift-storm-lion.mp4",
+    "img": "gift-cut-storm-lion.webp"
   },
   "Savanna King": {
-    "src": "gift-savanna-king.mp4"
+    "src": "gift-savanna-king.mp4",
+    "img": "gift-cut-savanna-king.webp"
   },
   "Lion and Cub": {
-    "src": "gift-lion-and-cub.mp4"
+    "src": "gift-lion-and-cub.mp4",
+    "img": "gift-cut-lion-and-cub.webp"
   }
 }
