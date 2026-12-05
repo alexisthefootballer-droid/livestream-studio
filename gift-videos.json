@@ -21,7 +21,7 @@
   },
   "LiveStream Universe": {
     "src": "gift-livestream-universe.mp4",
-    "img": "gift-img-livestream-universe.jpg"
+    "img": "gift-cut-livestream-universe.webp"
   },
   "Pegasus": {
     "src": "gift-pegasus.mp4",
@@ -122,5 +122,54 @@
   "Amusement Park": {
     "src": "gift-amusement-park.mp4",
     "img": "gift-cut-amusement-park.webp"
+  },
+  "Joy's Heartland": {
+    "src": "gift-joys-heartland.mp4",
+    "img": "gift-cut-joys-heartland.webp"
+  },
+  "Rex's Punch": {
+    "src": "gift-rexs-punch.mp4",
+    "img": "gift-cut-rexs-punch.webp"
+  },
+  "Wave Lights": {
+    "src": "gift-wave-lights.mp4",
+    "img": "gift-cut-wave-lights.webp"
+  },
+  "Wanted a Treat?": {
+    "src": "gift-wanted-a-treat.mp4",
+    "img": "gift-cut-wanted-a-treat.webp"
+  },
+  "Celebration Tape": {
+    "src": "gift-celebration-tape.mp4",
+    "img": "gift-cut-celebration-tape.webp"
+  },
+  "Beat Bars": {
+    "src": "gift-beat-bars.mp4",
+    "img": "gift-cut-beat-bars.webp"
+  },
+  "Green Guardian": {
+    "src": "gift-green-guardian.mp4",
+    "img": "gift-cut-green-guardian.webp"
+  },
+  "Puppy Rocker": {
+    "src": "gift-puppy-rocker.mp4"
+  },
+  "Sleepy Cub": {
+    "src": "gift-sleepy-cub.mp4"
+  },
+  "Lucky Cub": {
+    "src": "gift-lucky-cub.mp4"
+  },
+  "Lantern Lion": {
+    "src": "gift-lantern-lion.mp4"
+  },
+  "Storm Lion": {
+    "src": "gift-storm-lion.mp4"
+  },
+  "Savanna King": {
+    "src": "gift-savanna-king.mp4"
+  },
+  "Lion and Cub": {
+    "src": "gift-lion-and-cub.mp4"
   }
 }
