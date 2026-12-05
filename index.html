@@ -9329,8 +9329,34 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   .rotor{transform-origin:100px 26px;animation:rspin .25s linear infinite}@keyframes rspin{50%{transform:scaleX(.15)}}`;
   document.head.appendChild(st);
   const kindOf = (k) => (window.__rk && window.__rk[k]) || "drive";
-  LS.playRide = function (key, who, name) {
+  const RIDE_MEDIA = {
+    taxi: { img: "ride-taxi.webp", src: "City%20Taxi.mp4" },
+    cruise: { img: "ride-cruise.webp", src: "Cruise%20Party.mp4" },
+    dragon: { img: "ride-dragon.webp", src: "Golden%20Dragon.mp4" }
+  };
+  const rideArt = (key, svgAttrs, imgStyle) => RIDE_MEDIA[key]
+    ? `<img src="${RIDE_MEDIA[key].img}" alt="" style="${imgStyle || "width:100%;height:auto"}">`
+    : `<svg viewBox="0 0 200 120" ${svgAttrs || ""}>${ART[key]}</svg>`;
+  LS.playRide = function (key, who, name, noVideo) {
     if (!ART[key]) return;
+    if (!noVideo && RIDE_MEDIA[key] && RIDE_MEDIA[key].src) {
+      const vfx = document.createElement("div"); vfx.className = "ridefx";
+      const v = document.createElement("video");
+      v.src = RIDE_MEDIA[key].src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+      v.muted = !(LS.audio && LS.audio.on);
+      v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
+      const cap = document.createElement("div"); cap.className = "rb";
+      cap.textContent = "\u{1F451} " + (who || "Someone") + " arrived in " + (name || key);
+      vfx.appendChild(v); vfx.appendChild(cap); document.body.appendChild(vfx);
+      let done = false;
+      const stop = (fallback) => { if (done) return; done = true; vfx.remove(); if (fallback) LS.playRide(key, who, name, true); };
+      v.addEventListener("ended", () => stop(false));
+      v.addEventListener("error", () => stop(true));
+      setTimeout(() => stop(false), 15000);
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { v.muted = true; const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => stop(true)); });
+      return;
+    }
     const fx = document.createElement("div"); fx.className = "ridefx";
     const kind = kindOf(key);
     const anim = kind === "fly" ? "rfly 4.2s ease-in-out both" : kind === "sail" ? "rsail 4.6s ease-in-out both" : kind === "rocket" ? "rrock 4s ease-in both" : "rdrive 4s ease-in-out both";
@@ -9370,7 +9396,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       const active = (k) => own[k] && new Date(own[k].expires_at) > Date.now();
       if (tab === "mine") {
         const mine = d.rides.filter((r) => active(r.key));
-        body.innerHTML = mine.length ? `<div class="sp-card" style="margin:0 14px">${mine.map((r) => `<div class="sp-r" style="gap:12px"><svg viewBox="0 0 200 120" width="84" height="50">${ART[r.key]}</svg><div style="flex:1"><b style="display:block;font-weight:600">${esc(r.name)}</b><em>${left(own[r.key].expires_at)}</em></div><button data-pv="${r.key}" style="background:#ffffff1f;border:0;color:#fff;border-radius:10px;padding:8px 10px">▶</button><label style="display:flex;align-items:center;gap:6px;color:#cfcfd6;font-size:14px"><input type="checkbox" class="switch" data-eq="${r.key}" ${own[r.key].equipped ? "checked" : ""}></label></div>`).join("")}</div><p style="color:#9a9aa3;margin:12px 20px;font-size:14px">Switch on the ride you want to arrive in. Only one can be on.</p>` : `<div class="pf-empty">You do not own any rides yet.<br>Open the Store tab to get one.</div>`;
+        body.innerHTML = mine.length ? `<div class="sp-card" style="margin:0 14px">${mine.map((r) => `<div class="sp-r" style="gap:12px">${rideArt(r.key, 'width="84" height="50"', "width:84px;height:50px;object-fit:contain")}<div style="flex:1"><b style="display:block;font-weight:600">${esc(r.name)}</b><em>${left(own[r.key].expires_at)}</em></div><button data-pv="${r.key}" style="background:#ffffff1f;border:0;color:#fff;border-radius:10px;padding:8px 10px">▶</button><label style="display:flex;align-items:center;gap:6px;color:#cfcfd6;font-size:14px"><input type="checkbox" class="switch" data-eq="${r.key}" ${own[r.key].equipped ? "checked" : ""}></label></div>`).join("")}</div><p style="color:#9a9aa3;margin:12px 20px;font-size:14px">Switch on the ride you want to arrive in. Only one can be on.</p>` : `<div class="pf-empty">You do not own any rides yet.<br>Open the Store tab to get one.</div>`;
         body.querySelectorAll("[data-pv]").forEach((b) => b.addEventListener("click", () => LS.playRide(b.dataset.pv, "You", (d.rides.find((r) => r.key === b.dataset.pv) || {}).name)));
         body.querySelectorAll("[data-eq]").forEach((c) => c.addEventListener("change", async () => {
           const { error } = await sb.rpc("equip_ride", { p_key: c.dataset.eq, p_on: c.checked });
@@ -9379,13 +9405,13 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
         }));
         return;
       }
-      body.innerHTML = `<div class="stg">${d.rides.map((r) => `<div class="stc" data-k="${r.key}">${r.svip ? `<span class="vb" style="background:${VIP[r.svip]}">SVIP${r.svip}</span>` : ""}${active(r.key) ? `<span class="ow">OWNED</span>` : ""}<svg viewBox="0 0 200 120">${ART[r.key]}</svg><b>${esc(r.name)}</b><div class="pr"><span><i class="coin"></i> ${r.price.toLocaleString()}</span><i>${r.days}d</i></div>${d.level < r.svip ? `<div class="lk">🔒 SVIP ${r.svip}</div>` : ""}</div>`).join("")}</div>`;
+      body.innerHTML = `<div class="stg">${d.rides.map((r) => `<div class="stc" data-k="${r.key}">${r.svip ? `<span class="vb" style="background:${VIP[r.svip]}">SVIP${r.svip}</span>` : ""}${active(r.key) ? `<span class="ow">OWNED</span>` : ""}${rideArt(r.key, "", "width:100%;height:auto;display:block")}<b>${esc(r.name)}</b><div class="pr"><span><i class="coin"></i> ${r.price.toLocaleString()}</span><i>${r.days}d</i></div>${d.level < r.svip ? `<div class="lk">🔒 SVIP ${r.svip}</div>` : ""}</div>`).join("")}</div>`;
       body.querySelectorAll(".stc").forEach((c) => c.addEventListener("click", () => sheet(d.rides.find((r) => r.key === c.dataset.k), d, own[c.dataset.k])));
     }
     function sheet(r, d, o) {
       const locked = d.level < r.svip, owned = o && new Date(o.expires_at) > Date.now();
       const ov = document.createElement("div"); ov.className = "stsh";
-      ov.innerHTML = `<div><div style="text-align:center;background:linear-gradient(165deg,#2b2218,#15110d);border-radius:18px;padding:10px"><svg viewBox="0 0 200 120" style="width:70%;max-width:280px">${ART[r.key]}</svg></div>
+      ov.innerHTML = `<div><div style="text-align:center;background:linear-gradient(165deg,#2b2218,#15110d);border-radius:18px;padding:10px">${rideArt(r.key, 'style="width:70%;max-width:280px"', "width:70%;max-width:280px;height:auto")}</div>
         <h2 style="margin:14px 0 2px;font-size:22px">${esc(r.name)} ${r.svip ? `<span class="vb" style="position:static;background:${VIP[r.svip]}">SVIP ${r.svip}</span>` : ""}</h2>
         <p style="color:#cfcfd6;margin:4px 0 12px;font-size:15.5px">Use it for <b>${r.days} days</b>. Shows a full-screen entrance when you join a LIVE. ${owned ? `<br><span style="color:#2ecc71">You own this (${left(o.expires_at)}). Buying again adds ${r.days} days.</span>` : ""}</p>
         <div style="display:flex;gap:10px"><button id="spv" style="flex:1;background:#ffffff1f;color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px">▶ Preview</button><button id="sbuy" ${locked ? "disabled" : ""} style="flex:2;background:${locked ? "#444" : "#fe2c55"};color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700">${locked ? `🔒 Needs SVIP ${r.svip}` : `${owned ? "Renew" : "Buy"} · ${r.price.toLocaleString()} coins`}</button></div>
