@@ -178,5 +178,8 @@
   "Lion and Cub": {
     "src": "gift-lion-and-cub.mp4",
     "img": "gift-cut-lion-and-cub.webp"
+  },
+  "Baby Lion": {
+    "img": "gift-cut-baby-lion.webp"
   }
 }
