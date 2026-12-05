@@ -1,15 +1,15 @@
 {
   "Lion": {
     "src": "gift-lion.mp4",
-    "img": "gift-img-lion.jpg"
+    "img": "gift-cut-lion.webp"
   },
   "White Lion": {
     "src": "gift-white-lion.mp4",
-    "img": "gift-img-white-lion.jpg"
+    "img": "gift-cut-white-lion.webp"
   },
   "Thunder Falcon": {
     "src": "gift-thunder-falcon.mp4",
-    "img": "gift-img-thunder-falcon.jpg"
+    "img": "gift-cut-thunder-falcon.webp"
   },
   "Lucky and Lion": {
     "src": "gift-lucky-and-lion.mp4",
@@ -29,7 +29,7 @@
   },
   "Fire Phoenix": {
     "src": "gift-fire-phoenix.mp4",
-    "img": "gift-img-fire-phoenix.jpg"
+    "img": "gift-cut-fire-phoenix.webp"
   },
   "LiveStream Stars": {
     "src": "gift-livestream-stars.mp4",
@@ -81,7 +81,7 @@
   },
   "Match Maniac": {
     "src": "gift-match-maniac.mp4",
-    "img": "gift-img-match-maniac.jpg"
+    "img": "gift-cut-match-maniac.webp"
   },
   "Party Bus": {
     "src": "gift-party-bus.mp4",
@@ -109,7 +109,7 @@
   },
   "LiveStream Shuttle": {
     "src": "gift-livestream-shuttle.mp4",
-    "img": "gift-img-livestream-shuttle.jpg"
+    "img": "gift-cut-livestream-shuttle.webp"
   },
   "Stadium": {
     "src": "gift-stadium.mp4",
@@ -121,6 +121,6 @@
   },
   "Amusement Park": {
     "src": "gift-amusement-park.mp4",
-    "img": "gift-img-amusement-park.jpg"
+    "img": "gift-cut-amusement-park.webp"
   }
 }
