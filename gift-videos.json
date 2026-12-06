@@ -180,8 +180,7 @@
     "img": "gift-cut-lion-and-cub.webp"
   },
   "Baby Lion": {
-    "img": "gift-cut-baby-lion.webp",
-    "src": "Baby%20Lion.mp4"
+    "img": "gift-cut-baby-lion.webp"
   },
   "Surprise Love Heart": {
     "src": "Live-Stream%20Studio%20Surprise%20Love%20Heart.mp4"
@@ -202,23 +201,19 @@
     "src": "174565.mp4"
   },
   "Golden Money Gun": {
-    "src": "Gold%20Money%20Gun.mp4",
-    "img": "Gold%20Money%20Gun.png"
+    "src": "174606.mp4"
   },
   "Diamond Money Gun": {
-    "src": "Premium%20Money%20Gun.mp4",
-    "img": "Premium%20Money%20Gun.png"
+    "src": "174611.mp4"
   },
   "Royal Blue Money Gun": {
-    "src": "Blue%20Money%20Gun.mp4",
-    "img": "Blue%20Money%20Gun.png"
+    "src": "174615.mp4"
   },
   "Thunder Money Gun": {
     "src": "174613.mp4"
   },
   "Red Fire Money Gun": {
-    "src": "Red%20Money%20Gun.mp4",
-    "img": "Red%20Money%20Gun.png"
+    "src": "174617.mp4"
   },
   "Luna the Leopard": {
     "src": "Luna%20the%20Leopard.mp4",
@@ -236,8 +231,24 @@
     "src": "Strong%20Finish.mp4",
     "img": "Strong%20Finish.png"
   },
-  "Ocean Wave": {
-    "src": "Ocean%20Wave.mp4",
-    "img": "Ocean%20Wave.png"
+  "Color Money Gun": {
+    "src": "Color%20Money%20Gun.mp4",
+    "img": "Color%20Money%20Gun.png"
+  },
+  "Money Gun Star": {
+    "src": "Money%20Gun%20Star.mp4",
+    "img": "Money%20Gun%20Star.png"
+  },
+  "King Spider": {
+    "src": "King%20Spider.mp4",
+    "img": "King%20Spider.png"
+  },
+  "Queen Spider": {
+    "src": "Queen%20Spider.mp4",
+    "img": "Queen%20Spider.png"
+  },
+  "Secret Ocean": {
+    "src": "Secret%20Ocean.mp4",
+    "img": "Secret%20Ocean.png"
   }
 }
