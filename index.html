@@ -12335,8 +12335,8 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   var HM='<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3-2 7-10 13z" fill="#ff3d71"/></svg><i><u></u></i>';
   var SHARE='<svg viewBox="0 0 24 24"><path d="M13 3l8.5 8.5L13 20v-5c-5.5 0-9.5 1.8-12 6 .8-6.5 4.8-10.5 12-11.5V3z" fill="#d6d6d6"/></svg><i class="sh-n"></i>';
   function dress(){
-    var m=document.querySelector(".room .host div:not(.hmdone)");
-    if(m&&m.querySelector("b")){m.classList.add("hmdone");var sm=m.querySelector("small");if(sm)sm.classList.add("hs");var d=document.createElement("span");d.className="hm";d.innerHTML=HM;m.appendChild(d);}
+    var m=Array.prototype.find.call(document.querySelectorAll(".room .host > div"),function(d){return !d.classList.contains("hmdone")&&d.querySelector(":scope > b");});
+    if(m){m.classList.add("hmdone");var sm=m.querySelector("small");if(sm)sm.classList.add("hs");var d=document.createElement("span");d.className="hm";d.innerHTML=HM;m.appendChild(d);}
     var sb=document.getElementById("shareBtn");
     if(sb&&!sb.dataset.tk){sb.dataset.tk="1";sb.innerHTML=SHARE;var n=+(sessionStorage.getItem("shN")||0);var el=sb.querySelector(".sh-n");el.textContent=n?n:"";sb.addEventListener("click",function(){n++;try{sessionStorage.setItem("shN",n);}catch(e){}el.textContent=n;},true);}
   }
@@ -12358,6 +12358,8 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
         a.onfinish=function(){h.remove();};
       })(h,dx,rot);
     }
+    var HR=room.querySelector("#hearts");
+    if(HR){for(var j=0;j<2;j++){(function(j){setTimeout(function(){var q=document.createElement("img");q.src=HEARTS[Math.floor(Math.random()*HEARTS.length)];q.alt="";q.className="heart";q.style.cssText="width:36px;height:36px;right:"+(14+Math.random()*50)+"px;font-size:0";q.style.setProperty("--dx",(Math.random()*60-30).toFixed(0)+"px");HR.appendChild(q);setTimeout(function(){q.remove();},2200);},j*110);})(j);}}
     likes++;
     var u=room.querySelector(".hm u");if(u)u.style.width=((likes%50)/50*100)+"%";
     if(!room.dataset.liked){
