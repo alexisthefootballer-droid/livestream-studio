@@ -12292,5 +12292,16 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
 })();
 
 </script>
+<style id="bar-xl">
+/* bigger two-row chat bar: wide input on top, large buttons below */
+.room-bottom{flex-wrap:wrap !important;gap:8px 6px !important;justify-content:space-between !important;padding:10px 10px calc(10px + env(safe-area-inset-bottom)) !important}
+.room-bottom input{order:-1;flex:1 1 100% !important;width:100% !important;height:50px !important;font-size:17px !important;padding:0 18px !important}
+.room-bottom > .icon-btn{flex:1 1 0 !important;min-width:0 !important;width:auto !important;max-width:60px;height:48px !important;border-radius:999px !important;font-size:23px !important}
+.room-bottom:focus-within > #roseBtn,.room-bottom:focus-within > #soundBtn,.room-bottom:focus-within > #heartBtn{display:grid !important}
+.chat{bottom:156px !important}
+.hearts{bottom:146px !important}
+.gift-sheet{bottom:138px !important}
+.emo-tray{bottom:138px !important}
+</style>
 </body>
 </html>
