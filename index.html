@@ -12341,6 +12341,19 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     var sb=document.getElementById("shareBtn");
     if(sb&&!sb.dataset.tk){sb.dataset.tk="1";sb.innerHTML=SHARE;var n=+(sessionStorage.getItem("shN")||0);var el=sb.querySelector(".sh-n");el.textContent=n?n:"";sb.addEventListener("click",function(){n++;try{sessionStorage.setItem("shN",n);}catch(e){}el.textContent=n;},true);}
   }
+  var fcss=document.createElement("style");fcss.textContent=".room-bottom > #friendBtn{order:5 !important;display:grid !important;place-items:center;width:48px;min-width:48px;height:48px;flex:none;border-radius:50%;font-size:24px}.room-bottom > #shareBtn{order:6 !important}";document.head.appendChild(fcss);
+  function friendDress(){
+    var rb=document.querySelector(".room .room-bottom"),sb=document.getElementById("shareBtn");
+    if(!rb||!sb||document.getElementById("friendBtn"))return;
+    var f=document.createElement("button");f.type="button";f.id="friendBtn";f.className=sb.className;f.setAttribute("aria-label","Guest seats");f.textContent="\uD83D\uDC65";
+    f.addEventListener("click",function(){
+      var jb=document.querySelector(".room .join-btn");
+      if(jb&&!jb.classList.contains("hidden")){jb.click();return;}
+      var d=document.createElement("div");d.className="sp-toast";d.textContent="No guest seats are open on this LIVE.";document.body.appendChild(d);setTimeout(function(){d.remove();},2400);
+    });
+    rb.insertBefore(f,sb);
+  }
+  setInterval(friendDress,400);
   setInterval(dress,400);
   var likes=0;
   document.addEventListener("click",function(e){
