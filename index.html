@@ -12292,5 +12292,31 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
 })();
 
 </script>
+<script>
+/* autotrim: crop transparent margins of big gift pictures so they fill the square tile */
+(function(){
+  var C=document.createElement("canvas"),X=C.getContext("2d",{willReadFrequently:true});
+  document.addEventListener("load",function(e){
+    var im=e.target;
+    if(!im||im.tagName!=="IMG"||im.dataset.trim||!im.closest||!im.closest(".gift-grid,.gb-ic"))return;
+    if(/^data:/.test(im.src))return;
+    var w=im.naturalWidth,h=im.naturalHeight;
+    if(!w||!h||(w===h&&w<=300))return;
+    im.dataset.trim="1";
+    try{
+      var s=Math.min(1,600/Math.max(w,h));C.width=Math.round(w*s);C.height=Math.round(h*s);
+      X.clearRect(0,0,C.width,C.height);X.drawImage(im,0,0,C.width,C.height);
+      var d=X.getImageData(0,0,C.width,C.height).data,x0=C.width,y0=C.height,x1=0,y1=0;
+      for(var y=0;y<C.height;y++)for(var x=0;x<C.width;x++){if(d[(y*C.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+      if(x1<=x0||y1<=y0)return;
+      var bw=x1-x0+1,bh=y1-y0+1,S=Math.max(bw,bh),pad=Math.round(S*0.04),T=S+pad*2;
+      var O=document.createElement("canvas");O.width=O.height=Math.min(256,T);
+      var k=O.width/T,o=O.getContext("2d");
+      o.drawImage(C,x0,y0,bw,bh,(pad+(S-bw)/2)*k,(pad+(S-bh)/2)*k,bw*k,bh*k);
+      im.src=O.toDataURL("image/webp",0.9);
+    }catch(err){}
+  },true);
+})();
+</script>
 </body>
 </html>
