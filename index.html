@@ -12319,9 +12319,29 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
 })();
 </script>
 <script>
-/* tap anywhere on a live: hearts burst at your finger and count as likes */
+/* tap anywhere on a live: 3D hearts at your finger, "liked the LIVE" line, like meter, TikTok-style share button */
 (function(){
-  var EM=["❤️","💖","💜","🧡","💙","💗"],last=0,BLOCK="input,textarea,select,button,a,label,.gift-sheet,.seat-sheet,.emo-tray,.tl-sheet,.req-strip,.sh-ov,[class*='sheet'],[class*='modal'],[role='dialog'],.room-top,.room-bottom,#fxbar";
+  function heartSvg(a,b){
+    var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><path d="M32 58C10 42 4 30 4 21 4 13 10 7 18 7c6 0 11 3 14 8 3-5 8-8 14-8 8 0 14 6 14 14 0 9-6 21-28 37z" fill="url(#g)" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M16 16c3-3 8-3 11 1" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
+    return "data:image/svg+xml;utf8,"+encodeURIComponent(s);
+  }
+  var HEARTS=[heartSvg("#b18cff","#5b3df5"),heartSvg("#7fb4ff","#3b5bff"),heartSvg("#c79bff","#7a4cff"),heartSvg("#ff8fc2","#ff3d71")],
+      last=0,BLOCK="input,textarea,select,button,a,label,.gift-sheet,.seat-sheet,.emo-tray,.tl-sheet,.req-strip,.sh-ov,[class*='sheet'],[class*='modal'],[role='dialog'],.room-top,.room-bottom,#fxbar";
+  var st=document.createElement("style");
+  st.textContent=".hm{display:flex;align-items:center;gap:4px;margin-top:3px}.hm svg{width:15px;height:15px;flex:none}.hm i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden;min-width:60px;display:block}.hm u{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#ff8fc2,#ff3d71);transition:width .25s;text-decoration:none}.host small.hs{display:none}"
+   +"#shareBtn{position:relative}#shareBtn svg{width:26px;height:26px;display:block}#shareBtn .sh-n{position:absolute;right:2px;bottom:1px;font-style:normal;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;line-height:1}"
+   +".msg.likedlive{display:flex;align-items:center;gap:10px}.msg.likedlive .lk{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none;font-size:18px}";
+  document.head.appendChild(st);
+  var HM='<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3-2 7-10 13z" fill="#ff3d71"/></svg><i><u></u></i>';
+  var SHARE='<svg viewBox="0 0 24 24"><path d="M13 3l8.5 8.5L13 20v-5c-5.5 0-9.5 1.8-12 6 .8-6.5 4.8-10.5 12-11.5V3z" fill="#d6d6d6"/></svg><i class="sh-n"></i>';
+  function dress(){
+    var m=document.querySelector(".room .host div:not(.hmdone)");
+    if(m&&m.querySelector("b")){m.classList.add("hmdone");var sm=m.querySelector("small");if(sm)sm.classList.add("hs");var d=document.createElement("span");d.className="hm";d.innerHTML=HM;m.appendChild(d);}
+    var sb=document.getElementById("shareBtn");
+    if(sb&&!sb.dataset.tk){sb.dataset.tk="1";sb.innerHTML=SHARE;var n=+(sessionStorage.getItem("shN")||0);var el=sb.querySelector(".sh-n");el.textContent=n?n:"";sb.addEventListener("click",function(){n++;try{sessionStorage.setItem("shN",n);}catch(e){}el.textContent=n;},true);}
+  }
+  setInterval(dress,400);
+  var likes=0;
   document.addEventListener("click",function(e){
     var room=e.target&&e.target.closest&&e.target.closest(".room");
     if(!room||e.target.closest(BLOCK))return;
@@ -12329,14 +12349,21 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     var L=room.querySelector(":scope > .tap-hearts");
     if(!L){L=document.createElement("div");L.className="tap-hearts";L.style.cssText="position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden";room.appendChild(L);}
     for(var i=0;i<2;i++){
-      var h=document.createElement("span"),sz=30+Math.random()*18,dx=(Math.random()-.5)*90,rot=(Math.random()-.5)*50;
-      h.textContent=EM[Math.floor(Math.random()*EM.length)];
-      h.style.cssText="position:absolute;left:"+(x+(Math.random()-.5)*34-sz/2)+"px;top:"+(y-sz/2)+"px;font-size:"+sz+"px;line-height:1;will-change:transform,opacity;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))";
+      var h=document.createElement("img"),sz=34+Math.random()*20,dx=(Math.random()-.5)*90,rot=(Math.random()-.5)*50;
+      h.src=HEARTS[Math.floor(Math.random()*HEARTS.length)];h.alt="";
+      h.style.cssText="position:absolute;left:"+(x+(Math.random()-.5)*34-sz/2)+"px;top:"+(y-sz/2)+"px;width:"+sz+"px;height:"+sz+"px;will-change:transform,opacity;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))";
       L.appendChild(h);
       (function(h,dx,rot){
-        var a=h.animate([{transform:"translate(0,0) scale(.4) rotate(0deg)",opacity:1},{transform:"translate("+(dx/2)+"px,-90px) scale(1.15) rotate("+rot+"deg)",opacity:1,offset:.45},{transform:"translate("+dx+"px,-200px) scale(1.3) rotate("+rot*1.4+"deg)",opacity:0}],{duration:1100+Math.random()*400,easing:"ease-out"});
+        var a=h.animate([{transform:"translate(0,0) scale(.4) rotate(0deg)",opacity:1},{transform:"translate("+(dx/2)+"px,-90px) scale(1.1) rotate("+rot+"deg)",opacity:1,offset:.45},{transform:"translate("+dx+"px,-200px) scale(1.25) rotate("+rot*1.4+"deg)",opacity:0}],{duration:1100+Math.random()*400,easing:"ease-out"});
         a.onfinish=function(){h.remove();};
       })(h,dx,rot);
+    }
+    likes++;
+    var u=room.querySelector(".hm u");if(u)u.style.width=((likes%50)/50*100)+"%";
+    if(!room.dataset.liked){
+      room.dataset.liked="1";
+      var chat=room.querySelector("#chat");
+      if(chat){var m=document.createElement("div");m.className="msg likedlive";m.innerHTML='<span class="lk">♡</span><span><b>You</b> liked the LIVE</span>';chat.appendChild(m);while(chat.children.length>30)chat.removeChild(chat.firstChild);chat.scrollTop=chat.scrollHeight;}
     }
     var now=Date.now();
     if(now-last>300){last=now;try{var v=room.parentNode;if(v&&v.__sendLike)v.__sendLike();}catch(err){}}
