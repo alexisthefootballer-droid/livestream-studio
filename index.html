@@ -2506,8 +2506,9 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       const bal = $("#giftBal", view);
       if (!bal) return;
       if (!LS.user) bal.innerHTML = `<span>Log in to send gifts</span><a href="#/auth">Log in ›</a>`;
-      else bal.innerHTML = `<span><i class="coin"></i> <b>${LS.coins == null ? "…" : LS.coins.toLocaleString()}</b> coins</span><span><button id="addTest" style="background:#2a8f4f;color:#fff;border:0;border-radius:999px;padding:5px 10px;margin-right:8px;font-weight:700;font-size:12px">+ Test coins</button><a href="#/recharge">Recharge ›</a></span>`;
+      else bal.innerHTML = `<span><i class="coin"></i> <b>${LS.coins == null ? "…" : LS.coins.toLocaleString()}</b> coins</span><span><button id="addTest" style="display:none;background:#2a8f4f;color:#fff;border:0;border-radius:999px;padding:5px 10px;margin-right:8px;font-weight:700;font-size:12px">+ Owner coins</button><a href="#/recharge">Recharge ›</a></span>`;
       const at = $("#addTest", view);
+      if (at) sb.auth.getSession().then(({ data }) => { const id = data && data.session && data.session.user && data.session.user.id; if (["658fb9b3-6e04-4aa1-a2f6-956fdd9b56e3","5a0584a5-0853-4d0c-afc5-13cd67a9b492"].includes(id)) at.style.display = ""; }).catch(() => {});
       if (at) at.onclick = async () => {
         at.disabled = true; at.textContent = "Adding…";
         try { const { error } = await sb.rpc("add_test_coins", { p_amount: 1000000 }); if (error) throw error; await LS.refreshBalance(); } catch (e) { at.textContent = "Not allowed"; return; }
