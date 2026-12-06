@@ -215,8 +215,20 @@
   "Red Fire Money Gun": {
     "src": "174617.mp4"
   },
-  "Ocean Wave": {
-    "src": "175663.mp4",
-    "img": "175691.png"
+  "Luna the Leopard": {
+    "src": "Luna%20the%20Leopard.mp4",
+    "img": "Luna%20the%20Leopard.png"
+  },
+  "Party On&On": {
+    "src": "Party%20On%26On.mp4",
+    "img": "Party%20On%26On.png"
+  },
+  "Phoenix Rising": {
+    "src": "Phoenix%20Rising.mp4",
+    "img": "Phoenix%20Rising.png"
+  },
+  "Strong Finish": {
+    "src": "Strong%20Finish.mp4",
+    "img": "Strong%20Finish.png"
   }
 }
