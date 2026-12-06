@@ -2500,8 +2500,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       $("#hearts", view).appendChild(h);
       setTimeout(() => h.remove(), 2200);
     }
-    $("#heartBtn", view).addEventListener("click", () => { for (let i = 0; i < 3; i++) setTimeout(heart, i * 90); if (real && real.sendLike) real.sendLike(); });
-    $("#stage", view).addEventListener("dblclick", () => { for (let i = 0; i < 5; i++) setTimeout(heart, i * 80); });
+    $("#heartBtn", view).addEventListener("click", () => { for (let i = 0; i < 3; i++) setTimeout(heart, i * 90); if (real && real.sendLike) real.sendLike(); }); view.__sendLike = () => { if (real && real.sendLike) real.sendLike(); };
+    /* tap anywhere = hearts at your finger (see tap-hearts script) */
     const showBal = () => {
       const bal = $("#giftBal", view);
       if (!bal) return;
@@ -12315,6 +12315,31 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       o.drawImage(C,x0,y0,bw,bh,(pad+(S-bw)/2)*k,(pad+(S-bh)/2)*k,bw*k,bh*k);
       im.src=O.toDataURL("image/webp",0.9);
     }catch(err){}
+  },true);
+})();
+</script>
+<script>
+/* tap anywhere on a live: hearts burst at your finger and count as likes */
+(function(){
+  var EM=["❤️","💖","💜","🧡","💙","💗"],last=0,BLOCK="input,textarea,select,button,a,label,.gift-sheet,.seat-sheet,.emo-tray,.tl-sheet,.req-strip,.sh-ov,[class*='sheet'],[class*='modal'],[role='dialog'],.room-top,.room-bottom,#fxbar";
+  document.addEventListener("click",function(e){
+    var room=e.target&&e.target.closest&&e.target.closest(".room");
+    if(!room||e.target.closest(BLOCK))return;
+    var r=room.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    var L=room.querySelector(":scope > .tap-hearts");
+    if(!L){L=document.createElement("div");L.className="tap-hearts";L.style.cssText="position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden";room.appendChild(L);}
+    for(var i=0;i<2;i++){
+      var h=document.createElement("span"),sz=30+Math.random()*18,dx=(Math.random()-.5)*90,rot=(Math.random()-.5)*50;
+      h.textContent=EM[Math.floor(Math.random()*EM.length)];
+      h.style.cssText="position:absolute;left:"+(x+(Math.random()-.5)*34-sz/2)+"px;top:"+(y-sz/2)+"px;font-size:"+sz+"px;line-height:1;will-change:transform,opacity;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))";
+      L.appendChild(h);
+      (function(h,dx,rot){
+        var a=h.animate([{transform:"translate(0,0) scale(.4) rotate(0deg)",opacity:1},{transform:"translate("+(dx/2)+"px,-90px) scale(1.15) rotate("+rot+"deg)",opacity:1,offset:.45},{transform:"translate("+dx+"px,-200px) scale(1.3) rotate("+rot*1.4+"deg)",opacity:0}],{duration:1100+Math.random()*400,easing:"ease-out"});
+        a.onfinish=function(){h.remove();};
+      })(h,dx,rot);
+    }
+    var now=Date.now();
+    if(now-last>300){last=now;try{var v=room.parentNode;if(v&&v.__sendLike)v.__sendLike();}catch(err){}}
   },true);
 })();
 </script>
