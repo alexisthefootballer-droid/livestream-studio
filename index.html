@@ -3182,6 +3182,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       const args = { p_name: g.name };
       if (hostId) args.p_host = hostId;
       if (streamId) args.p_stream = streamId;
+      if (streamId && LS.giftTo) args.p_to = LS.giftTo;
       const { data, error } = await withTimeout(sb.rpc("send_gift", args), 15000);
       if (error) return { ok: false, reason: /not_enough_coins/.test(error.message || "") ? "not_enough_coins" : /stream_not_live/.test(error.message || "") ? "ended" : "error", message: error.message };
       LS.coins = data;
@@ -12386,6 +12387,59 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       if(chat&&chat.textContent.indexOf("You liked the LIVE")<0){var m=document.createElement("div");m.className="msg likedlive";m.innerHTML='<span class="lk">♡</span><span><b>You</b> liked the LIVE</span>';chat.appendChild(m);while(chat.children.length>30)chat.removeChild(chat.firstChild);chat.scrollTop=chat.scrollHeight;}
     }
   },true);
+})();
+</script>
+<script>
+/* gifts to guest seats: "Send to" chips + coin badge on each guest seat */
+(function(){
+  var css=document.createElement("style");
+  css.textContent=".gcoin{position:absolute;left:4px;top:4px;z-index:3;background:rgba(0,0,0,.65);color:#ffd54a;font:800 11px system-ui;padding:2px 7px;border-radius:10px;pointer-events:none;white-space:nowrap}.gto{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;align-items:center}.gto small{color:#aaa;font-size:12px;flex:none}.gto button{flex:none;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}.gto button.on{background:#ff3d71;border-color:#ff3d71}";
+  document.head.appendChild(css);
+  LS.giftTo=null;
+  var coins={},sid=null,hostSidAt=0;
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function tiles(){return Array.prototype.slice.call(document.querySelectorAll(".gslot.gtile[data-id]"));}
+  function nm(el){var s=el.querySelector("span");return s?s.textContent.trim():"Guest";}
+  function me(){return LS.user&&LS.user.id;}
+  function chips(){
+    var gs=document.getElementById("gifts");if(!gs)return;
+    var ts=tiles().filter(function(e){return e.dataset.id!==me();});
+    var row=gs.querySelector(".gto");
+    if(!ts.length){if(row)row.remove();LS.giftTo=null;return;}
+    if(LS.giftTo&&!ts.some(function(e){return e.dataset.id===LS.giftTo;}))LS.giftTo=null;
+    var key=ts.map(function(e){return e.dataset.id+"|"+nm(e);}).join(",")+"#"+(LS.giftTo||"");
+    if(!row){
+      row=document.createElement("div");row.className="gto";
+      gs.insertBefore(row,gs.querySelector("#giftSec")||gs.firstChild);
+      row.addEventListener("click",function(e){var b=e.target.closest("button[data-u]");if(!b)return;e.stopPropagation();LS.giftTo=b.dataset.u||null;chips();});
+    }
+    if(row.dataset.k===key)return;row.dataset.k=key;
+    row.innerHTML='<small>Send to</small><button type="button" data-u=""'+(LS.giftTo?'':' class="on"')+'>Host</button>'+ts.map(function(e){return '<button type="button" data-u="'+e.dataset.id+'"'+(LS.giftTo===e.dataset.id?' class="on"':'')+'>'+esc(nm(e))+'</button>';}).join("");
+  }
+  function badges(){
+    tiles().forEach(function(el){
+      var n=coins[el.dataset.id]||0,b=el.querySelector(":scope > .gcoin");
+      if(n>0){if(!b){b=document.createElement("em");b.className="gcoin";b.style.fontStyle="normal";el.appendChild(b);}b.textContent="🪙 "+n.toLocaleString();}
+      else if(b)b.remove();
+    });
+  }
+  async function streamId(){
+    if(LS.curLive&&LS.curLive.streamId)return LS.curLive.streamId;
+    var m=location.hash.match(/#\/live\/([0-9a-f-]{36})/);if(m)return m[1];
+    if(/#\/golive/.test(location.hash)&&me()&&LS.sb&&Date.now()-hostSidAt>8000){
+      hostSidAt=Date.now();
+      try{var r=await LS.sb.from("streams").select("id").eq("host_id",me()).eq("is_live",true).order("created_at",{ascending:false}).limit(1);sid=(r.data&&r.data[0]&&r.data[0].id)||null;}catch(e){}
+      return sid;
+    }
+    return /#\/golive/.test(location.hash)?sid:null;
+  }
+  async function poll(){
+    if(!tiles().length||!LS.sb)return;
+    var s=await streamId();if(!s)return;
+    try{var r=await LS.sb.rpc("seat_coins",{p_stream:s});var m={};(r.data||[]).forEach(function(x){m[x.user_id]=Number(x.coins)||0;});coins=m;badges();}catch(e){}
+  }
+  setInterval(function(){chips();badges();},500);
+  setInterval(poll,4000);
 })();
 </script>
 <style id="gname-full">.gslot.gtile span,.gtile span{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.12 !important;font-size:12px !important;left:4px !important;right:4px !important;bottom:4px !important;word-break:break-word;background:linear-gradient(transparent,rgba(0,0,0,.55));padding-top:10px;margin:0 -4px;padding-left:4px;padding-right:4px}</style>
