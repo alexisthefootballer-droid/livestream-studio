@@ -17,7 +17,7 @@
   },
   "Blow Ruby Kisses": {
     "src": "gift-blow-ruby-kisses.mp4",
-    "img": "gift-img-blow-ruby-kisses.jpg"
+    "img": "Blow%20Rudy%20Kiss.png"
   },
   "LiveStream Universe": {
     "src": "Live-stream%20Universe.mp4",
@@ -25,7 +25,7 @@
   },
   "Pegasus": {
     "src": "gift-pegasus.mp4",
-    "img": "gift-img-pegasus.jpg"
+    "img": "Pegasus.png"
   },
   "Fire Phoenix": {
     "src": "gift-fire-phoenix.mp4",
@@ -37,15 +37,15 @@
   },
   "Dragon Flame": {
     "src": "gift-dragon-flame.mp4",
-    "img": "gift-img-dragon-flame.jpg"
+    "img": "Dragon%20Flame.png"
   },
   "Whale Diving": {
     "src": "gift-whale-diving.mp4",
-    "img": "gift-img-whale-diving.jpg"
+    "img": "Whale%20Diving.png"
   },
   "Splash the Whale": {
     "src": "gift-splash-the-whale.mp4",
-    "img": "gift-img-splash-the-whale.jpg"
+    "img": "Splash%20The%20Whale.png"
   },
   "Atlas' Dream": {
     "src": "gift-atlas-dream.mp4",
@@ -57,7 +57,7 @@
   },
   "Future Journey": {
     "src": "gift-future-journey.mp4",
-    "img": "gift-img-future-journey.jpg"
+    "img": "Future%20Journey.png"
   },
   "G.O.A.T. Busker": {
     "src": "gift-goat-busker.mp4",
@@ -65,7 +65,7 @@
   },
   "Sports Car": {
     "src": "gift-sports-car.mp4",
-    "img": "gift-img-sports-car.jpg"
+    "img": "Sports%20Car.png"
   },
   "Motorcycle": {
     "src": "gift-motorcycle.mp4",
@@ -73,7 +73,7 @@
   },
   "Titan vs World": {
     "src": "gift-titan-vs-world.mp4",
-    "img": "gift-img-titan-vs-world.jpg"
+    "img": "Titan%20vs%20World%20.png"
   },
   "You Are Wanted!": {
     "src": "gift-you-are-wanted.mp4",
@@ -121,7 +121,7 @@
   },
   "Amusement Park": {
     "src": "gift-amusement-park.mp4",
-    "img": "gift-cut-amusement-park.webp"
+    "img": "Amusement%20Park.png"
   },
   "Joy's Heartland": {
     "src": "gift-joys-heartland.mp4",
@@ -153,23 +153,23 @@
   },
   "Puppy Rocker": {
     "src": "gift-puppy-rocker.mp4",
-    "img": "gift-cut-puppy-rocker.webp"
+    "img": "Puppy%20Rocker.png"
   },
   "Sleepy Cub": {
     "src": "gift-sleepy-cub.mp4",
-    "img": "gift-cut-sleepy-cub.webp"
+    "img": "Sleepy%20Cub.png"
   },
   "Lucky Cub": {
     "src": "gift-lucky-cub.mp4",
-    "img": "gift-cut-lucky-cub.webp"
+    "img": "Lucky%20Cub.png"
   },
   "Lantern Lion": {
     "src": "gift-lantern-lion.mp4",
-    "img": "gift-cut-lantern-lion.webp"
+    "img": "Lantern%20Lion.png"
   },
   "Storm Lion": {
     "src": "gift-storm-lion.mp4",
-    "img": "gift-cut-storm-lion.webp"
+    "img": "Storm%20Lion.png"
   },
   "Savanna King": {
     "src": "gift-savanna-king.mp4",
@@ -177,10 +177,10 @@
   },
   "Lion and Cub": {
     "src": "gift-lion-and-cub.mp4",
-    "img": "gift-cut-lion-and-cub.webp"
+    "img": "Lion%20and%20Cub.png"
   },
   "Baby Lion": {
-    "img": "gift-cut-baby-lion.webp",
+    "img": "Baby%20Lion.png",
     "src": "Baby%20Lion.mp4"
   },
   "Surprise Love Heart": {
