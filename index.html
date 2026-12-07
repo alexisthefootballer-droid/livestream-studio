@@ -947,12 +947,13 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     let done = false;
     const end = (failed) => {
       if (done) return; done = true;
-      clearTimeout(guard); cancelAnimationFrame(raf);
+      clearTimeout(guard); clearTimeout(slow); cancelAnimationFrame(raf);
       const cleanup = () => { try { const x = gl && gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch (e) { /* ignore */ } layer.remove(); };
       if (failed) { cleanup(); if (fallback) fallback(); return; }
       layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: useChroma ? 150 : 450, fill: "forwards" }).onfinish = cleanup;
     };
     const guard = setTimeout(() => end(!v.currentTime), 12000);
+    const slow = setTimeout(() => { if (!v.currentTime) end(true); }, 3500);
     v.addEventListener("ended", () => end(false));
     v.addEventListener("error", () => end(true));
     v.addEventListener("playing", () => { layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: "forwards" }); });
@@ -12506,6 +12507,19 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       if(s.textContent!==n)s.textContent=n;
     });
   },600);
+})();
+</script>
+<script>
+/* warm the cache: start downloading the video of the gift you have selected, so it plays at once when you tap Send */
+(function(){
+  var last="",keep=[];
+  setInterval(function(){
+    var s=document.querySelector("#giftGrid button.sel > small:not(.gp)");if(!s)return;
+    var n=s.textContent.trim();if(n===last)return;last=n;
+    var fx=LS.VIDEO_FX&&LS.VIDEO_FX[n];if(!fx||!fx.src)return;
+    var v=document.createElement("video");v.preload="auto";v.muted=true;v.playsInline=true;v.src=fx.src;
+    keep.push(v);if(keep.length>3){var o=keep.shift();try{o.removeAttribute("src");o.load();}catch(e){}}
+  },400);
 })();
 </script>
 <style id="gname-full">.room .lb-wrap{top:auto !important;bottom:calc(84px + env(safe-area-inset-bottom)) !important;left:10px !important;z-index:23;max-width:60%}.room:has(.lb-chip) .chat{bottom:122px !important}.guests .gslot.gtile{position:relative !important;min-height:72px !important;align-self:stretch}.guests .gslot.gtile video{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;object-fit:cover}.room .room-bottom{z-index:24 !important}.room .gift-sheet{z-index:26 !important}.room .ls-banner{z-index:22 !important}.room .join-btn{z-index:23 !important}.room .seat-sheet,.room .tl-sheet,.room .req-strip{z-index:27}.gslot.gtile span,.gtile span{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.12 !important;font-size:12px !important;left:4px !important;right:4px !important;bottom:4px !important;word-break:break-word;background:linear-gradient(transparent,rgba(0,0,0,.55));padding-top:10px;margin:0 -4px;padding-left:4px;padding-right:4px}</style>
