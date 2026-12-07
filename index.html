@@ -12483,6 +12483,31 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   setInterval(function(){var t=document.querySelector(".room .emo-tray:not([data-full])");if(t)build(t);},400);
 })();
 </script>
+<script>
+/* full names on guest seats (also your own, instead of "You") */
+(function(){
+  var cache={},pending={};
+  function tiles(){return Array.prototype.slice.call(document.querySelectorAll(".gslot.gtile[data-id]"));}
+  function need(ids){
+    var todo=ids.filter(function(i){return !(i in cache)&&!pending[i];});
+    if(!todo.length||!LS.sb)return;
+    todo.forEach(function(i){pending[i]=1;});
+    LS.sb.from("profiles").select("id,display_name,username").in("id",todo).then(function(r){
+      (r.data||[]).forEach(function(p){cache[p.id]=p.display_name||p.username||"Guest";});
+      todo.forEach(function(i){delete pending[i];if(!(i in cache))cache[i]="Guest";});
+    },function(){todo.forEach(function(i){delete pending[i];});});
+  }
+  setInterval(function(){
+    var ts=tiles();if(!ts.length)return;
+    need(ts.map(function(e){return e.dataset.id;}));
+    ts.forEach(function(e){
+      var s=e.querySelector("span"),n=cache[e.dataset.id];
+      if(!s||!n||s.textContent==="Host")return;
+      if(s.textContent!==n)s.textContent=n;
+    });
+  },600);
+})();
+</script>
 <style id="gname-full">.guests .gslot.gtile{position:relative !important;min-height:72px !important;align-self:stretch}.guests .gslot.gtile video{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;object-fit:cover}.room .room-bottom{z-index:24 !important}.room .gift-sheet{z-index:26 !important}.room .ls-banner{z-index:22 !important}.room .join-btn{z-index:23 !important}.room .seat-sheet,.room .tl-sheet,.room .req-strip{z-index:27}.gslot.gtile span,.gtile span{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.12 !important;font-size:12px !important;left:4px !important;right:4px !important;bottom:4px !important;word-break:break-word;background:linear-gradient(transparent,rgba(0,0,0,.55));padding-top:10px;margin:0 -4px;padding-left:4px;padding-right:4px}</style>
 <style id="bar-xl">
 /* TikTok-style fixed bottom bar: one row, never moves */
