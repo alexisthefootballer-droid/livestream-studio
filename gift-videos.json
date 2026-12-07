@@ -169,7 +169,7 @@
   },
   "Storm Lion": {
     "src": "gift-storm-lion.mp4",
-    "img": "Storm%20Lion.png"
+    "img": "Storm%20Lion%202.png"
   },
   "Savanna King": {
     "src": "gift-savanna-king.mp4",
@@ -241,5 +241,12 @@
   "Ocean Wave": {
     "src": "Ocean%20Wave.mp4",
     "img": "Ocean%20Wave.png"
+  },
+  "King Cobra": {
+    "src": "King%20Cobra.mp4",
+    "img": "King%20Cobra.png"
+  },
+  "Adam's": {
+    "img": "Adam%27s.png"
   }
 }
