@@ -952,8 +952,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       if (failed) { cleanup(); if (fallback) fallback(); return; }
       layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: useChroma ? 150 : 450, fill: "forwards" }).onfinish = cleanup;
     };
-    const guard = setTimeout(() => end(!v.currentTime), 12000);
-    const slow = setTimeout(() => { if (!v.currentTime) end(true); }, 3500);
+    const guard = setTimeout(() => end(!v.currentTime), 16000);
+    const slow = setTimeout(() => { if (!v.currentTime) end(true); }, 10000);
     v.addEventListener("ended", () => end(false));
     v.addEventListener("error", () => end(true));
     v.addEventListener("playing", () => { layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: "forwards" }); });
