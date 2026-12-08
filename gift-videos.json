@@ -13,7 +13,7 @@
  },
  "Lucky and Lion": {
   "src": "gift-lucky-and-lion.mp4",
-  "img": "gift-img-lucky-and-lion.jpg"
+  "img": "gift-img-lucky-and-lion-new.png"
  },
  "Blow Ruby Kisses": {
   "src": "gift-blow-ruby-kisses.mp4",
@@ -33,7 +33,7 @@
  },
  "LiveStream Stars": {
   "src": "gift-livestream-stars.mp4",
-  "img": "gift-img-livestream-stars.jpg"
+  "img": "gift-img-livestream-stars-new.png"
  },
  "Dragon Flame": {
   "src": "gift-dragon-flame.mp4",
@@ -49,11 +49,11 @@
  },
  "Atlas' Dream": {
   "src": "gift-atlas-dream.mp4",
-  "img": "gift-img-atlas-dream.jpg"
+  "img": "gift-img-atlas-dream-new.png"
  },
  "Coco's Coinbot": {
   "src": "gift-coco-coinbot.mp4",
-  "img": "gift-img-coco-coinbot.jpg"
+  "img": "gift-img-coco-s-coinbot-new.png"
  },
  "Future Journey": {
   "src": "gift-future-journey.mp4",
@@ -61,7 +61,7 @@
  },
  "G.O.A.T. Busker": {
   "src": "gift-goat-busker.mp4",
-  "img": "gift-img-goat-busker.jpg"
+  "img": "gift-img-g-o-a-t-busker-new.png"
  },
  "Sports Car": {
   "src": "gift-sports-car.mp4",
@@ -69,7 +69,7 @@
  },
  "Motorcycle": {
   "src": "gift-motorcycle.mp4",
-  "img": "gift-img-motorcycle.jpg"
+  "img": "gift-img-motorcycle-new.png"
  },
  "Titan vs World": {
   "src": "gift-titan-vs-world.mp4",
@@ -77,7 +77,7 @@
  },
  "You Are Wanted!": {
   "src": "gift-you-are-wanted.mp4",
-  "img": "gift-img-you-are-wanted.jpg"
+  "img": "gift-img-you-are-wanted-new.png"
  },
  "Match Maniac": {
   "src": "gift-match-maniac.mp4",
@@ -85,27 +85,27 @@
  },
  "Party Bus": {
   "src": "gift-party-bus.mp4",
-  "img": "gift-img-party-bus.jpg"
+  "img": "gift-img-party-bus-new.png"
  },
  "Ray Serenade": {
   "src": "gift-ray-serenade.mp4",
-  "img": "gift-img-ray-serenade.jpg"
+  "img": "gift-img-ray-serenade-new.png"
  },
  "Sunset Speedway": {
   "src": "gift-sunset-speedway.mp4",
-  "img": "gift-img-sunset-speedway.jpg"
+  "img": "gift-img-sunset-speedway-new.png"
  },
  "Level Ship": {
   "src": "gift-level-ship.mp4",
-  "img": "gift-img-level-ship.jpg"
+  "img": "gift-img-level-ship-new.png"
  },
  "Siren's Aria": {
   "src": "gift-sirens-aria.mp4",
-  "img": "gift-img-sirens-aria.jpg"
+  "img": "gift-img-siren-s-aria-new.png"
  },
  "Premium Shuttle": {
   "src": "gift-premium-shuttle.mp4",
-  "img": "gift-img-premium-shuttle.jpg"
+  "img": "gift-img-premium-shuttle-new.png"
  },
  "LiveStream Shuttle": {
   "src": "gift-livestream-shuttle.mp4",
@@ -113,7 +113,7 @@
  },
  "Stadium": {
   "src": "gift-stadium.mp4",
-  "img": "gift-img-stadium.jpg"
+  "img": "gift-img-stadium-new.png"
  },
  "Ruby Nebula": {
   "src": "gift-ruby-nebula.mp4",
@@ -184,7 +184,8 @@
   "src": "Baby%20Lion.mp4"
  },
  "Surprise Love Heart": {
-  "src": "Live-Stream%20Studio%20Surprise%20Love%20Heart.mp4"
+  "src": "Live-Stream%20Studio%20Surprise%20Love%20Heart.mp4",
+  "img": "gift-img-surprise-love-heart-new.png"
  },
  "Golden Money Gun": {
   "src": "Gold%20Money%20Gun.mp4",
