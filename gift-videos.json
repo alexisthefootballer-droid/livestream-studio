@@ -41,7 +41,7 @@
  },
  "Whale Diving": {
   "src": "gift-whale-diving.mp4",
-  "img": "gift-img-whale-diving.png"
+  "img": "Whale%20Diving.png"
  },
  "Splash the Whale": {
   "src": "gift-splash-the-whale.mp4",
@@ -252,5 +252,9 @@
  "Signature Jet": {
   "src": "gift-signature-jet.mp4",
   "img": "gift-img-signature-jet.png"
+ },
+ "Whale Diving Over The City": {
+  "src": "gift-whale-diving-city.mp4",
+  "img": "gift-img-whale-diving-city.png"
  }
 }
