@@ -12528,7 +12528,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   var box=null,lines=[],tm=0;
   function say(s){
     if(!box){box=document.createElement("div");box.id="fxdbg";box.style.cssText="position:fixed;left:6px;top:6px;z-index:99999;background:rgba(0,0,0,.85);color:#7CFC00;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;max-width:88vw;pointer-events:none;white-space:pre-wrap";document.body.appendChild(box);}
-    lines.push(s);if(lines.length>9)lines.shift();box.textContent=lines.join("\n");clearTimeout(tm);tm=setTimeout(function(){if(box){box.remove();box=null;lines=[];}},9000);
+    lines.push(s);if(lines.length>14)lines.shift();box.textContent=lines.join("\n");clearTimeout(tm);tm=setTimeout(function(){if(box){box.remove();box=null;lines=[];}},15000);
   }
   var og=LS.giftFx,ov=LS.videoGift;
   if(ov)LS.videoGift=function(root,g,who,opts){
@@ -12536,7 +12536,8 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     try{r=ov.apply(this,arguments);}catch(e){say("videoGift THREW: "+e.message);throw e;}
     var v=root&&root.querySelector(":scope > .gfx-video video");
     say("video "+(r?"started":"refused (size "+(root&&root.clientWidth)+"x"+(root&&root.clientHeight)+")"));
-    if(v){["loadstart","loadeddata","canplay","playing","ended","stalled","waiting"].forEach(function(n){v.addEventListener(n,function(){say("video "+n);});});
+    if(v){var gn=g&&g.name;["loadstart","loadeddata","canplay","ended","stalled","waiting"].forEach(function(n){v.addEventListener(n,function(){say(gn+": video "+n);});});
+      v.addEventListener("playing",function(){var l=v.parentNode,cs=l&&getComputedStyle(l),r=v.getBoundingClientRect();say(gn+": PLAYING "+v.videoWidth+"x"+v.videoHeight+" t="+v.currentTime.toFixed(1)+" muted="+v.muted+" layerOp="+(cs&&cs.opacity)+" box="+Math.round(r.width)+"x"+Math.round(r.height)+" vis="+(cs&&cs.visibility)+" dur="+(v.duration||0).toFixed(1));});
       v.addEventListener("error",function(){say("video ERROR code "+(v.error&&v.error.code)+" src "+v.currentSrc.split("/").pop());});}
     return r;
   };
