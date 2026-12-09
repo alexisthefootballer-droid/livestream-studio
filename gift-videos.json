@@ -319,7 +319,7 @@
   "img": "gift-img-purple-and-blue-rocket-new.png"
  },
  "Purple Vip Rocket": {
-  "src": "gift-purple-vip-rocket.mp4",
+  "src": "gift-purple-vip-rocket-2.mp4",
   "img": "gift-img-purple-vip-rocket-new.png"
  },
  "Red And White Rocket": {
@@ -337,5 +337,9 @@
  "Romantic Couple Gift": {
   "src": "gift-romantic-couple-gift.mp4",
   "img": "gift-img-romantic-couple-gift-new.png"
+ },
+ "Dragon": {
+  "src": "gift-dragon.mp4",
+  "img": "gift-img-dragon-new.png"
  }
 }
