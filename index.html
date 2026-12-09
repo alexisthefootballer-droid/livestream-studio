@@ -12563,7 +12563,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   var HUE={red:-38,orange:-13,gold:7,green:82,cyan:142,blue:177,purple:232,pink:282};
   LS.tintOf=function(c){ if(!c||HUE[c]===undefined) return ""; return "sepia(.9) saturate(2.6) hue-rotate("+HUE[c]+"deg)"; };
   LS._tint="";
-  var og=LS.giftFx, q=[], busy=false, MAXQ=10;
+  var og=LS.giftFx, q=[], busy=false, MAXQ=99;
   function once(root,g,who,skip,tint){
     LS._tint=tint;
     var before=root?new Set(Array.prototype.slice.call(root.children)):null;
@@ -12590,7 +12590,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     if(skipVideo) return once(root,g,who,true,LS._tint||"").r;
     var n=Math.max(1,Math.min(MAXQ,(LS._qty|0)||1)), tint=LS._tint||"";
     LS._qty=0;
-    if(q.length>MAXQ*2) q.length=0;
+    if(q.length>400) q.length=0;
     for(var i=0;i<n;i++) q.push({root:root,g:g,who:who,tint:tint});
     var vs=LS.VIDEO_FX&&LS.VIDEO_FX[g&&g.name]&&LS.VIDEO_FX[g.name].src;
     var has=!!(vs||(LS.GIFT_FX&&LS.GIFT_FX[g.name])||(LS.autoFx&&LS.autoFx(g)));
