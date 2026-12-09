@@ -257,5 +257,85 @@
  "Whale Diving Over The City": {
   "src": "gift-whale-diving-city.mp4",
   "img": "gift-img-whale-diving-city.png"
+ },
+ "Blue Diamond": {
+  "src": "gift-blue-diamond.mp4",
+  "img": "gift-img-blue-diamond-new.png"
+ },
+ "Premium Blue Diamond": {
+  "src": "gift-premium-blue-diamond.mp4",
+  "img": "gift-img-premium-blue-diamond-new.png"
+ },
+ "Blue Luxury Sports Car": {
+  "src": "gift-blue-luxury-sports-car.mp4",
+  "img": "gift-img-blue-luxury-sports-car-new.png"
+ },
+ "Red Luxury Sports Car": {
+  "src": "gift-red-luxury-sports-car.mp4",
+  "img": "gift-img-red-luxury-sports-car-new.png"
+ },
+ "Fairytale Castle": {
+  "src": "gift-fairytale-castle.mp4",
+  "img": "gift-img-fairytale-castle-new.png"
+ },
+ "Royal Castle With Couple": {
+  "src": "gift-royal-castle-with-couple.mp4",
+  "img": "gift-img-royal-castle-with-couple-new.png"
+ },
+ "Royal White Castle – Gold Edition": {
+  "src": "gift-royal-white-castle-gold-edition.mp4",
+  "img": "gift-img-royal-white-castle-gold-edition-new.png"
+ },
+ "Golden Love Heart": {
+  "src": "gift-golden-love-heart.mp4",
+  "img": "gift-img-golden-love-heart-new.png"
+ },
+ "Red Love Heart": {
+  "src": "gift-red-love-heart.mp4",
+  "img": "gift-img-red-love-heart-new.png"
+ },
+ "Golden Present – Premium Edition": {
+  "src": "gift-golden-present-premium-edition.mp4",
+  "img": "gift-img-golden-present-premium-edition-new.png"
+ },
+ "Golden Treasure Gift Boxes": {
+  "src": "gift-golden-treasure-gift-boxes.mp4",
+  "img": "gift-img-golden-treasure-gift-boxes-new.png"
+ },
+ "Purple Luxury Gift Box": {
+  "src": "gift-purple-luxury-gift-box.mp4",
+  "img": "gift-img-purple-luxury-gift-box-new.png"
+ },
+ "Red And Gold Royal Gift": {
+  "src": "gift-red-and-gold-royal-gift.mp4",
+  "img": "gift-img-red-and-gold-royal-gift-new.png"
+ },
+ "Grand Fireworks Display": {
+  "src": "gift-grand-fireworks-display.mp4",
+  "img": "gift-img-grand-fireworks-display-new.png"
+ },
+ "Purple And Blue Rocket": {
+  "src": "gift-purple-and-blue-rocket.mp4",
+  "img": "gift-img-purple-and-blue-rocket-new.png"
+ },
+ "Purple Vip Rocket": {
+  "src": "gift-purple-vip-rocket.mp4",
+  "img": "gift-img-purple-vip-rocket-new.png"
+ },
+ "Red And White Rocket": {
+  "src": "gift-red-and-white-rocket.mp4",
+  "img": "gift-img-red-and-white-rocket-new.png"
+ },
+ "Red Rose": {
+  "src": "gift-red-rose.mp4",
+  "img": "gift-img-red-rose-new.png"
+ },
+ "Royal Rose Bouquet": {
+  "src": "gift-royal-rose-bouquet.mp4",
+  "img": "gift-img-royal-rose-bouquet-new.png"
+ },
+ "Romantic Couple Gift": {
+  "src": "gift-romantic-couple-gift.mp4",
+  "img": "gift-img-romantic-couple-gift-new.png"
  }
 }
