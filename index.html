@@ -2540,6 +2540,16 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       $("#giftOpts", view).innerHTML = `<div class="go-row"><span>Count</span>${QTYS.map((q) => `<button type="button" data-q="${q}" class="${q === gQty ? "on" : ""}">×${q}</button>`).join("")}</div><div class="go-row"><span>Color</span>${COLS.map((c) => `<button type="button" data-c="${c[0]}" title="${c[1]}" aria-label="${c[1]}" class="sw ${c[0] || "orig"} ${c[0] === gColor ? "on" : ""}"></button>`).join("")}</div>`;
     }
     showOpts();
+    function markSel() {
+      $$("#giftGrid button[data-g]", view).forEach((bt) => {
+        const on = +bt.dataset.g === gSel;
+        bt.classList.toggle("sel", on);
+        const gp = bt.querySelector(".gp"); if (gp) gp.style.visibility = on ? "hidden" : "";
+        let s = bt.querySelector(".snd");
+        if (on) { if (!s) { s = document.createElement("b"); s.className = "snd"; s.setAttribute("data-send", "1"); bt.appendChild(s); } s.textContent = "Send" + (gQty > 1 ? " ×" + gQty : ""); }
+        else if (s) s.remove();
+      });
+    }
     function showGiftGroup(t) {
       if (t != null) gTab = t;
       const big = gSec === "big";
@@ -2571,7 +2581,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     $("#gifts", view).addEventListener("click", (e) => {
       if (e.target.closest("#giftX")) { $("#gifts", view).classList.add("hidden"); return; }
       const oq = e.target.closest("#giftOpts [data-q]"), oc = e.target.closest("#giftOpts [data-c]");
-      if (oq) { gQty = +oq.dataset.q; showOpts(); const gs = $("#giftGrid", view).scrollTop; showGiftGroup(null); $("#giftGrid", view).scrollTop = gs; return; }
+      if (oq) { gQty = +oq.dataset.q; showOpts(); markSel(); return; }
       if (oc) { gColor = oc.dataset.c; showOpts(); return; }
       const tab = e.target.closest("[data-t]");
       const sec = e.target.closest("[data-s]");
@@ -2579,7 +2589,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       if (tab) { gSel = -1; showGiftGroup(tab.dataset.t); return; }
       const b = e.target.closest("[data-g]");
       if (!b) return;
-      if (!e.target.closest("[data-send]")) { gSel = +b.dataset.g; const gs = $("#giftGrid", view).scrollTop; showGiftGroup(null); $("#giftGrid", view).scrollTop = gs; return; }
+      if (!e.target.closest("[data-send]")) { gSel = +b.dataset.g; markSel(); return; }
       const g = LS.GIFTS[+b.dataset.g];
       const gm = $("#giftMsg", view);
       if (!LS.user || !LS.spendGift) { gm.textContent = "Log in to send gifts."; return; }
