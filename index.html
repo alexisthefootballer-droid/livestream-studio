@@ -2604,7 +2604,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         }
         showBal();
         if (!real) addChat("You", `sent ${g.name}${qty > 1 ? " ×" + qty : ""} ${g.icon}`, "gift");
-        LS._tint = LS.tintOf(col);
+        LS._tint = LS.tintOf(col); LS._qty = qty;
         const played = LS.giftFx($(".room", view), g, "You");
         const n = Math.min(14, (played ? 4 : 6) + Math.floor(qty / 2));
         for (let i = 0; i < n; i++) setTimeout(() => heart(g.icon), i * 100);
@@ -4564,7 +4564,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
                 addChat(who, `sent ${gn}${cnt > 1 ? " ×" + cnt : ""} 🎁`, "gift");
                 chat.__lg = { who, gn, t: now, cnt, el: chat.lastChild };
               }
-              if (live && who !== "You") {
+              if (live && who !== "You" && !(m.id != null && (chat.__fxs || (chat.__fxs = new Set())).has(m.id))) {
+                if (m.id != null) chat.__fxs.add(m.id);
                 LS._tint = LS.tintOf(String(m.body || "").split("|")[1] || "");
                 const g = LS.GIFTS.find((x) => x.name === (m.gift || String(m.body || "").split("|")[0]));
                 if (g && !(LS.vset && LS.vset.get("gfx") === false)) { if (!LS.giftFx(fxRoom(), g, who)) for (let i = 0; i < 4; i++) setTimeout(() => heart(g.icon), i * 100); }
@@ -12562,14 +12563,39 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   var HUE={red:-38,orange:-13,gold:7,green:82,cyan:142,blue:177,purple:232,pink:282};
   LS.tintOf=function(c){ if(!c||HUE[c]===undefined) return ""; return "sepia(.9) saturate(2.6) hue-rotate("+HUE[c]+"deg)"; };
   LS._tint="";
-  var og=LS.giftFx, seen={};
-  LS.giftFx=function(root,g,who,skipVideo){
-    var tint=LS._tint||"";
-    if(!skipVideo&&who!=="You"){ var k=who+"|"+(g&&g.name),n=Date.now(); if(seen[k]&&n-seen[k]<6000) return true; seen[k]=n; }
+  var og=LS.giftFx, q=[], busy=false, MAXQ=10;
+  function once(root,g,who,skip,tint){
+    LS._tint=tint;
     var before=root?new Set(Array.prototype.slice.call(root.children)):null;
-    var r=og.apply(this,arguments);
-    if(root&&tint&&before){ Array.prototype.slice.call(root.children).forEach(function(el){ if(before.has(el))return; if((el.classList&&el.classList.contains("gfx"))||(el.querySelector&&el.querySelector("video"))) el.style.filter=tint; }); }
-    return r;
+    var r=og.call(LS,root,g,who,skip), fresh=[];
+    if(root&&before){ Array.prototype.slice.call(root.children).forEach(function(el){ if(before.has(el))return; if((el.classList&&el.classList.contains("gfx"))||(el.querySelector&&el.querySelector("video"))){ if(tint) el.style.filter=tint; fresh.push(el); } }); }
+    return {r:r,fresh:fresh};
+  }
+  function next(){
+    if(busy)return;
+    var it=q.shift(); if(!it)return;
+    if(it.root&&!it.root.isConnected){ next(); return; }
+    busy=true;
+    var o=once(it.root,it.g,it.who,false,it.tint), t0=Date.now();
+    var free=function(ms){ setTimeout(function(){ busy=false; next(); },ms); };
+    var wait=function(){
+      var alive=o.fresh.some(function(el){ return el.isConnected; }), dt=Date.now()-t0;
+      if((!alive&&dt>400)||dt>20000){ free(250); return; }
+      setTimeout(wait,150);
+    };
+    if(!o.fresh.length) free(900); else wait();
+  }
+  /* sending x3 / x5 ... shows the gift 3 / 5 times, one after the other */
+  LS.giftFx=function(root,g,who,skipVideo){
+    if(skipVideo) return once(root,g,who,true,LS._tint||"").r;
+    var n=Math.max(1,Math.min(MAXQ,(LS._qty|0)||1)), tint=LS._tint||"";
+    LS._qty=0;
+    if(q.length>MAXQ*2) q.length=0;
+    for(var i=0;i<n;i++) q.push({root:root,g:g,who:who,tint:tint});
+    var vs=LS.VIDEO_FX&&LS.VIDEO_FX[g&&g.name]&&LS.VIDEO_FX[g.name].src;
+    var has=!!(vs||(LS.GIFT_FX&&LS.GIFT_FX[g.name])||(LS.autoFx&&LS.autoFx(g)));
+    next();
+    return has;
   };
 })();
 </script>
