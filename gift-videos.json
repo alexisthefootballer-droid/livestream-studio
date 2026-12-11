@@ -96,16 +96,16 @@
   "img": "gift-img-sunset-speedway-new.png"
  },
  "Level Ship": {
-  "src": "gift-level-ship.mp4",
-  "img": "gift-img-level-ship-new.png"
+  "src": "gift-level-ship-v2.mp4",
+  "img": "gift-img-level-ship-v2.png"
  },
  "Siren's Aria": {
   "src": "gift-sirens-aria.mp4",
   "img": "gift-img-siren-s-aria-new.png"
  },
  "Premium Shuttle": {
-  "src": "gift-premium-shuttle.mp4",
-  "img": "gift-img-premium-shuttle-new.png"
+  "src": "gift-premium-shuttle-v2.mp4",
+  "img": "gift-img-premium-shuttle-v2.png"
  },
  "LiveStream Shuttle": {
   "src": "gift-livestream-shuttle.mp4",
@@ -240,15 +240,16 @@
   "img": "Secret%20Ocean.png"
  },
  "Ocean Wave": {
-  "src": "Ocean%20Wave.mp4",
-  "img": "Ocean%20Wave.png"
+  "src": "gift-ocean-wave-v2.mp4",
+  "img": "gift-img-ocean-wave-v2.png"
  },
  "King Cobra": {
   "src": "King%20Cobra.mp4",
   "img": "King%20Cobra.png"
  },
  "Adam's": {
-  "img": "Adam%27s.png"
+  "src": "gift-adam-s-v2.mp4",
+  "img": "gift-img-adam-s-v2.png"
  },
  "Signature Jet": {
   "src": "gift-signature-jet.mp4",
@@ -282,7 +283,7 @@
   "src": "gift-royal-castle-with-couple.mp4",
   "img": "gift-img-royal-castle-with-couple-new.png"
  },
- "Royal White Castle – Gold Edition": {
+ "Royal White Castle \u2013 Gold Edition": {
   "src": "gift-royal-white-castle-gold-edition.mp4",
   "img": "gift-img-royal-white-castle-gold-edition-new.png"
  },
@@ -294,7 +295,7 @@
   "src": "gift-red-love-heart.mp4",
   "img": "gift-img-red-love-heart-new.png"
  },
- "Golden Present – Premium Edition": {
+ "Golden Present \u2013 Premium Edition": {
   "src": "gift-golden-present-premium-edition.mp4",
   "img": "gift-img-golden-present-premium-edition-new.png"
  },
@@ -341,5 +342,81 @@
  "Dragon": {
   "src": "gift-dragon.mp4",
   "img": "gift-img-dragon-new.png"
+ },
+ "Interstellar": {
+  "src": "gift-interstellar-v2.mp4",
+  "img": "gift-img-interstellar-v2.png"
+ },
+ "Love Heart": {
+  "src": "gift-love-heart-v2.mp4",
+  "img": "gift-img-love-heart-v2.png"
+ },
+ "Lucky And Luna": {
+  "src": "gift-lucky-and-luna-v2.mp4",
+  "img": "gift-img-lucky-and-luna-v2.png"
+ },
+ "Lucky The Kitten": {
+  "src": "gift-lucky-the-kitten-v2.mp4",
+  "img": "gift-img-lucky-the-kitten-v2.png"
+ },
+ "Marvelous Confetti": {
+  "src": "gift-marvelous-confetti-v2.mp4",
+  "img": "gift-img-marvelous-confetti-v2.png"
+ },
+ "Money Gun": {
+  "src": "gift-money-gun-v2.mp4",
+  "img": "gift-img-money-gun-v2.png"
+ },
+ "Shiny Air Balloon": {
+  "src": "gift-shiny-air-balloon-v2.mp4",
+  "img": "gift-img-shiny-air-balloon-v2.png"
+ },
+ "Thunder Money": {
+  "src": "gift-thunder-money-v2.mp4",
+  "img": "gift-img-thunder-money-v2.png"
+ },
+ "Tiger": {
+  "src": "gift-tiger-v2.mp4",
+  "img": "gift-img-tiger-v2.png"
+ },
+ "Titan Reforged": {
+  "src": "gift-titan-reforged-v2.mp4",
+  "img": "gift-img-titan-reforged-v2.png"
+ },
+ "Emerald Guardian": {
+  "src": "gift-emerald-guardian-v2.mp4",
+  "img": "gift-img-emerald-guardian-v2.png"
+ },
+ "Cosmic Live Emblem": {
+  "src": "gift-cosmic-live-emblem-v2.mp4",
+  "img": "gift-img-cosmic-live-emblem-v2.png"
+ },
+ "Future City": {
+  "src": "gift-future-city-v2.mp4",
+  "img": "gift-img-future-city-v2.png"
+ },
+ "Gem Gun": {
+  "src": "gift-gem-gun-v2.mp4",
+  "img": "gift-img-gem-gun-v2.png"
+ },
+ "Gorilla": {
+  "src": "gift-gorilla-v2.mp4",
+  "img": "gift-img-gorilla-v2.png"
+ },
+ "Guardian's Portal": {
+  "src": "gift-guardian-s-portal-v2.mp4",
+  "img": "gift-img-guardian-s-portal-v2.png"
+ },
+ "Halloween Idol": {
+  "src": "gift-halloween-idol-v2.mp4",
+  "img": "gift-img-halloween-idol-v2.png"
+ },
+ "Hand Heart": {
+  "src": "gift-hand-heart-v2.mp4",
+  "img": "gift-img-hand-heart-v2.png"
+ },
+ "Hip-Hop Hen": {
+  "src": "gift-hip-hop-hen-v2.mp4",
+  "img": "gift-img-hip-hop-hen-v2.png"
  }
 }
