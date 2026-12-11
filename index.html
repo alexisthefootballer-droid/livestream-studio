@@ -12875,5 +12875,106 @@ html,body{overscroll-behavior-y:contain !important}
   myEnigma();
 })();
 </script>
+<script>
+/* Treasure box */
+(function () {
+  const LS = window.LS; if (!LS || !LS.sb) return;
+  const sb = LS.sb, esc = LS.esc || ((s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
+  const me = () => (LS.user && LS.user.id) || null, fmt = (n) => Number(n || 0).toLocaleString();
+  const AMTS = [5, 10, 15, 20, 25, 50, 100, 200, 300, 500, 1000, 1500, 2000];
+  function tst(m) { const d = document.createElement("div"); d.className = "tb-toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
+  function css() {
+    if (document.getElementById("tb-css")) return;
+    const s = document.createElement("style"); s.id = "tb-css";
+    s.textContent = `.tb-ov{position:fixed;inset:0;background:#0009;z-index:9990;display:flex;align-items:flex-end}
+.tb-sh{width:100%;max-width:520px;margin:0 auto;background:linear-gradient(#2a1d0a,#15100a);color:#fff;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:86%;overflow:auto}
+.tb-sh h3{margin:0 0 4px;font-size:20px;color:#ffd35a}.tb-sh p{margin:0 0 10px;font-size:13px;opacity:.75}
+.tb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.tb-chips button{background:#ffffff14;border:1px solid #ffffff2a;color:#fff;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700}
+.tb-chips button.on{background:#ffd35a;color:#1b1204;border-color:#ffd35a}
+.tb-sh input{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:10px;padding:9px 10px;width:100px;font-size:15px}
+.tb-go{width:100%;margin-top:12px;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:800;background:linear-gradient(90deg,#ffd35a,#ff9d2e);color:#1b1204}
+.tb-go:disabled{opacity:.55}
+.tb-wrap{position:fixed;left:10px;top:200px;z-index:30;display:flex;flex-direction:column;gap:8px;max-width:70%}
+.tb-box{background:linear-gradient(135deg,#3b2606ee,#1d1305ee);border:1px solid #ffd35a88;border-radius:16px;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px;font-size:13px}
+.tb-box .em{font-size:34px;line-height:1}.tb-box b{color:#ffd35a}
+.tb-box.open{animation:tbp 1s infinite alternate;border-color:#ffd35a;cursor:pointer}
+@keyframes tbp{to{box-shadow:0 0 16px #ffd35a;transform:scale(1.04)}}
+.tb-open{background:#ffd35a;color:#1b1204;border:0;border-radius:999px;padding:6px 12px;font-weight:800}
+.tb-res{font-size:11px;opacity:.85;margin-top:2px}
+.tb-toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999;font-size:14px}
+#tbBtn{font-size:20px}`;
+    document.head.appendChild(s);
+  }
+  let boxes = [], wrap = null, sheet = null, busy = false;
+  const ERR = { not_enough: "Not enough coins.", bad_amount: "Pick 5 to 2000, in steps of 5.", own_box: "You can't open this box.", not_open: "Not open yet.", expired: "This box has ended.", already_claimed: "You already opened it.", all_taken: "All coins were taken.", not_signed_in: "Please log in first." };
+  const errMsg = (e) => { const m = (e && e.message) || ""; const k = Object.keys(ERR).find((x) => m.includes(x)); return k ? ERR[k] : "Something went wrong. Try again."; };
+  function secs(iso) { return Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 1000)); }
+  const mmss = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  function render() {
+    const inLive = LS.curLive && /#\/live\//.test(location.hash);
+    if (!inLive || !boxes.length) { if (wrap) { wrap.remove(); wrap = null; } return; }
+    css(); if (!wrap) { wrap = document.createElement("div"); wrap.className = "tb-wrap"; document.body.appendChild(wrap);
+      wrap.addEventListener("click", (e) => { const b = e.target.closest("[data-claim]"); if (b) claim(b.dataset.claim); }); }
+    wrap.innerHTML = boxes.map((b) => {
+      const left = secs(b.opens_at), isOpen = left === 0, cl = (b.claims || []);
+      const can = isOpen && !b.mine && b.sender !== me() && LS.curLive.hostId !== me() && b.claimed < b.slots;
+      const res = cl.length ? `<div class="tb-res">${cl.slice(-3).map((c) => esc(c.name || "Someone") + " +" + c.amount).join(" · ")}</div>` : "";
+      return `<div class="tb-box ${isOpen ? "open" : ""}"><div class="em">${isOpen ? "🎁" : "📦"}</div><div><b>${fmt(b.amount)} coins</b> from ${esc(b.sender_name || "Someone")}<br>${isOpen ? (b.mine ? "You opened it ✓" : b.claimed >= b.slots ? "All taken" : "Opened! " + (b.slots - b.claimed) + " spots left") : "Opens in " + mmss(left)}${res}</div>${can ? `<button class="tb-open" data-claim="${b.id}">Open</button>` : ""}</div>`;
+    }).join("");
+  }
+  async function claim(id) {
+    if (busy) return; busy = true;
+    const { data, error } = await sb.rpc("claim_treasure", { p_box: id }); busy = false;
+    if (error) { tst(errMsg(error)); poll(); return; }
+    LS.coins = (LS.coins || 0) + data; tst("🎉 You got " + data + " coins!"); poll();
+  }
+  async function poll() {
+    const cl = LS.curLive;
+    if (!cl || !me() || !/#\/live\//.test(location.hash)) { boxes = []; render(); return; }
+    try { const { data } = await sb.rpc("treasure_active", { p_stream: cl.streamId }); boxes = data || []; } catch (e) { /* keep */ }
+    render();
+  }
+  function openSheet() {
+    if (!me()) { location.hash = "#/login"; return; }
+    css(); if (sheet) sheet.remove();
+    let amt = 100, mins = 1;
+    sheet = document.createElement("div"); sheet.className = "tb-ov"; document.body.appendChild(sheet);
+    const draw = () => {
+      sheet.innerHTML = `<div class="tb-sh"><h3>📦 Treasure Box</h3><p>Put coins in a box. When the countdown ends, viewers in this live can open it and share the coins. Unclaimed coins come back to you.</p>
+<b style="font-size:14px">Coins in the box</b><div class="tb-chips">${AMTS.map((a) => `<button data-a="${a}" class="${a === amt ? "on" : ""}">${fmt(a)}</button>`).join("")}</div>
+<div style="font-size:13px;opacity:.8">Or type your own (5 to 2000, steps of 5): <input id="tbc" type="number" min="5" max="2000" step="5" value="${amt}"></div>
+<b style="font-size:14px;display:block;margin-top:14px">Countdown</b><div class="tb-chips">${[1, 3, 5].map((m) => `<button data-m="${m}" class="${m === mins ? "on" : ""}">${m} min</button>`).join("")}</div>
+<div style="font-size:13px;opacity:.75;text-align:center">Your balance: ${LS.coins == null ? "…" : fmt(LS.coins)} coins</div>
+<button class="tb-go" ${busy ? "disabled" : ""}>${busy ? "Sending…" : "Send box · " + fmt(amt) + " coins"}</button></div>`;
+    };
+    draw();
+    sheet.addEventListener("click", async (e) => {
+      if (e.target === sheet) { sheet.remove(); sheet = null; return; }
+      const a = e.target.closest("[data-a]"); if (a) { amt = +a.dataset.a; return draw(); }
+      const m = e.target.closest("[data-m]"); if (m) { mins = +m.dataset.m; return draw(); }
+      if (e.target.closest(".tb-go") && !busy) {
+        const inp = sheet.querySelector("#tbc"); if (inp && +inp.value) amt = Math.round(+inp.value);
+        if (amt < 5 || amt > 2000 || amt % 5) { tst(ERR.bad_amount); return; }
+        busy = true; draw();
+        const { data, error } = await sb.rpc("send_treasure", { p_stream: LS.curLive.streamId, p_amount: amt, p_minutes: mins }); busy = false;
+        if (error) { const m2 = errMsg(error); tst(m2); if (/not_enough/.test(error.message || "")) { sheet.remove(); sheet = null; location.hash = "#/recharge"; } else draw(); return; }
+        LS.coins = data.coins; sheet.remove(); sheet = null; tst("📦 Treasure box sent!"); poll();
+      }
+    });
+  }
+  LS.tbOpen = openSheet;
+  setInterval(() => {
+    const gb = document.getElementById("giftBtn"), ex = document.getElementById("tbBtn");
+    const on = gb && LS.curLive && /#\/live\//.test(location.hash) && LS.curLive.hostId !== me();
+    if (!on) { if (ex) ex.remove(); return; }
+    if (ex) return;
+    css(); const b = document.createElement("button"); b.id = "tbBtn"; b.className = "icon-btn glass"; b.type = "button"; b.setAttribute("aria-label", "Treasure box"); b.textContent = "📦";
+    b.addEventListener("click", openSheet); gb.parentNode.insertBefore(b, gb);
+  }, 900);
+  setInterval(poll, 3000);
+  setInterval(render, 1000);
+})();
+</script>
 </body>
 </html>
