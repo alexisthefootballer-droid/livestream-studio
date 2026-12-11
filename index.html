@@ -4553,7 +4553,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
               const tg = m.user_id === st.host_id ? "👑 " : hostMods.has(m.user_id) ? "🛡 " : "";
               addChat(tg + who, m.body, who === "You" ? "me" : "");
               const el = chat.lastChild;
-              if (el && el !== before) { el.dataset.mid = m.id; el.dataset.del = "1"; }
+              if (el && el !== before) { el.dataset.mid = m.id; el.dataset.del = "1"; if (LS.gbChat) LS.gbChat(el, m.user_id); }
               return;
             }
             if (m.kind === "gift") {
@@ -4563,6 +4563,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
                 if (lg && lg.who === who && lg.gn === gn && now - lg.t < 4000 && lg.el.parentNode === chat) { cnt = lg.cnt + 1; lg.el.remove(); }
                 addChat(who, `sent ${gn}${cnt > 1 ? " ×" + cnt : ""} 🎁`, "gift");
                 chat.__lg = { who, gn, t: now, cnt, el: chat.lastChild };
+                if (LS.gbChat) LS.gbChat(chat.lastChild, m.user_id);
               }
               if (live && who !== "You" && !(m.id != null && (chat.__fxs || (chat.__fxs = new Set())).has(m.id))) {
                 if (m.id != null) chat.__fxs.add(m.id);
@@ -12664,6 +12665,9 @@ html,body{overscroll-behavior-y:contain !important}
 </style>
 <script>
 (function(){document.addEventListener("pointerdown",function(e){var s=e.target&&e.target.closest&&e.target.closest(".gift-grid .snd");if(!s)return;s.classList.add("prs");var r=function(){s.classList.remove("prs")};setTimeout(r,200);},true);})();
+</script>
+<script>
+(function(){LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterBadge)return;LS.gifterXpOf(uid).then(function(xp){var bd=LS.gifterBadge(xp);var b=el.firstChild;if(bd&&b&&b.tagName==="B"&&!b.__gb){b.__gb=1;b.textContent=bd+" "+b.textContent;}}).catch(function(){});}catch(e){}};})();
 </script>
 </body>
 </html>
