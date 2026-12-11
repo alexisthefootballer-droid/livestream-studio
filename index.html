@@ -12677,5 +12677,203 @@ html,body{overscroll-behavior-y:contain !important}
 <script>
 (function(){LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterBadge)return;LS.gifterXpOf(uid).then(function(xp){var bd=LS.gifterBadge(xp);var b=el.firstChild;if(bd&&b&&b.tagName==="B"&&!b.__gb){b.__gb=1;b.textContent=bd+" "+b.textContent;}}).catch(function(){});}catch(e){}};})();
 </script>
+<script>
+/* Guardian + Enigma */
+(function () {
+  const LS = window.LS; if (!LS || !LS.sb) return;
+  const sb = LS.sb, esc = LS.esc || ((s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
+  const me = () => (LS.user && LS.user.id) || null;
+  const fmt = (n) => Number(n || 0).toLocaleString();
+  function tst(m) { let d = document.createElement("div"); d.className = "ge-toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+  function left(iso) { const ms = new Date(iso) - Date.now(); if (ms <= 0) return "ended"; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d ? d + "d " + h + "h left" : h + "h " + Math.floor(ms % 36e5 / 6e4) + "m left"; }
+  const E = { mine: null, cache: new Map() };
+  const G = { host: null, data: null, t: 0, spot: new Set() };
+
+  async function myEnigma() { if (!me()) return (E.mine = { active: false }); try { const { data } = await sb.rpc("enigma_status"); E.mine = data || { active: false }; } catch (e) { E.mine = { active: false }; } return E.mine; }
+  async function guardianOf(host, force) {
+    if (!host) return null;
+    if (!force && G.host === host && Date.now() - G.t < 30000) return G.data;
+    try { const { data } = await sb.rpc("guardian_status", { p_host: host }); G.host = host; G.data = data; G.t = Date.now(); } catch (e) { /* keep old */ }
+    return G.data;
+  }
+  const pend = new Set(); let flushT = null; const waiters = new Map();
+  function lookup(uid) {
+    const c = E.cache.get(uid);
+    if (c && Date.now() - c.t < 60000) return Promise.resolve(c.v);
+    return new Promise((res) => {
+      (waiters.get(uid) || waiters.set(uid, []).get(uid)).push(res); pend.add(uid);
+      if (!flushT) flushT = setTimeout(async () => {
+        const ids = [...pend]; pend.clear(); flushT = null;
+        let rows = []; try { const { data } = await sb.rpc("enigma_lookup", { p_uids: ids }); rows = data || []; } catch (e) { /* none */ }
+        ids.forEach((id) => { const v = rows.find((r) => r.user_id === id) || null; E.cache.set(id, { v, t: Date.now() }); (waiters.get(id) || []).forEach((f) => f(v)); waiters.delete(id); });
+      }, 250);
+    });
+  }
+
+  const prev = LS.gbChat;
+  LS.gbChat = function (el, uid) {
+    if (prev) { try { prev(el, uid); } catch (e) { /* ignore */ } }
+    if (!el || !uid) return;
+    const cl = LS.curLive, isGift = el.classList.contains("gift");
+    el.style.visibility = "hidden";
+    Promise.all([lookup(uid), cl ? guardianOf(cl.hostId) : null]).then(async ([en, g]) => {
+      try {
+        const b = el.querySelector("b");
+        if (g && g.active && g.user_id === uid && b) {
+          el.classList.add("ge-guard");
+          if (!b.querySelector(".ge-gb")) b.insertAdjacentHTML("afterbegin", '<span class="ge-gb">🦌 Guardian</span> ');
+          const key = (cl ? cl.streamId : "") + uid;
+          if (!G.spot.has(key)) { G.spot.add(key); const ch = el.parentNode; if (ch && ch.id === "chat") { const s = document.createElement("div"); s.className = "msg sys ge-spot"; s.textContent = "🦌 Guardian " + (g.name || "") + " is here!"; ch.insertBefore(s, el); } }
+        }
+        if (en && en.mask_name && uid !== me() && b) b.textContent = "🎭 " + en.enigma_id;
+        if (en && en.mask_comments && !isGift && uid !== me()) {
+          const mineE = E.mine || (await myEnigma());
+          const ok = (cl && cl.hostId === me()) || (mineE && mineE.active);
+          if (!ok) { el.remove(); return; }
+          el.classList.add("ge-mask");
+        }
+      } catch (e) { /* ignore */ }
+      el.style.visibility = "";
+    }, () => { el.style.visibility = ""; });
+  };
+
+  /* ---------- sheet ---------- */
+  let ov = null, tab = "g", view = "main", plan = "month", busy = false, gs = null, es = null;
+  const FEAT = [["🎭", "Stay masked", "Mask or unmask your username and profile anytime in LIVE. Let the guessing begin… Shhh, they might find out!"], ["💬", "Enjoy masked comments", "Send masked comments, visible to creators and Enigmas only."], ["🥷", "Mask match contributions", "Points contributed by Enigmas are masked during the match."]];
+  function css() {
+    if (document.getElementById("ge-css")) return;
+    const s = document.createElement("style"); s.id = "ge-css";
+    s.textContent = `.ge-ov{position:fixed;inset:0;background:#0009;z-index:9990;display:flex;align-items:flex-end}
+.ge-sh{width:100%;max-width:520px;margin:0 auto;height:86%;border-radius:20px 20px 0 0;color:#fff;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.ge-sh.g{background:radial-gradient(120% 60% at 50% 0,#1d4a3c,#0e1f1b 60%,#0a1512)}
+.ge-sh.e{background:radial-gradient(120% 60% at 50% 0,#33377a,#14152e 55%,#08080f)}
+.ge-top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.ge-top button{background:#ffffff1f;border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px}
+.ge-tabs{display:flex;gap:6px;background:#0005;border-radius:999px;padding:3px}
+.ge-tabs button{width:auto;height:auto;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;background:none;color:#ffffffaa}
+.ge-tabs button.on{background:#fff;color:#111}
+.ge-body{flex:1;overflow:auto;padding:0 16px 110px}
+.ge-hero{text-align:center;padding:6px 0 14px}.ge-hero .em{font-size:78px;line-height:1}
+.ge-hero h2{margin:6px 0 0;font:700 34px Georgia,serif;letter-spacing:1px;color:#f6dfa0}.ge.e .ge-hero h2,.ge-sh.e .ge-hero h2{color:#d8dcff;font-family:system-ui;letter-spacing:4px}
+.ge-card{border:1px solid #ffffff22;background:#ffffff0d;border-radius:16px;padding:14px;margin:12px 0}
+.ge-card h4{margin:0 0 6px;font-size:18px}.ge-card p{margin:0;font-size:14px;opacity:.75;line-height:1.4}
+.ge-who{display:flex;align-items:center;gap:12px;margin-top:10px}.ge-av{width:52px;height:52px;border-radius:50%;border:2px solid #e8c96a;object-fit:cover;background:#2c3d36;display:flex;align-items:center;justify-content:center;font-size:24px}
+.ge-pill{display:inline-block;margin-top:4px;border:1px solid #e8c96a;color:#e8c96a;border-radius:6px;font-size:12px;padding:2px 7px}
+.ge-cta{position:absolute;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:16px;font-size:17px;font-weight:800}
+.ge-sh.g .ge-cta{background:#fde7a9;color:#222}.ge-sh.e .ge-cta{background:linear-gradient(90deg,#eef0ff,#c9d0ff);color:#111}
+.ge-cta:disabled{opacity:.55}
+.ge-small{background:#fde7a9;color:#222;border:0;border-radius:999px;padding:9px 18px;font-weight:700;margin-top:10px}
+.ge-plans{display:flex;gap:10px;align-items:stretch;margin-top:14px}
+.ge-plan{flex:1;border:1px solid #ffffff2a;border-radius:16px;padding:14px 12px;background:#ffffff0a}.ge-plan.on{background:#23265a;border-color:#8f9cff}
+.ge-plan b{font-size:20px;display:block}.ge-plan .pr{font-size:20px;font-weight:800;margin-top:14px}.ge-plan small{display:block;opacity:.7;margin-top:4px}
+.ge-save{display:inline-block;background:#fff;color:#2b2f7a;border-radius:6px;font-size:12px;font-weight:800;padding:2px 7px;margin-top:6px}
+.ge-fl{list-style:none;padding:0;margin:14px 0 0}.ge-fl li{padding:7px 0;font-size:15px;opacity:.9}
+.ge-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff14;font-size:15px}
+.ge-row input[type=text]{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:10px;padding:8px 10px;width:150px}
+.ge-bal{font-size:13px;opacity:.75;text-align:center;margin-top:8px}
+.msg.ge-guard{border-left:3px solid #f3d27a;background:linear-gradient(90deg,#f3d27a2e,transparent);padding-left:6px;border-radius:8px}
+.ge-gb{display:inline-block;background:#173b30;border:1px solid #e8c96a;color:#f3d27a;border-radius:6px;font-size:10px;padding:0 5px;font-weight:700}
+.msg.ge-mask{opacity:.9;font-style:italic}
+.msg.ge-spot{background:linear-gradient(90deg,#f3d27a55,transparent);color:#ffe9a8;font-weight:700;border-radius:8px}
+.ge-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999;font-size:14px}
+#geBtn{font-size:20px}`;
+    document.head.appendChild(s);
+  }
+  async function load() {
+    const cl = LS.curLive;
+    [gs, es] = await Promise.all([cl ? guardianOf(cl.hostId, true) : null, myEnigma()]);
+  }
+  function auto() { return JSON.parse(localStorage.getItem("ge_sig") || "null"); }
+  function draw() {
+    if (!ov) return;
+    const cl = LS.curLive, g = gs, isHost = cl && cl.hostId === me();
+    const sh = ov.querySelector(".ge-sh"); sh.className = "ge-sh " + tab;
+    let h = `<div class="ge-top"><button data-a="close" aria-label="Close">‹</button><div class="ge-tabs"><button data-t="g" class="${tab === "g" ? "on" : ""}">🦌 Guardian</button><button data-t="e" class="${tab === "e" ? "on" : ""}">🎭 Enigma</button></div><span style="width:34px"></span></div><div class="ge-body">`;
+    let cta = "", dis = false, act = "";
+    if (tab === "g") {
+      const mine = g && g.active && g.user_id === me();
+      h += `<div class="ge-hero"><div class="em">🦌</div><h2>GUARDIAN</h2></div>
+<div class="ge-card" style="text-align:center"><p style="font-size:17px;opacity:.9">Become their sole Guardian for a week</p>`;
+      if (g && g.active) h += `<div class="ge-who" style="justify-content:center"><div class="ge-av">${g.avatar ? `<img class="ge-av" src="${esc(g.avatar)}" alt="">` : "🛡️"}</div><div style="text-align:left"><b>${esc(g.name || "Guardian")}</b><br><span class="ge-pill">Guardian</span> <small style="opacity:.7">${left(g.expires_at)} · ${fmt(g.paid)} coins</small></div></div>`;
+      else h += `<p style="margin-top:8px">No Guardian yet. Be the first!</p>`;
+      h += `</div>
+<div class="ge-card"><h4>Radiant autograph</h4><p>Leave your unique autograph to display in Gift Gallery when you become a title gifter.</p><button class="ge-small" data-a="sig">${auto() ? "Change" : "Add"}</button>${auto() ? `<div style="font:italic 30px Georgia,serif;color:#9ee0c4;text-align:right;margin-top:-30px">${esc(auto())}</div>` : ""}</div>
+<div class="ge-card"><h4>Prestigious presence</h4><div class="ge-who" style="background:#2c5f4e55;border-radius:14px;padding:12px"><div class="ge-av">🦌</div><div><b>⚜️ ${esc((LS.user && (LS.user.user_metadata && (LS.user.user_metadata.username || LS.user.user_metadata.display_name))) || "You")} ⚜️</b><br><span class="ge-pill">🦌 Guardian ›</span></div></div><p style="margin-top:10px">Stand out instantly with an exclusive antler frame, entrance spotlight and badge when you join this creator's LIVE streams during the week.</p></div>`;
+      if (isHost) { cta = "Creators can't be their own Guardian"; dis = true; }
+      else if (mine) { cta = "You are the Guardian ✓ · " + left(g.expires_at); dis = true; }
+      else { cta = "Become contender · " + fmt(g && g.next_price || 3000) + " coins"; act = "buyg"; }
+      h += `<div class="ge-bal">Your balance: ${LS.coins == null ? "…" : fmt(LS.coins)} coins</div>`;
+    } else if (view === "main") {
+      h += `<div class="ge-hero"><div class="em">🎭</div><h2>ENIGMA</h2></div>` + FEAT.map((f) => `<div class="ge-card" style="text-align:center"><div style="font-size:30px">${f[0]}</div><h4>${f[1]}</h4><p>${f[2]}</p></div>`).join("");
+      if (es && es.active) { cta = "Manage Enigma · " + left(es.expires_at); act = "manage"; } else { cta = "View plans"; act = "plans"; }
+    } else if (view === "plans") {
+      h += `<div class="ge-hero"><h2 style="font-size:24px;letter-spacing:1px">Enigma plans</h2></div>
+<div class="ge-plans"><div class="ge-plan ${plan === "week" ? "on" : ""}" data-p="week"><b>1 week</b><span class="ge-pill" style="color:#aab;border-color:#667">Full price</span><div class="pr">${fmt(5000)} coins</div></div>
+<div class="ge-plan ${plan === "month" ? "on" : ""}" data-p="month"><b>Monthly</b><br><span class="ge-save">Save 50%</span><div class="pr">${fmt(10000)} coins</div><small>≈ 2,500 / week</small></div></div>
+<ul class="ge-fl"><li>🎭 Stay masked</li><li>💬 Mask comments</li><li>🥷 Hide match points</li><li style="color:#9aa6ff">🆔 Customize Enigma ID</li></ul>
+<div class="ge-bal">Your balance: ${LS.coins == null ? "…" : fmt(LS.coins)} coins</div>`;
+      cta = "Subscribe · " + fmt(plan === "week" ? 5000 : 10000) + " coins"; act = "sub";
+    } else {
+      const e = es || {};
+      h += `<div class="ge-hero"><div class="em">🎭</div><h2>ENIGMA</h2><small style="opacity:.7">${left(e.expires_at)}</small></div>
+<div class="ge-card"><div class="ge-row"><span>Stay masked (name + profile)</span><input type="checkbox" data-k="name" ${e.mask_name ? "checked" : ""}></div>
+<div class="ge-row"><span>Masked comments</span><input type="checkbox" data-k="comments" ${e.mask_comments ? "checked" : ""}></div>
+<div class="ge-row"><span>Mask match contributions</span><input type="checkbox" data-k="match" ${e.mask_match ? "checked" : ""}></div>
+<div class="ge-row"><span>Enigma ID</span><input type="text" id="geid" maxlength="14" value="${esc(e.enigma_id || "")}"></div></div>
+<button class="ge-small" style="background:#c9d0ff" data-a="saveE">Save changes</button> <button class="ge-small" style="background:#ffffff22;color:#fff" data-a="plans2">Renew / extend</button>`;
+      cta = "Done"; act = "close";
+    }
+    h += `</div><button class="ge-cta" data-a="${act}" ${dis || busy ? "disabled" : ""}>${busy ? "Please wait…" : cta}</button>`;
+    sh.innerHTML = h;
+  }
+  const ERR = { not_enough: "Not enough coins.", already_guardian: "You are already the Guardian.", self: "You can't guard yourself.", not_signed_in: "Please log in first.", bad_id: "Enigma ID needs 3–14 characters." };
+  async function rpc(fn, args) {
+    busy = true; draw();
+    const { data, error } = await sb.rpc(fn, args); busy = false;
+    if (error) { const m = (error.message || ""); const k = Object.keys(ERR).find((x) => m.includes(x)); tst(k ? ERR[k] : "Something went wrong. Try again."); if (k === "not_enough") { close(); location.hash = "#/recharge"; } draw(); return null; }
+    return { data };
+  }
+  function close() { if (ov) { ov.remove(); ov = null; } }
+  async function open(t) {
+    if (!me()) { location.hash = "#/login"; return; }
+    css(); close(); tab = t || "g"; view = "main";
+    ov = document.createElement("div"); ov.className = "ge-ov"; ov.innerHTML = '<div class="ge-sh g"></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener("click", async (e) => {
+      if (e.target === ov) return close();
+      const tb = e.target.closest("[data-t]"); if (tb) { tab = tb.dataset.t; view = es && es.active && tab === "e" ? "main" : "main"; return draw(); }
+      const pl = e.target.closest("[data-p]"); if (pl) { plan = pl.dataset.p; return draw(); }
+      const a = e.target.closest("[data-a]"); if (!a || busy) return;
+      const k = a.dataset.a;
+      if (k === "close") close();
+      else if (k === "plans" || k === "plans2") { view = "plans"; draw(); }
+      else if (k === "manage") { view = "set"; draw(); }
+      else if (k === "sig") { const v = prompt("Your autograph (name)", auto() || ""); if (v != null) { try { localStorage.setItem("ge_sig", JSON.stringify(v.trim().slice(0, 20))); } catch (x) { /* ignore */ } draw(); } }
+      else if (k === "buyg") { const r = await rpc("become_guardian", { p_host: LS.curLive.hostId }); if (r) { LS.coins = r.data; await load(); G.t = 0; tst("🦌 You are now the Guardian for a week!"); draw(); } }
+      else if (k === "sub") { const r = await rpc("subscribe_enigma", { p_plan: plan }); if (r) { LS.coins = r.data; E.cache.clear(); await load(); view = "set"; tst("🎭 Enigma active!"); draw(); } }
+      else if (k === "saveE") {
+        const q = (n) => ov.querySelector('[data-k="' + n + '"]').checked;
+        const r = await rpc("update_enigma", { p_id: ov.querySelector("#geid").value, p_name: q("name"), p_comments: q("comments"), p_match: q("match") });
+        if (r) { E.cache.clear(); await load(); tst("Saved ✓"); draw(); }
+      }
+    });
+    draw(); await load(); draw();
+  }
+  LS.geOpen = open;
+
+  /* ---------- button in the live room ---------- */
+  setInterval(() => {
+    const gb = document.getElementById("giftBtn"), ex = document.getElementById("geBtn");
+    const on = gb && LS.curLive && /#\/live\//.test(location.hash) && LS.curLive.hostId !== me();
+    if (!on) { if (ex) ex.remove(); return; }
+    if (ex) return;
+    css();
+    const b = document.createElement("button"); b.id = "geBtn"; b.className = "icon-btn glass"; b.type = "button"; b.setAttribute("aria-label", "Guardian and Enigma"); b.textContent = "🦌";
+    b.addEventListener("click", () => open("g"));
+    gb.parentNode.insertBefore(b, gb);
+  }, 900);
+  myEnigma();
+})();
+</script>
 </body>
 </html>
