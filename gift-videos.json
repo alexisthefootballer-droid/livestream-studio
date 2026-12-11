@@ -474,5 +474,9 @@
  "Heart Fortress": {
   "src": "gift-heart-fortress-v3.mp4",
   "img": "gift-img-heart-fortress-v3.png"
+ },
+ "LIVE FEST 27": {
+  "src": "gift-live-fest-27-v3.mp4",
+  "img": "gift-img-live-fest-27-v3.png"
  }
 }
