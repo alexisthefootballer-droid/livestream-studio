@@ -24,12 +24,12 @@
   "img": "gift-cut-livestream-universe.webp"
  },
  "Pegasus": {
-  "src": "gift-pegasus.mp4",
-  "img": "gift-img-pegasus-v3.webp"
+  "src": "gift-pegasus-v2.mp4",
+  "img": "gift-img-pegasus-v4.png"
  },
  "Fire Phoenix": {
-  "src": "gift-fire-phoenix.mp4",
-  "img": "gift-cut-fire-phoenix.webp"
+  "src": "gift-fire-phoenix-v2.mp4",
+  "img": "gift-img-fire-phoenix-v2.png"
  },
  "LiveStream Stars": {
   "src": "gift-livestream-stars.mp4",
@@ -96,8 +96,8 @@
   "img": "gift-img-sunset-speedway-new.png"
  },
  "Level Ship": {
-  "src": "gift-level-ship-v2.mp4",
-  "img": "gift-img-level-ship-v2.png"
+  "src": "gift-level-up-ship-v2.mp4",
+  "img": "gift-img-level-up-ship-v2.png"
  },
  "Siren's Aria": {
   "src": "gift-sirens-aria.mp4",
@@ -253,7 +253,7 @@
  },
  "Signature Jet": {
   "src": "gift-signature-jet.mp4",
-  "img": "gift-img-signature-jet.png"
+  "img": "gift-img-signature-jet-v2.png"
  },
  "Whale Diving Over The City": {
   "src": "gift-whale-diving-city.mp4",
