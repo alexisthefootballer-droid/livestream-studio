@@ -2457,7 +2457,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
           <div class="gift-bal" id="giftBal"></div><button class="gift-x" id="giftX" type="button" aria-label="Close gifts">✕</button>
           <div class="gift-msg" id="giftMsg" role="status"></div>
           <div class="gift-opts" id="giftOpts"></div>
-          <div class="gift-sec" id="giftSec"><button data-s="small" class="on">Small gifts</button><button data-s="big">✨ Big gifts</button></div>
+          <div class="gift-sec" id="giftSec"><button data-s="small" class="on">Small gifts</button><button data-s="big">✨ Big gifts</button><button data-s="excl">💎 Exclusive</button></div>
           <div class="gift-tabs" id="giftTabs"></div>
           <div class="gift-pin" id="giftPin"></div><div class="gift-grid" id="giftGrid"></div>
         </div>
@@ -2552,9 +2552,9 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     }
     function showGiftGroup(t) {
       if (t != null) gTab = t;
-      const big = gSec === "big";
+      const big = gSec === "big" || gSec === "excl";
       let list = [];
-      LS.GIFTS.forEach((g, idx) => { if ((g.cost >= BIG_MIN) === big) list.push({ g, idx }); });
+      LS.GIFTS.forEach((g, idx) => { const ex = g.name === "Level Up Ship"; if (gSec === "excl") { if (ex) list.push({ g, idx }); } else if (!ex && (g.cost >= BIG_MIN) === big) list.push({ g, idx }); });
       const tabs = $("#giftTabs", view);
       if (big) {
         tabs.style.display = "none";
@@ -2569,7 +2569,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       }
       const vfx = LS.VIDEO_FX || {};
       if (big) list.sort((x, y) => (vfx[y.g.name] && vfx[y.g.name].src ? 1 : 0) - (vfx[x.g.name] && vfx[x.g.name].src ? 1 : 0) || x.g.cost - y.g.cost);
-      $("#giftPin", view).innerHTML = big ? "<span>📌 Pinned: gifts with video effects come first</span>" : "";
+      $("#giftPin", view).innerHTML = gSec === "excl" ? "<span>💎 Exclusive: unlock monthly with Level-Up Blast</span>" : big ? "<span>📌 Pinned: gifts with video effects come first</span>" : "";
       $("#giftGrid", view).innerHTML = list
         .map((x) => { const on = x.idx === gSel, im = vfx[x.g.name] && vfx[x.g.name].img;
           return `<button data-g="${x.idx}" class="${on ? "sel" : ""}"><span>${im ? `<img src="${im}" alt="">` : x.g.icon}</span><small>${x.g.name}</small><small class="gp" style="${on ? "visibility:hidden" : ""}"><i class="coin"></i> ${x.g.cost.toLocaleString()}</small>${on ? `<b class="snd" data-send="1">Send${gQty > 1 ? " ×" + gQty : ""}</b>` : ""}</button>`; })
@@ -2593,13 +2593,14 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       const g = LS.GIFTS[+b.dataset.g];
       const gm = $("#giftMsg", view);
       if (!LS.user || !LS.spendGift) { gm.textContent = "Log in to send gifts."; return; }
+      if (g.name === "Level Up Ship" && LS.shipLocked && LS.shipLocked()) { if (LS.levelBlast) LS.levelBlast(); return; }
       gm.textContent = "";
       if (b.dataset.busy) return; b.dataset.busy = "1";
       const qty = gQty, col = gColor;
       LS.spendGift(g, c.userId || null, real ? real.streamId : null, { qty, color: col }).then((res) => {
         delete b.dataset.busy;
         if (!res.ok) {
-          gm.textContent = res.reason === "ended" ? "This live has ended." : res.reason === "not_enough_coins" ? `Not enough coins for ${g.name}. Tap Recharge to get more.` : "Could not send the gift. Check your internet and try again.";
+          gm.textContent = res.reason === "ended" ? "This live has ended." : res.reason === "locked" ? "Unlock Level Up Ship first." : res.reason === "not_enough_coins" ? `Not enough coins for ${g.name}. Tap Recharge to get more.` : "Could not send the gift. Check your internet and try again.";
           return;
         }
         showBal();
@@ -2635,7 +2636,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         if (b.dataset.busy) return; b.dataset.busy = "1";
         LS.spendGift(g, c.userId || null, real ? real.streamId : null).then((res) => {
           delete b.dataset.busy;
-          if (!res.ok) { const d = document.createElement("div"); const msgT = res.reason === "ended" ? "This live has ended." : res.reason === "not_enough_coins" ? "Not enough coins. Tap 🎁, then Recharge." : "Could not send. Check your internet."; d.textContent = msgT; d.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000e;color:#fff;padding:10px 16px;border-radius:20px;z-index:9999;font-size:14px;max-width:86%;text-align:center"; document.body.appendChild(d); addChat("system", msgT, "sys"); setTimeout(() => d.remove(), 3000); return; }
+          if (!res.ok) { const d = document.createElement("div"); const msgT = res.reason === "ended" ? "This live has ended." : res.reason === "locked" ? "Unlock Level Up Ship first." : res.reason === "not_enough_coins" ? "Not enough coins. Tap 🎁, then Recharge." : "Could not send. Check your internet."; d.textContent = msgT; d.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000e;color:#fff;padding:10px 16px;border-radius:20px;z-index:9999;font-size:14px;max-width:86%;text-align:center"; document.body.appendChild(d); addChat("system", msgT, "sys"); setTimeout(() => d.remove(), 3000); return; }
           showBal();
           if (!real) addChat("You", `sent ${g.name} ${g.icon}`, "gift");
           const played = LS.giftFx($(".room", view), g, "You");
@@ -3211,7 +3212,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       if (opts && opts.qty > 1) args.p_qty = Math.min(99, opts.qty | 0);
       if (opts && opts.color) args.p_color = String(opts.color);
       const { data, error } = await withTimeout(sb.rpc("send_gift", args), 15000);
-      if (error) return { ok: false, reason: /not_enough_coins/.test(error.message || "") ? "not_enough_coins" : /stream_not_live/.test(error.message || "") ? "ended" : "error", message: error.message };
+      if (error) return { ok: false, reason: /not_enough_coins/.test(error.message || "") ? "not_enough_coins" : /gift_locked/.test(error.message || "") ? "locked" : /stream_not_live/.test(error.message || "") ? "ended" : "error", message: error.message };
       LS.coins = data;
       return { ok: true, coins: data };
     } catch (e) { return { ok: false, reason: "error", message: e.message }; }
@@ -12669,6 +12670,9 @@ html,body{overscroll-behavior-y:contain !important}
 </style>
 <script>
 (function(){document.addEventListener("pointerdown",function(e){var s=e.target&&e.target.closest&&e.target.closest(".gift-grid .snd");if(!s)return;s.classList.add("prs");var r=function(){s.classList.remove("prs")};setTimeout(r,200);},true);})();
+</script>
+<script>
+(function(){LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterBadge)return;LS.gifterXpOf(uid).then(function(xp){var bd=LS.gifterBadge(xp);var b=el.firstChild;if(bd&&b&&b.tagName==="B"&&!b.__gb){b.__gb=1;b.textContent=bd+" "+b.textContent;}}).catch(function(){});}catch(e){}};})();
 </script>
 <script>
 (function(){LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterBadge)return;LS.gifterXpOf(uid).then(function(xp){var bd=LS.gifterBadge(xp);var b=el.firstChild;if(bd&&b&&b.tagName==="B"&&!b.__gb){b.__gb=1;b.textContent=bd+" "+b.textContent;}}).catch(function(){});}catch(e){}};})();
