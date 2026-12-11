@@ -10891,7 +10891,11 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     { n: "III", from: 20, to: 29, ic: "💎", c: "#b36bff", g: "#43157f,#8a3fd1" },
     { n: "IV", from: 30, to: 39, ic: "🔶", c: "#ffc83d", g: "#6a3d00,#d28a14" },
     { n: "V", from: 40, to: 49, ic: "⬢", c: "#b05cff", g: "#3d0a7a,#a21de0" },
-    { n: "VI", from: 50, to: 100, ic: "👑", c: "#ff7ab8", g: "#7a0a3d,#e0307a" }
+    { n: "VI", from: 50, to: 59, ic: "👑", c: "#ff7ab8", g: "#7a0a3d,#e0307a" },
+    { n: "VII", from: 60, to: 69, ic: "🌟", c: "#ffd24d", g: "#5a3b00,#e8a317" },
+    { n: "VIII", from: 70, to: 79, ic: "💠", c: "#4de0ff", g: "#0a3a5a,#12a0d8" },
+    { n: "IX", from: 80, to: 89, ic: "🔮", c: "#d27cff", g: "#3a0a6a,#9a2fd8" },
+    { n: "X", from: 90, to: 100, ic: "🏆", c: "#ffb347", g: "#5a2a00,#e06a10" }
   ];
   const needFor = (lv) => Math.round(845000 / 900 * (lv - 1) * (lv - 1)); // total points needed to reach a level (Lv.31 = 845,000)
   LS.gifterLevel = function (xp) {
@@ -10948,7 +10952,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
 .gl-load{text-align:center;padding:30px}.gl-x{position:absolute;right:14px;top:12px;background:#ffffff1f;border:0;color:#fff;width:34px;height:34px;border-radius:50%}
 .gl-top{display:flex;align-items:center;gap:14px;margin:6px 0 18px}.gl-av{width:64px;height:64px;border-radius:50%;overflow:hidden;background:#555;display:grid;place-items:center;border:3px solid #ffffff40}.gl-av img{width:100%;height:100%;object-fit:cover}.gl-av u{text-decoration:none;font-size:26px;font-weight:700}
 .gl-nm{display:block;font-size:21px;margin-bottom:6px}.gl-pill{display:inline-block;border-radius:8px;padding:3px 10px;font-weight:700;font-size:17px}
-.gl-tiers{display:flex;justify-content:space-between;margin:6px 4px 14px}.gl-tiers button{background:#ffffff12;border:2px solid transparent;border-radius:50%;width:48px;height:48px;font-size:22px}.gl-tiers button.on{border-color:#c98aff;background:#ffffff26}.gl-tiers button.lock{opacity:.5}
+.gl-tiers{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:6px 4px 14px;padding-bottom:4px}.gl-tiers::-webkit-scrollbar{display:none}.gl-tiers button{flex:none;background:#ffffff12;border:2px solid transparent;border-radius:50%;width:46px;height:46px;font-size:22px}.gl-tiers button.on{border-color:#c98aff;background:#ffffff26}.gl-tiers button.lock{opacity:.5}
 .gl-card{position:relative;border-radius:18px;padding:22px 20px;min-height:170px;overflow:hidden;border:1px solid #ffffff22}
 .gl-big{position:absolute;right:16px;top:6px;font-size:96px;opacity:.9}.gl-rn b{font-size:52px;font-style:italic;display:block}.gl-rn small{opacity:.8;font-size:17px}
 .gl-m{position:absolute;left:20px;bottom:18px;margin:0;font-size:19px;font-weight:600;opacity:.95}.gl-p{margin-top:36px}.gl-bar{background:#00000055;height:10px;border-radius:6px;overflow:hidden}.gl-bar i{display:block;height:100%;background:#fff}.gl-p small{display:block;margin-top:8px;opacity:.9}
