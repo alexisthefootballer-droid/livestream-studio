@@ -8,8 +8,8 @@
   "img": "gift-cut-white-lion.webp"
  },
  "Thunder Falcon": {
-  "src": "gift-thunder-falcon.mp4",
-  "img": "gift-cut-thunder-falcon.webp"
+  "src": "gift-thunder-falcon-v2.mp4",
+  "img": "gift-img-thunder-falcon-v2.png"
  },
  "Lucky and Lion": {
   "src": "gift-lucky-and-lion.mp4",
@@ -418,5 +418,13 @@
  "Hip-Hop Hen": {
   "src": "gift-hip-hop-hen-v2.mp4",
   "img": "gift-img-hip-hop-hen-v2.png"
+ },
+ "Zeus": {
+  "src": "gift-zeus-v2.mp4",
+  "img": "gift-img-zeus-v2.png"
+ },
+ "God Of Thunder": {
+  "src": "gift-god-of-thunder-v2.mp4",
+  "img": "gift-img-god-of-thunder-v2.png"
  }
 }
