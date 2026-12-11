@@ -12653,5 +12653,17 @@ html,body{overscroll-behavior-y:contain !important}
 .gift-sheet{bottom:78px !important}
 .emo-tray{bottom:78px !important}
 </style>
+<style id="giftfix">
+.gift-sheet{height:58% !important;max-height:58% !important;box-sizing:border-box}
+.gift-grid{flex:1 1 auto !important;min-height:0 !important;align-content:start}
+.gift-msg,.gift-msg:empty{display:block !important;min-height:16px;line-height:16px}
+.gift-pin{min-height:16px}
+.gift-tabs{min-height:34px}
+.gift-grid .snd{transition:transform .08s ease,filter .08s ease,box-shadow .08s ease;transform-origin:50% 100%;cursor:pointer}
+.gift-grid .snd:active,.gift-grid .snd.prs{transform:translateY(4px) scaleY(.88) scaleX(.97) !important;filter:brightness(.82);box-shadow:inset 0 4px 8px rgba(0,0,0,.55)}
+</style>
+<script>
+(function(){document.addEventListener("pointerdown",function(e){var s=e.target&&e.target.closest&&e.target.closest(".gift-grid .snd");if(!s)return;s.classList.add("prs");var r=function(){s.classList.remove("prs")};setTimeout(r,200);},true);})();
+</script>
 </body>
 </html>
