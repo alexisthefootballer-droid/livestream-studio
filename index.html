@@ -12976,5 +12976,153 @@ html,body{overscroll-behavior-y:contain !important}
   setInterval(render, 1000);
 })();
 </script>
+<script>
+/* Face gifts (hats, glasses) that follow the streamer face */
+(function () {
+  const LS = window.LS; if (!LS) return;
+  const svg = (w, h, body) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`);
+  const ART = {
+    stache: svg(200, 80, '<path d="M100 32C86 10 50 4 8 26c28 2 34 30 62 26 14-2 22-10 30-10s16 8 30 10c28 4 34-24 62-26C150 4 114 10 100 32z" fill="#2b1a10"/>'),
+    party: svg(100, 120, '<path d="M50 6L92 116H8z" fill="#ff4fa3"/><path d="M33 66h34l9 24H24z" fill="#3ec6ff"/><path d="M22 96h56l4 20H18z" fill="#ffd23f"/><circle cx="50" cy="8" r="8" fill="#ffd23f"/>'),
+    tree: svg(100, 120, '<path d="M50 8L84 48H68L92 84H70L98 116H2L30 84H8L32 48H16z" fill="#1f9d4d"/><circle cx="30" cy="70" r="5" fill="#ff3b3b"/><circle cx="66" cy="92" r="5" fill="#ffd23f"/><path d="M50 0l4 9 10 1-8 7 3 10-9-5-9 5 3-10-8-7 10-1z" fill="#ffd23f"/>'),
+    shades: svg(200, 70, '<rect x="6" y="10" width="82" height="48" rx="18" fill="#101015"/><rect x="112" y="10" width="82" height="48" rx="18" fill="#101015"/><path d="M88 22q12-8 24 0" stroke="#101015" stroke-width="7" fill="none"/><path d="M18 20l30 0" stroke="#ffffff66" stroke-width="5" stroke-linecap="round"/><path d="M124 20l30 0" stroke="#ffffff66" stroke-width="5" stroke-linecap="round"/>'),
+    neon: svg(200, 70, '<rect x="6" y="10" width="82" height="48" rx="20" fill="#0c0c1855" stroke="#19f0ff" stroke-width="6"/><rect x="112" y="10" width="82" height="48" rx="20" fill="#0c0c1855" stroke="#ff3df2" stroke-width="6"/><path d="M88 24q12-8 24 0" stroke="#b36bff" stroke-width="6" fill="none"/>'),
+    round: svg(200, 70, '<circle cx="48" cy="36" r="30" fill="#7fd6ff44" stroke="#c9a227" stroke-width="6"/><circle cx="152" cy="36" r="30" fill="#7fd6ff44" stroke="#c9a227" stroke-width="6"/><path d="M78 30q22-12 44 0" stroke="#c9a227" stroke-width="6" fill="none"/>'),
+    love: svg(200, 70, '<path d="M48 62C10 40 4 18 24 10c12-4 22 2 24 12 2-10 12-16 24-12 20 8 14 30-24 52z" fill="#ff3b7a"/><path d="M152 62c-38-22-44-44-24-52 12-4 22 2 24 12 2-10 12-16 24-12 20 8 14 30-24 52z" fill="#ff3b7a"/><path d="M76 24q24-10 48 0" stroke="#ff3b7a" stroke-width="6" fill="none"/>'),
+    bunny: svg(120, 120, '<ellipse cx="34" cy="56" rx="16" ry="50" fill="#fff"/><ellipse cx="34" cy="56" rx="8" ry="36" fill="#ffb3d1"/><ellipse cx="86" cy="56" rx="16" ry="50" fill="#fff"/><ellipse cx="86" cy="56" rx="8" ry="36" fill="#ffb3d1"/>')
+  };
+  const emo = (e) => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.font = "104px system-ui, 'Noto Color Emoji', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(e, 64, 70); return c.toDataURL(); };
+  /* gift name -> parts. a: head | eyes | mouth ; w: width as a multiple of the face width ; art: ART key, emoji, or "img" (the gift's own picture) */
+  const H = (art, w) => [{ a: "head", art, w: w || 1.25 }], EY = (art) => [{ a: "eyes", art, w: 1.12 }];
+  const FACE = {
+    "Hat and Mustache": [{ a: "head", art: "🎩", w: 1.25 }, { a: "mouth", art: "stache", w: 0.62 }],
+    "Cap": H("🧢", 1.2), "Brazilian Vibe Cap": H("🧢", 1.2), "Juicy Cap": H("🧢", 1.2),
+    "Crown": H("👑", 1.1), "Rhythm Crown": H("👑", 1.1), "Little Crown": H("👑", 0.95), "Balloon Crown": H("👑", 1.1), "Feather Tiara": H("👑", 1.0),
+    "Bunny Crown": H("bunny", 1.1), "Celebration Hat": H("party", 0.8), "Xmas Tree Hat": H("tree", 0.85),
+    "Batwing Hat": H("🎩", 1.25), "Clover Hat": H("🎩", 1.25), "Dreamy Hat": H("🎩", 1.25), "Hat of Joy": H("🎩", 1.25), "Funky Hatter": H("🎩", 1.25),
+    "Halloween Fun Hat": H("🎃", 1.0),
+    "DJ Glasses": EY("shades"), "Sunglasses": EY("shades"), "DJ Glasses Neon": EY("neon"), "Melody Glasses": EY("round"), "Love Glasses": EY("love"),
+    "Disco Top Hat": [{ a: "head", art: "img", crop: [0.1, 0.13, 0.95, 0.6], w: 1.4 }, { a: "eyes", art: "img", crop: [0.12, 0.6, 0.9, 0.78], w: 1.12 }]
+  };
+  LS.FACE_GIFTS = FACE;
+
+  const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+  const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+  let lm = null, loading = null, failed = false;
+  function loadModel() {
+    if (lm || failed) return Promise.resolve(lm);
+    if (loading) return loading;
+    loading = (async () => {
+      try {
+        const mod = await import(MP + "/vision_bundle.mjs");
+        const fs = await mod.FilesetResolver.forVisionTasks(MP + "/wasm");
+        const mk = (d) => mod.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", numFaces: 1 });
+        try { lm = await mk("GPU"); } catch (e) { lm = await mk("CPU"); }
+      } catch (e) { failed = true; lm = null; }
+      loading = null; return lm;
+    })();
+    return loading;
+  }
+  function hostVideo() {
+    const q = [...document.querySelectorAll("#stage video.camvid, #stage video")].filter((v) => !v.classList.contains("hidden") && !v.classList.contains("loopvid") && v.videoWidth > 0 && v.offsetWidth > 20);
+    return q[0] || null;
+  }
+  /* warm up the model a few seconds after someone enters a live */
+  let warmT = 0;
+  setInterval(() => { if (/#\/live\//.test(location.hash) && !lm && !loading && !failed) { if (!warmT) warmT = Date.now(); else if (Date.now() - warmT > 6000) loadModel(); } else if (!/#\/live\//.test(location.hash)) warmT = 0; }, 2000);
+
+  const slots = {}; /* a -> [{el, until}] */
+  let layer = null, raf = 0, lastDet = 0, face = null, lastSeen = 0, startedAt = 0;
+  function ensureLayer(v) {
+    const p = v.parentElement;
+    if (layer && layer.parentElement === p) return layer;
+    if (layer) layer.remove();
+    if (getComputedStyle(p).position === "static") p.style.position = "relative";
+    layer = document.createElement("div");
+    layer.style.cssText = "position:absolute;pointer-events:none;overflow:hidden;z-index:6";
+    p.appendChild(layer); return layer;
+  }
+  function fit(v) {
+    const W = v.offsetWidth, Hh = v.offsetHeight, vw = v.videoWidth, vh = v.videoHeight, cs = getComputedStyle(v);
+    const contain = cs.objectFit === "contain";
+    const s = contain ? Math.min(W / vw, Hh / vh) : Math.max(W / vw, Hh / vh);
+    const mir = /matrix\(\s*-/.test(cs.transform) || /scaleX\(-1\)/.test(cs.transform);
+    return { W, H: Hh, vw, vh, s, ox: (W - vw * s) / 2, oy: (Hh - vh * s) / 2, mir };
+  }
+  const pt = (f, p) => { let x = f.ox + p.x * f.vw * f.s; const y = f.oy + p.y * f.vh * f.s; if (f.mir) x = f.W - x; return { x, y }; };
+  function metrics(v, L) {
+    const f = fit(v), g = (i) => pt(f, L[i]);
+    const a = g(234), b = g(454), e1 = g(33), e2 = g(263), fh = g(10), up = g(164), m = g(0);
+    const faceW = Math.hypot(b.x - a.x, b.y - a.y), roll = Math.atan2(e2.y - e1.y, e2.x - e1.x);
+    return { faceW, roll, head: fh, eyes: { x: (e1.x + e2.x) / 2, y: (e1.y + e2.y) / 2 }, mouth: { x: (up.x + m.x) / 2, y: (up.y + m.y) / 2 - faceW * 0.03 } };
+  }
+  function place() {
+    const v = hostVideo();
+    const all = Object.values(slots).flat();
+    if (!v || !all.length) { if (!all.length && layer) { layer.remove(); layer = null; } return; }
+    const ly = ensureLayer(v); ly.style.left = v.offsetLeft + "px"; ly.style.top = v.offsetTop + "px"; ly.style.width = v.offsetWidth + "px"; ly.style.height = v.offsetHeight + "px";
+    const now = performance.now();
+    if (lm && now - lastDet > 45 && v.readyState >= 2) {
+      lastDet = now;
+      try { const r = lm.detectForVideo(v, now); if (r && r.faceLandmarks && r.faceLandmarks[0]) { const m = metrics(v, r.faceLandmarks[0]); face = face ? { faceW: face.faceW + (m.faceW - face.faceW) * 0.6, roll: face.roll + (m.roll - face.roll) * 0.6, head: lerp2(face.head, m.head), eyes: lerp2(face.eyes, m.eyes), mouth: lerp2(face.mouth, m.mouth) } : m; lastSeen = now; } } catch (e) { /* skip frame */ }
+    }
+    if (!face) return;
+    const vis = now - lastSeen < 1500;
+    for (const k in slots) slots[k].forEach((s) => {
+      const el = s.el; if (!el.naturalWidth && !el.complete) return;
+      const w = face.faceW * s.w, h = w * (s.ar || 1);
+      el.style.width = w + "px"; el.style.height = h + "px";
+      const up = { x: Math.sin(face.roll), y: -Math.cos(face.roll) };
+      let c;
+      if (s.a === "head") { const o = h * 0.5 - face.faceW * 0.06; c = { x: face.head.x + up.x * o, y: face.head.y + up.y * o }; }
+      else if (s.a === "eyes") c = face.eyes; else c = face.mouth;
+      el.style.transform = `translate(${c.x - w / 2}px,${c.y - h / 2}px) rotate(${face.roll}rad)`;
+      const left = (s.until - now) / 1000;
+      el.style.opacity = vis ? (left < 0.6 ? Math.max(0, left / 0.6) : 1) : 0;
+    });
+  }
+  const lerp2 = (a, b) => ({ x: a.x + (b.x - a.x) * 0.6, y: a.y + (b.y - a.y) * 0.6 });
+  function tick() {
+    const now = performance.now();
+    for (const k in slots) slots[k] = slots[k].filter((s) => { if (now > s.until) { s.el.remove(); return false; } return true; });
+    place();
+    if (Object.values(slots).some((a) => a.length)) raf = requestAnimationFrame(tick); else { raf = 0; face = null; if (layer) { layer.remove(); layer = null; } }
+  }
+  function cropUrl(src, c) {
+    return new Promise((res) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { const cv = document.createElement("canvas"); const sx = c[0] * im.naturalWidth, sy = c[1] * im.naturalHeight, sw = (c[2] - c[0]) * im.naturalWidth, sh = (c[3] - c[1]) * im.naturalHeight; cv.width = sw; cv.height = sh; cv.getContext("2d").drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh); res(cv.toDataURL()); }; im.onerror = () => res(null); im.src = src; });
+  }
+  async function partSrc(g, p) {
+    if (p.art === "img") { const im = LS.VIDEO_FX && LS.VIDEO_FX[g.name] && LS.VIDEO_FX[g.name].img; if (!im) return null; return p.crop ? cropUrl(im, p.crop) : im; }
+    if (ART[p.art]) return ART[p.art];
+    return emo(p.art);
+  }
+  async function faceGift(g) {
+    const parts = FACE[g.name]; if (!parts || !hostVideo()) return false;
+    loadModel().then(() => {}); /* make sure the model is loading */
+    for (const p of parts) {
+      const src = await partSrc(g, p); if (!src) continue;
+      const v = hostVideo(); if (!v) return true;
+      ensureLayer(v);
+      const el = new Image(); el.src = src; el.style.cssText = "position:absolute;left:0;top:0;opacity:0;transform-origin:center;will-change:transform;filter:drop-shadow(0 3px 6px #0007)";
+      await new Promise((r) => { if (el.complete) r(); else { el.onload = r; el.onerror = r; } });
+      const arr = (slots[p.a] = slots[p.a] || []); arr.forEach((s) => { s.el.remove(); }); slots[p.a] = [];
+      const slot = { el, a: p.a, w: p.w, ar: (el.naturalHeight || 1) / (el.naturalWidth || 1), until: performance.now() + 12000 };
+      slots[p.a].push(slot); layer.appendChild(el);
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+    return true;
+  }
+  const prev = LS.giftFx;
+  if (prev) LS.giftFx = function (root, g, who, skipVideo) {
+    if (!skipVideo && g && FACE[g.name] && !failed && hostVideo()) {
+      LS._qty = 0;
+      try { if (root && LS.giftBanner) LS.giftBanner(root, g, who); } catch (e) { /* ignore */ }
+      faceGift(g);
+      return true;
+    }
+    return prev.apply(this, arguments);
+  };
+})();
+</script>
 </body>
 </html>
