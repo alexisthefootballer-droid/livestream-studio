@@ -279,7 +279,7 @@
   "src": "gift-royal-castle-with-couple.mp4",
   "img": "gift-img-royal-castle-with-couple-new.png"
  },
- "Royal White Castle \u2013 Gold Edition": {
+ "Royal White Castle – Gold Edition": {
   "src": "gift-royal-white-castle-gold-edition.mp4",
   "img": "gift-img-royal-white-castle-gold-edition-new.png"
  },
@@ -291,7 +291,7 @@
   "src": "gift-red-love-heart.mp4",
   "img": "gift-img-red-love-heart-new.png"
  },
- "Golden Present \u2013 Premium Edition": {
+ "Golden Present – Premium Edition": {
   "src": "gift-golden-present-premium-edition.mp4",
   "img": "gift-img-golden-present-premium-edition-new.png"
  },
@@ -430,5 +430,49 @@
  "Level Up Ship": {
   "src": "gift-level-up-ship-v2.mp4",
   "img": "gift-img-level-up-ship-v2.png"
+ },
+ "Singing Mushroom": {
+  "src": "gift-singing-mushroom-v3.mp4",
+  "img": "gift-img-singing-mushroom-v3.png"
+ },
+ "Welcome Dallah": {
+  "src": "gift-welcome-dallah-v3.mp4",
+  "img": "gift-img-welcome-dallah-v3.png"
+ },
+ "Love in Scent": {
+  "src": "gift-love-in-scent-v3.mp4",
+  "img": "gift-img-love-in-scent-v3.png"
+ },
+ "Mantap": {
+  "src": "gift-mantap-v3.mp4",
+  "img": "gift-img-mantap-v3.png"
+ },
+ "Heart My Earthling": {
+  "src": "gift-heart-my-earthling-v3.mp4",
+  "img": "gift-img-heart-my-earthling-v3.png"
+ },
+ "Future Encounter": {
+  "src": "gift-future-encounter-v3.mp4",
+  "img": "gift-img-future-encounter-v3.png"
+ },
+ "GG": {
+  "src": "gift-gg-v3.mp4",
+  "img": "gift-img-gg-v3.png"
+ },
+ "Glow Stick": {
+  "src": "gift-glow-stick-v3.mp4",
+  "img": "gift-img-glow-stick-v3.png"
+ },
+ "Disco Top Hat": {
+  "src": "gift-disco-top-hat-v3.mp4",
+  "img": "gift-img-disco-top-hat-v3.png"
+ },
+ "Divine Fingers": {
+  "src": "gift-divine-fingers-v3.mp4",
+  "img": "gift-img-divine-fingers-v3.png"
+ },
+ "Heart Fortress": {
+  "src": "gift-heart-fortress-v3.mp4",
+  "img": "gift-img-heart-fortress-v3.png"
  }
 }
