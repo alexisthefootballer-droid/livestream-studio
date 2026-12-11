@@ -95,10 +95,6 @@
   "src": "gift-sunset-speedway.mp4",
   "img": "gift-img-sunset-speedway-new.png"
  },
- "Level Ship": {
-  "src": "gift-level-up-ship-v2.mp4",
-  "img": "gift-img-level-up-ship-v2.png"
- },
  "Siren's Aria": {
   "src": "gift-sirens-aria.mp4",
   "img": "gift-img-siren-s-aria-new.png"
@@ -430,5 +426,9 @@
  "LiveStream Studio Universe": {
   "src": "gift-livestream-studio-universe-v2.mp4",
   "img": "gift-img-livestream-studio-universe-v2.png"
+ },
+ "Level Up Ship": {
+  "src": "gift-level-up-ship-v2.mp4",
+  "img": "gift-img-level-up-ship-v2.png"
  }
 }
