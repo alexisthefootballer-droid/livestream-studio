@@ -4552,7 +4552,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
             if (m.kind !== "gift") {
               const before = chat.lastChild;
               const tg = m.user_id === st.host_id ? "👑 " : hostMods.has(m.user_id) ? "🛡 " : "";
-              addChat(tg + who, m.body, who === "You" ? "me" : "");
+              addChat(tg + (who === "You" ? ((LS.myProfile && (LS.myProfile.display_name || LS.myProfile.username)) || "You") : who), m.body, who === "You" ? "me" : "");
               const el = chat.lastChild;
               if (el && el !== before) { el.dataset.mid = m.id; el.dataset.del = "1"; if (LS.gbChat) LS.gbChat(el, m.user_id); }
               return;
@@ -4562,7 +4562,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
                 const gn = m.gift || String(m.body || "").split("|")[0], now = Date.now(), lg = chat.__lg;
                 let cnt = 1;
                 if (lg && lg.who === who && lg.gn === gn && now - lg.t < 4000 && lg.el.parentNode === chat) { cnt = lg.cnt + 1; lg.el.remove(); }
-                addChat(who, `sent ${gn}${cnt > 1 ? " ×" + cnt : ""} 🎁`, "gift");
+                addChat(who === "You" ? ((LS.myProfile && (LS.myProfile.display_name || LS.myProfile.username)) || "You") : who, `sent ${gn}${cnt > 1 ? " ×" + cnt : ""} 🎁`, "gift");
                 chat.__lg = { who, gn, t: now, cnt, el: chat.lastChild };
                 if (LS.gbChat) LS.gbChat(chat.lastChild, m.user_id);
               }
