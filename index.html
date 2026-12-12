@@ -2910,7 +2910,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
           seatsEl: $("#seatbox", view),
           guestsEl: $("#hostslots", view),
           stage,
-          onSlotTap: () => $("#seatsheet", view).classList.remove("hidden"),
+          onSlotTap: () => { if (LS.inviteSheet) LS.inviteSheet(); else $("#seatsheet", view).classList.remove("hidden"); },
           reqApi,
           onPending: drawReqs,
           onCfg: (c) => { $("#hostslots", view).className = "guests host lay-" + c.layout; },
@@ -4205,6 +4205,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     if (sw) sw.setHost(o.stream);
     const stopSeats = o.seatsEl ? seatsPanel(o.seatsEl, row.id, roomName, { gt: gtiles, swapGet: () => (sw ? sw.want : null), swapSet: (u) => { if (sw) sw.setWant(u); }, onSlotTap: o.onSlotTap, onRequests: o.onRequests, onPending: o.onPending, onCfg: o.onCfg, api: o.reqApi }) : null;
     upd();
+    LS.hostStreamId = row.id; LS.hostRoom = room;
     const beat = setInterval(async () => {
       try { await sb.from("streams").update({ last_seen: new Date().toISOString(), viewer_count: count() }).eq("id", row.id); } catch (e) { /* ignore */ }
     }, 15000);
@@ -4283,6 +4284,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       },
       async end() {
         if (ended) return; ended = true;
+        LS.hostStreamId = null; LS.hostRoom = null;
         clearInterval(beat);
         if (stopFeed) stopFeed();
         if (stopSeats) stopSeats();
@@ -13275,5 +13277,185 @@ ${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"
 .room .chat::-webkit-scrollbar{display:none}
 .room .chat > :first-child{margin-top:auto !important}
 </style>
+<script>
+/* Guest invites, invite setting, send buttons */
+(function () {
+  const LS = window.LS; if (!LS || !LS.sb) return;
+  const sb = LS.sb, me = () => (LS.user && LS.user.id) || null;
+  const esc = LS.esc || ((s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
+  function tst(m) { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999;font-size:14px;max-width:86%;text-align:center"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
+  const av = (url, nm, sz) => url ? `<img src="${esc(url)}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover">` : `<span style="width:${sz}px;height:${sz}px;border-radius:50%;background:#e4e4e8;color:#555;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:${sz / 2.4}px">${esc((nm || "?").slice(0, 1).toUpperCase())}</span>`;
+  if (!document.getElementById("inv-css")) {
+    const s = document.createElement("style"); s.id = "inv-css";
+    s.textContent = `
+.room-bottom:focus-within > #roseBtn,.room-bottom:focus-within > #giftBtn,.room-bottom:focus-within > #shareBtn,.room-bottom:focus-within > #geBtn,.room-bottom:focus-within > #tbBtn{display:none !important}
+.room-bottom:focus-within > #sendMsg{display:grid !important;place-items:center;background:#fe2c55 !important;color:#fff !important;border:0 !important;flex:none}
+.hm-bar{display:flex;gap:8px;align-items:center;margin:8px 0}.hm-bar input{flex:1;min-width:0;background:#f1f1f2;color:#111;border:0;border-radius:999px;padding:11px 14px;font-size:15px}
+.hm-bar button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#fe2c55;color:#fff;font-size:18px}
+.iv-ov{position:fixed;inset:0;background:#0008;z-index:9994;display:flex;align-items:flex-end}
+.iv-sh{width:100%;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88%;overflow:auto;position:relative}
+.iv-sh h3{margin:0;font-size:20px;text-align:center}
+.iv-x{position:absolute;right:14px;top:14px;border:0;background:none;font-size:22px;color:#111}
+.iv-pair{display:flex;justify-content:center;margin:12px 0 14px}.iv-pair > *{margin:0 -8px;border:3px solid #fff;border-radius:50%}
+.iv-t{font-size:23px;font-weight:800;text-align:center;line-height:1.25;margin:6px 4px 16px}
+.iv-s{font-size:13px;color:#8a8a8f;text-align:center;margin-bottom:18px}
+.iv-btns{display:flex;gap:12px}.iv-btns button{flex:1;border:0;border-radius:999px;padding:16px;font-size:17px;font-weight:800}
+.iv-d{background:#f4f1f3;color:#111}.iv-a{background:#fe2c55;color:#fff}
+.iv-rad{background:#f7f7f8;border-radius:14px;margin:12px 0;overflow:hidden}
+.iv-r{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:16px;font-size:17px;text-align:left;color:#111}
+.iv-r span{flex:1}.iv-r i{width:26px;height:26px;border-radius:50%;border:2px solid #cfcfd4;box-sizing:border-box;position:relative}
+.iv-r i.on{border-color:#fe2c55}.iv-r i.on::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fe2c55}
+.iv-tg{display:flex;align-items:center;justify-content:space-between;background:#f7f7f8;border-radius:14px;padding:14px 16px}.iv-tg small{display:block;color:#8a8a8f;font-size:13px}
+.iv-sw{width:50px;height:30px;border-radius:999px;background:#d5d5da;position:relative;border:0}.iv-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.iv-sw.on{background:#17d084}.iv-sw.on::after{left:23px}
+.iv-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee}.iv-row b{flex:1;font-size:16px}
+.iv-row button{border:0;border-radius:999px;background:#fe2c55;color:#fff;font-weight:700;padding:9px 16px}.iv-row button:disabled{background:#ddd;color:#777}
+.iv-tabs{display:flex;gap:8px;margin:12px 0}.iv-tabs button{flex:1;border:0;border-radius:999px;padding:9px;background:#f1f1f2;font-weight:700;color:#111}.iv-tabs button.on{background:#111;color:#fff}
+.iv-note{color:#8a8a8f;font-size:13px;text-align:center;margin:10px 0}`;
+    document.head.appendChild(s);
+  }
+  let ov = null;
+  function sheet(inner, onClick) {
+    if (ov) ov.remove();
+    ov = document.createElement("div"); ov.className = "iv-ov"; ov.innerHTML = '<div class="iv-sh"></div>';
+    document.body.appendChild(ov); const sh = ov.firstChild; sh.innerHTML = inner;
+    ov.addEventListener("click", (e) => { if (e.target === ov) { ov.remove(); ov = null; return; } if (onClick) onClick(e, sh); });
+    return sh;
+  }
+  const close = () => { if (ov) { ov.remove(); ov = null; } };
+
+  /* ---------- setting: who can invite me ---------- */
+  LS.inviteSetting = async function () {
+    if (!me()) { location.hash = "#/auth"; return; }
+    let cur = { allow: "everyone", forever: true };
+    try { const { data } = await sb.rpc("get_invite_setting"); if (data) cur = data; } catch (e) { /* default */ }
+    const draw = () => {
+      const R = (v, ic, t) => `<button class="iv-r" data-v="${v}"><b style="font-size:20px">${ic}</b><span>${t}</span><i class="${cur.allow === v ? "on" : ""}"></i></button>`;
+      sh.innerHTML = `<button class="iv-x" data-x="1" aria-label="Close">✕</button><h3>LIVE guest invites</h3>
+<div style="margin:16px 0 4px;font-size:15px">Select who can invite you to join a LIVE as a guest</div>
+<div class="iv-rad">${R("everyone", "🌐", "Everyone")}${R("followers", "👤", "Followers")}${R("nobody", "🔒", "Nobody")}</div>
+<div class="iv-note" style="text-align:left;margin-top:-4px">Followers = people you follow or who follow you.</div>
+<div class="iv-tg"><div><b>Apply to future LIVE sessions</b><small>This and future LIVE sessions</small></div><button class="iv-sw ${cur.forever ? "on" : ""}" data-f="1" aria-label="Apply to future sessions"></button></div>`;
+    };
+    const sh = sheet("", async (e) => {
+      if (e.target.closest("[data-x]")) return close();
+      const r = e.target.closest("[data-v]"), f = e.target.closest("[data-f]");
+      if (!r && !f) return;
+      if (r) cur.allow = r.dataset.v; if (f) cur.forever = !cur.forever;
+      draw();
+      const { error } = await sb.rpc("set_invite_setting", { p_allow: cur.allow, p_forever: cur.forever });
+      if (error) tst("Could not save. Try again.");
+    });
+    draw();
+  };
+  /* add the row to LIVE privacy */
+  const pp = LS.openLivePrivacy;
+  if (pp) LS.openLivePrivacy = function () {
+    const r = pp.apply(this, arguments);
+    let n = 0; const iv = setInterval(() => {
+      n++; const card = [...document.querySelectorAll(".sp-card")].find((c) => /Viewer and buyer ranking/.test(c.textContent) && !c.querySelector("[data-invset]"));
+      if (card) { clearInterval(iv); const b = document.createElement("button"); b.setAttribute("data-invset", "1"); b.style.cssText = "display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;color:#fff;padding:14px 16px;font-size:16px;text-align:left"; b.innerHTML = '<span><b style="display:block">Guest invites</b><small style="color:#9a9aa3">Choose who can invite you to be a guest</small></span><span style="color:#9a9aa3">›</span>'; b.addEventListener("click", () => LS.inviteSetting()); card.appendChild(b); }
+      else if (n > 30) clearInterval(iv);
+    }, 150);
+    return r;
+  };
+
+  /* ---------- viewer: invite sheet with Accept / Decline ---------- */
+  let shownId = null, timer = 0;
+  async function pollInvites() {
+    if (!me() || !LS.curLive || !/#\/live\//.test(location.hash)) return;
+    if (ov && ov.dataset.inv) return;
+    let rows = []; try { const { data } = await sb.rpc("my_invites"); rows = data || []; } catch (e) { return; }
+    const inv = rows.find((r) => r.stream_id === LS.curLive.streamId);
+    if (!inv || inv.id === shownId) return;
+    shownId = inv.id; showInvite(inv);
+  }
+  function showInvite(inv) {
+    let secs = inv.secs, mine = null;
+    sb.from("profiles").select("avatar_url,display_name,username").eq("id", me()).maybeSingle().then(({ data }) => { mine = data; draw(); }, () => {});
+    const draw = () => {
+      if (!ov) return;
+      sh.innerHTML = `<button class="iv-x" data-gear="1" aria-label="Invite settings" style="font-size:20px">⚙︎</button>
+<div class="iv-pair">${av(inv.host_avatar, inv.host_name, 84)}${av(mine && mine.avatar_url, (mine && (mine.display_name || mine.username)) || "Me", 84)}</div>
+<div class="iv-t">${esc(inv.host_name || "The host")} invites you to join LIVE as a guest</div>
+<div class="iv-s">LiveStream Studio rewards both you and the creator for your popularity during this LIVE.</div>
+<div class="iv-btns"><button class="iv-d" data-d="1">Decline (${secs}s)</button><button class="iv-a" data-a="1">Accept</button></div>`;
+    };
+    const sh = sheet("", async (e) => {
+      if (e.target.closest("[data-gear]")) { clearInterval(timer); close(); LS.inviteSetting(); return; }
+      const d = e.target.closest("[data-d]"), a = e.target.closest("[data-a]");
+      if (!d && !a) return;
+      clearInterval(timer);
+      const { error } = await sb.rpc("respond_invite", { p_id: inv.id, p_accept: !!a });
+      close();
+      if (error) { const m = error.message || ""; tst(/seats_full/.test(m) ? "All seats are full now." : /expired/.test(m) ? "This invite ended." : /not_live/.test(m) ? "The LIVE has ended." : "Could not do that. Try again."); return; }
+      if (a) tst("Joining as a guest…");
+    });
+    ov.dataset.inv = "1"; draw();
+    clearInterval(timer); timer = setInterval(() => { secs--; if (secs <= 0) { clearInterval(timer); sb.rpc("respond_invite", { p_id: inv.id, p_accept: false }).then(() => {}, () => {}); close(); return; } const b = ov && ov.querySelector("[data-d]"); if (b) b.textContent = "Decline (" + secs + "s)"; }, 1000);
+  }
+  setInterval(pollInvites, 3000);
+
+  /* ---------- host: invite viewers panel ---------- */
+  LS.inviteSheet = function () {
+    const sid = LS.hostStreamId, room = LS.hostRoom;
+    if (!sid) { tst("Go LIVE first."); return; }
+    let tab = "v", invited = new Set(), seatN = 0, reqs = [], profs = {};
+    const sh = sheet("", async (e) => {
+      if (e.target.closest("[data-x]")) return close();
+      const t = e.target.closest("[data-t]"); if (t) { tab = t.dataset.t; return draw(); }
+      const o = e.target.closest("[data-open]");
+      if (o) { const { error } = await sb.rpc("host_set_seats", { p_stream: sid, p_count: 4 }); if (!error) { seatN = 4; tst("4 seats opened"); } draw(); return; }
+      const iv = e.target.closest("[data-inv]");
+      if (iv) {
+        iv.disabled = true; const { error } = await sb.rpc("invite_guest", { p_stream: sid, p_user: iv.dataset.inv });
+        if (error) { const m = error.message || ""; tst(/invites_off/.test(m) ? "This person doesn't accept invites." : /seats_full/.test(m) ? "All seats are full." : /seats_closed/.test(m) ? "Open seats first." : /blocked/.test(m) ? "You blocked this person from seats." : "Could not invite. Try again."); iv.disabled = false; return; }
+        invited.add(iv.dataset.inv); tst("Invite sent ✓"); draw(); return;
+      }
+      const ac = e.target.closest("[data-acc]"), dc = e.target.closest("[data-dec]");
+      if (ac || dc) { const id = +(ac || dc).dataset[ac ? "acc" : "dec"]; const { error } = await sb.rpc("host_seat_action", { p_id: id, p_status: ac ? "accepted" : "declined" }); if (error) tst(/seats_full/.test(error.message || "") ? "All seats are full." : "Could not do that."); await load(); draw(); }
+    });
+    async function load() {
+      const ids = []; try { room && room.remoteParticipants && room.remoteParticipants.forEach((p) => ids.push(p.identity)); } catch (e) { /* ignore */ }
+      try { const { data } = await sb.from("seat_requests").select("id,user_id,status").eq("stream_id", sid).in("status", ["pending", "accepted"]); reqs = data || []; reqs.forEach((r) => ids.push(r.user_id)); } catch (e) { /* ignore */ }
+      try { const { data } = await sb.from("streams").select("seat_count").eq("id", sid).maybeSingle(); seatN = (data && data.seat_count) || 0; } catch (e) { /* ignore */ }
+      const uniq = [...new Set(ids)]; vids = uniq;
+      if (uniq.length) { try { const { data } = await sb.from("profiles").select("id,username,display_name,avatar_url").in("id", uniq); (data || []).forEach((p) => { profs[p.id] = p; }); } catch (e) { /* ignore */ } }
+    }
+    let vids = [];
+    const nm = (id) => { const p = profs[id]; return (p && (p.display_name || p.username)) || "Viewer"; };
+    function draw() {
+      const onStage = new Set(reqs.filter((r) => r.status === "accepted").map((r) => r.user_id));
+      const pend = reqs.filter((r) => r.status === "pending");
+      const list = vids.filter((id) => id !== me() && !onStage.has(id));
+      let body;
+      if (tab === "v") body = (seatN <= 0 ? `<div class="iv-note">Seats are closed. <button class="iv-row" style="display:inline;border:0;background:none;padding:0" ><u data-open="1" style="color:#fe2c55;font-weight:700">Open 4 seats</u></button></div>` : "") + (list.length ? list.map((id) => `<div class="iv-row">${av(profs[id] && profs[id].avatar_url, nm(id), 42)}<b>${esc(nm(id))}</b><button data-inv="${id}" ${invited.has(id) ? "disabled" : ""}>${invited.has(id) ? "Invited" : "Invite"}</button></div>`).join("") : `<div class="iv-note">Nobody else is watching yet.</div>`);
+      else body = pend.length ? pend.map((r) => `<div class="iv-row">${av(profs[r.user_id] && profs[r.user_id].avatar_url, nm(r.user_id), 42)}<b>${esc(nm(r.user_id))}</b><button data-acc="${r.id}">Accept</button><button data-dec="${r.id}" style="background:#eee;color:#111">Decline</button></div>`).join("") : `<div class="iv-note">No requests yet.</div>`;
+      sh.innerHTML = `<button class="iv-x" data-x="1" aria-label="Close">✕</button><h3>Request</h3><div class="iv-note" style="margin:4px 0">${onStage.size}/${seatN} guests on screen</div>
+<div class="iv-tabs"><button data-t="v" class="${tab === "v" ? "on" : ""}">Viewers (${list.length})</button><button data-t="r" class="${tab === "r" ? "on" : ""}">Requests (${pend.length})</button></div>${body}`;
+    }
+    sh.innerHTML = '<div class="iv-note">Loading…</div>';
+    load().then(draw);
+  };
+
+  /* ---------- host: send button chat bar ---------- */
+  setInterval(() => {
+    const f = document.getElementById("hostfeed"), bar = document.getElementById("hostmsgbar");
+    const on = f && !f.classList.contains("hidden") && LS.hostStreamId;
+    if (!on) { if (bar) bar.remove(); return; }
+    if (bar) return;
+    const d = document.createElement("div"); d.id = "hostmsgbar"; d.className = "hm-bar";
+    d.innerHTML = '<input id="hostmsgin" maxlength="150" placeholder="Say something…" autocomplete="off"><button type="button" aria-label="Send">➤</button>';
+    f.parentNode.insertBefore(d, f.nextSibling);
+    const inp = d.querySelector("input"); let busy = false;
+    const send = async () => {
+      const v = inp.value.trim(); if (!v || busy) return; busy = true;
+      try { const r = await LS.moderate(v, "room", LS.hostStreamId); if (r && r.allowed === false) tst("Message not sent. " + (r.message || "It breaks the chat rules.")); else inp.value = ""; } catch (e) { tst("Could not send. Try again."); }
+      busy = false;
+    };
+    d.querySelector("button").addEventListener("click", send);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+  }, 1000);
+})();
+</script>
 </body>
 </html>
