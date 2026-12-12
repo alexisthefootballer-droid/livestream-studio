@@ -13208,10 +13208,10 @@ ${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"
     document.head.appendChild(s);
   }
   let el = null, raf = 0, hideT = 0;
-  LS.gifterBar = function (xp0, xp1) {
+  LS.gifterBar = function (xp0, xp1, title) {
     cancelAnimationFrame(raf); clearTimeout(hideT);
     if (!el) { el = document.createElement("div"); el.className = "gbar"; el.innerHTML = '<div class="r"><span>🏅 Gifter level</span><b></b></div><div class="t"><i></i></div><small></small>'; document.body.appendChild(el); }
-    const b = el.querySelector("b"), bar = el.querySelector("i"), sm = el.querySelector("small");
+    const b = el.querySelector("b"), bar = el.querySelector("i"), sm = el.querySelector("small"); el.querySelector(".r span").textContent = "🏅 " + (title || "Gifter level");
     let lastLv = LS.gifterLevel(xp0).lv; const dur = 4200, t0 = performance.now();
     requestAnimationFrame(() => el.classList.add("on"));
     const step = (now) => {
@@ -13234,6 +13234,23 @@ ${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"
     const r = await prev.apply(this, arguments);
     if (r && r.ok && xp0 != null) { const q = (opts && opts.qty) || 1; try { LS.gifterBar(xp0, xp0 + (g.cost || 20000) * q); } catch (e) { /* ignore */ } }
     return r;
+  };
+})();
+</script>
+<script>
+/* other viewers see the sender gifter bar */
+(function () {
+  const LS = window.LS; if (!LS || !LS.sb || !LS.gifterBar) return;
+  const sb = LS.sb; let lastUid = null;
+  const pg = LS.gbChat;
+  LS.gbChat = function (el, uid) { if (pg) pg.apply(this, arguments); try { if (el && el.classList && el.classList.contains("gift")) lastUid = uid; } catch (e) { /* ignore */ } };
+  const pf = LS.giftFx;
+  LS.giftFx = function (root, g, who) {
+    if (g && g.name === "Level Up Ship" && who !== "You" && lastUid && lastUid !== (LS.user && LS.user.id)) {
+      const uid = lastUid, nm = String(who || "Someone");
+      sb.rpc("gifter_xp", { p_user: uid }).then(({ data }) => { const x1 = +data || 0; if (x1 > 0) LS.gifterBar(Math.max(0, x1 - (g.cost || 20000)), x1, nm + "'s gifter level"); }, () => {});
+    }
+    return pf.apply(this, arguments);
   };
 })();
 </script>
