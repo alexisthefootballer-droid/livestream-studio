@@ -12672,10 +12672,14 @@ html,body{overscroll-behavior-y:contain !important}
 (function(){document.addEventListener("pointerdown",function(e){var s=e.target&&e.target.closest&&e.target.closest(".gift-grid .snd");if(!s)return;s.classList.add("prs");var r=function(){s.classList.remove("prs")};setTimeout(r,200);},true);})();
 </script>
 <script>
-(function(){LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterBadge)return;LS.gifterXpOf(uid).then(function(xp){var bd=LS.gifterBadge(xp);var b=el.firstChild;if(bd&&b&&b.tagName==="B"&&!b.__gb){b.__gb=1;b.textContent=bd+" "+b.textContent;}}).catch(function(){});}catch(e){}};})();
+(function(){var C=["#5f8bff,#3b5bdb","#3fc1d1,#1b8fa3","#37c27a,#1c8f55","#f0b83a,#c88a10","#f58b3a,#d1560f","#ef5170,#c4274a","#d44be0,#9a24ae","#8f63ff,#5a34d1","#4a8bff,#8f4bff","#ffd35a,#ff8a1f"];
+if(!document.getElementById("gpill-css")){var s=document.createElement("style");s.id="gpill-css";s.textContent=".gpill{display:inline-block;border-radius:10px;padding:0 7px 0 5px;margin-right:5px;font-size:11px;font-weight:800;color:#fff;line-height:17px;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffffff44}";document.head.appendChild(s);}
+LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:linear-gradient(135deg,'+C[i]+')">&#9670; '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
 </script>
 <script>
-(function(){LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterBadge)return;LS.gifterXpOf(uid).then(function(xp){var bd=LS.gifterBadge(xp);var b=el.firstChild;if(bd&&b&&b.tagName==="B"&&!b.__gb){b.__gb=1;b.textContent=bd+" "+b.textContent;}}).catch(function(){});}catch(e){}};})();
+(function(){var C=["#5f8bff,#3b5bdb","#3fc1d1,#1b8fa3","#37c27a,#1c8f55","#f0b83a,#c88a10","#f58b3a,#d1560f","#ef5170,#c4274a","#d44be0,#9a24ae","#8f63ff,#5a34d1","#4a8bff,#8f4bff","#ffd35a,#ff8a1f"];
+if(!document.getElementById("gpill-css")){var s=document.createElement("style");s.id="gpill-css";s.textContent=".gpill{display:inline-block;border-radius:10px;padding:0 7px 0 5px;margin-right:5px;font-size:11px;font-weight:800;color:#fff;line-height:17px;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffffff44}";document.head.appendChild(s);}
+LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:linear-gradient(135deg,'+C[i]+')">&#9670; '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
 </script>
 <script>
 /* Guardian + Enigma */
