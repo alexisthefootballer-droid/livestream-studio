@@ -10905,7 +10905,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     const t = TIERS.find((x) => lv >= x.from && lv <= x.to) || TIERS[0];
     return { lv, tier: t, xp, cur: needFor(lv), next: lv < 100 ? needFor(lv + 1) : null };
   };
-  LS.gifterBadge = (xp) => { const g = LS.gifterLevel(xp); return g.lv >= 2 ? g.tier.ic + " Lv." + g.lv : ""; };
+  LS.gifterBadge = (xp) => { const g = LS.gifterLevel(xp); return g.tier.ic + " Lv." + g.lv; };
   const xpCache = {};
   LS.gifterXpOf = async function (uid) {
     if (!sb || !uid) return 0;
@@ -13251,6 +13251,17 @@ ${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"
       sb.rpc("gifter_xp", { p_user: uid }).then(({ data }) => { const x1 = +data || 0; if (x1 > 0) LS.gifterBar(Math.max(0, x1 - (g.cost || 20000)), x1, nm + "'s gifter level"); }, () => {});
     }
     return pf.apply(this, arguments);
+  };
+})();
+</script>
+<script>
+/* own gifter badge always fresh */
+(function () {
+  const LS = window.LS; if (!LS || !LS.sb || !LS.gifterXpOf) return;
+  const o = LS.gifterXpOf;
+  LS.gifterXpOf = async function (uid) {
+    if (LS.user && uid === LS.user.id) { try { const { data } = await LS.sb.rpc("gifter_xp", { p_user: uid }); return +data || 0; } catch (e) { /* fall back */ } }
+    return o.apply(this, arguments);
   };
 })();
 </script>
