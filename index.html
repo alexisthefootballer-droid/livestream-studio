@@ -13124,5 +13124,73 @@ html,body{overscroll-behavior-y:contain !important}
   };
 })();
 </script>
+<script>
+/* Level-Up Blast */
+(function () {
+  const LS = window.LS; if (!LS || !LS.sb) return;
+  const sb = LS.sb, esc = LS.esc || ((s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
+  let until = 0, known = false;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function tst(m) { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999;font-size:14px;max-width:86%;text-align:center"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
+  LS.shipLocked = () => !(until && until > Date.now());
+  LS.shipRefresh = async function () {
+    if (!LS.user) { until = 0; known = true; return; }
+    try { const { data, error } = await sb.rpc("gift_unlock_status", { p_gift: "Level Up Ship" }); if (!error) { until = data ? new Date(data).getTime() : 0; known = true; } } catch (e) { /* keep */ }
+  };
+  LS.shipRefresh(); setInterval(LS.shipRefresh, 60000);
+  if (!document.getElementById("lb-css")) {
+    const s = document.createElement("style"); s.id = "lb-css";
+    s.textContent = `.lb-ov{position:fixed;inset:0;background:#000a;z-index:9995;display:flex;align-items:flex-end}
+.lb-sh{width:100%;max-width:520px;margin:0 auto;background:linear-gradient(#1a2150,#0d1030 60%,#090a1c);color:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-height:92%;overflow:auto;position:relative;text-align:center}
+.lb-x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:16px}
+.lb-sh h3{margin:6px 0 2px;font-size:24px;letter-spacing:.5px;color:#9fd0ff}
+.lb-date{display:inline-block;background:#ffffff1a;border-radius:999px;padding:4px 12px;font-size:12px;margin:6px 0 10px}
+.lb-sh p{font-size:14px;opacity:.8;margin:6px 0}
+.lb-ship{margin:10px auto 4px;width:150px;height:150px;display:flex;align-items:center;justify-content:center;font-size:90px;filter:drop-shadow(0 8px 20px #4aa3ff88)}
+.lb-ship img{max-width:100%;max-height:100%;object-fit:contain}
+.lb-nm{font-size:20px;font-weight:800}.lb-pr{opacity:.8;font-size:14px;margin-bottom:10px}
+.lb-rule{display:flex;align-items:center;justify-content:space-between;margin:14px 0;font-size:13px}.lb-rule i{flex:1;height:6px;background:#ffffff22;border-radius:6px;margin:0 10px;position:relative;overflow:hidden}.lb-rule i b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#4aa3ff,#9b6bff);border-radius:6px}
+.lb-go{width:100%;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:800;background:linear-gradient(90deg,#3b82ff,#7a5cff);color:#fff;margin-top:6px}
+.lb-go:disabled{opacity:.6}`;
+    document.head.appendChild(s);
+  }
+  let ov = null, busy = false;
+  LS.levelBlast = async function () {
+    if (!LS.user) { location.hash = "#/login"; return; }
+    if (ov) ov.remove();
+    ov = document.createElement("div"); ov.className = "lb-ov"; document.body.appendChild(ov);
+    const d = new Date(), y = d.getUTCFullYear(), mo = d.getUTCMonth(), last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+    const rng = MON[mo] + " 1 – " + MON[mo] + " " + last;
+    const vf = LS.VIDEO_FX && LS.VIDEO_FX["Level Up Ship"], img = vf && vf.img;
+    let lvTxt = "", pct = 0, nxt = "";
+    try { const xp = await LS.gifterXpOf(LS.user.id); const g = LS.gifterLevel(xp); lvTxt = "Lv." + g.lv; nxt = g.next ? "Lv." + (g.lv + 1) : "MAX"; pct = g.next ? Math.round((xp - g.cur) / (g.next - g.cur) * 100) : 100; } catch (e) { /* ignore */ }
+    const draw = () => {
+      const open = !LS.shipLocked();
+      const days = open ? Math.max(1, Math.ceil((until - Date.now()) / 864e5)) : 0;
+      ov.innerHTML = `<div class="lb-sh"><button class="lb-x" aria-label="Close">✕</button><h3>Level-Up Blast</h3><span class="lb-date">${rng}</span>
+<p>Unlock the Level Up Ship once a month. After you unlock it, you can send it for 7 days.</p>
+<div class="lb-ship">${img ? `<img src="${esc(img)}" alt="">` : "🚀"}</div><div class="lb-nm">Level Up Ship</div><div class="lb-pr"><i class="coin"></i> 20,000 coins</div>
+${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"></b></i><span>${nxt}</span></div>` : ""}
+<button class="lb-go" ${busy ? "disabled" : ""}>${busy ? "Please wait…" : open ? "Unlocked ✓ · " + days + " day" + (days > 1 ? "s" : "") + " left" : "Unlock"}</button></div>`;
+    };
+    draw();
+    ov.addEventListener("click", async (e) => {
+      if (e.target === ov || e.target.closest(".lb-x")) { ov.remove(); ov = null; return; }
+      if (!e.target.closest(".lb-go") || busy) return;
+      if (!LS.shipLocked()) { ov.remove(); ov = null; return; }
+      busy = true; draw();
+      const { data, error } = await sb.rpc("unlock_gift", { p_gift: "Level Up Ship" }); busy = false;
+      if (error) {
+        const m = error.message || "";
+        if (/already_unlocked/.test(m)) tst("You already unlocked it this month.");
+        else if (/not_signed_in/.test(m)) { location.hash = "#/login"; } else tst("Could not unlock. Try again.");
+        await LS.shipRefresh(); draw(); return;
+      }
+      until = new Date(data).getTime(); known = true; tst("🚀 Level Up Ship unlocked for 7 days!"); draw();
+      setTimeout(() => { if (ov) { ov.remove(); ov = null; } }, 1200);
+    });
+  };
+})();
+</script>
 </body>
 </html>
