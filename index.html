@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") { window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); }); }</script>
-  <title>LiveStream Studio</title>
+  <title>MingleDeck</title>
   
   <style>
 :root {
@@ -1652,7 +1652,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
 
 </script>
   <script>
-/* LiveStream Studio — 8 canvas animation effects.
+/* MingleDeck — 8 canvas animation effects.
    Each effect: { label, icon, init(s), frame(s, ctx, dt) }
    s = { w, h, time } plus whatever the effect stores on it. */
 (function () {
@@ -3000,7 +3000,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     if (LS.user) { location.hash = "#/profile"; return; }
     let mode = "signup";
     view.innerHTML = `
-      <header class="topbar"><div class="logo"><img src="/icon-192.png" alt="" width="28" height="28" style="vertical-align:-7px;border-radius:50%;margin-right:8px">LiveStream <span>Studio</span></div></header>
+      <header class="topbar"><div class="logo"><img src="/icon-192.png" alt="" width="28" height="28" style="vertical-align:-7px;border-radius:50%;margin-right:8px">Mingle<span>Deck</span></div></header>
       <div class="seg wide" id="mode"><button data-m="signup" class="on">Sign up</button><button data-m="login">Log in</button></div>
       <form class="pad" id="af" autocomplete="on">
         <label class="field" id="unwrap">Username<input id="au" maxlength="20" autocapitalize="none" autocomplete="username" placeholder="letters, numbers, _"></label>
@@ -9193,7 +9193,7 @@ window.LSQR=function(text){for(var t=2;t<=30;t++){try{var q=new Q(t,EC.M);q.addD
       const Q = [["profile", "profiles", "id"], ["settings", "user_settings", "user_id"], ["videos", "videos", "user_id"], ["comments", "video_comments", "user_id"], ["likes", "video_likes", "user_id"], ["watch_history", "watch_history", "user_id"], ["following", "follows", "follower_id"], ["followers", "follows", "followee_id"], ["messages_sent", "dm_messages", "sender_id"], ["messages_received", "dm_messages", "recipient_id"], ["blocked", "user_blocks", "blocker_id"]];
       for (const [k, t, c] of Q) { try { const { data } = await sb.from(t).select("*").eq(c, me).limit(5000); out[k] = data || []; } catch (x) { out[k] = []; } }
       const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
-      const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = "my-livestream-studio-data.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+      const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = "my-mingledeck-data.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
       btn.disabled = false; toast("Your data file was saved ✓");
     });
     $("#vdel", ov).addEventListener("click", () => LS.openDeleteAccount());
@@ -9207,7 +9207,7 @@ window.LSQR=function(text){for(var t=2;t<=30;t++){try{var q=new Q(t,EC.M);q.addD
   const UPDATED = "November 14, 2026";
   const DOCS = [
     ["📄", "Terms of Service", [
-      ["Using the app", "LiveStream Studio lets you watch, post and stream videos. You must be at least 13 years old, or older if the law where you live requires it. If you are under 18, a parent or guardian should agree to these terms for you."],
+      ["Using the app", "MingleDeck lets you watch, post and stream videos. You must be at least 13 years old, or older if the law where you live requires it. If you are under 18, a parent or guardian should agree to these terms for you."],
       ["Your account", "You are responsible for your account and password. Give us true information and do not share your login. Tell us right away if someone else uses your account."],
       ["What you post", "You own what you post. When you post, you let us store it and show it in the app so other people can watch it. Only post things you have the right to share."],
       ["What is not allowed", "No hate, bullying, threats, nudity or sexual content, violence, scams, spam, illegal activity, or content that harms children. Do not copy other people's work, hack the app or pretend to be someone else."],
@@ -9514,7 +9514,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       if (bar && !bar.querySelector("#shareBtn")) {
         const b = document.createElement("button");
         b.className = "icon-btn glass"; b.id = "shareBtn"; b.type = "button"; b.setAttribute("aria-label", "Share"); b.textContent = "\u21AA\uFE0F";
-        b.addEventListener("click", () => LS.shareSheet({ url: location.origin + "/#/live/" + id, text: "Watch this live on LiveStream Studio", live: true }));
+        b.addEventListener("click", () => LS.shareSheet({ url: location.origin + "/#/live/" + id, text: "Watch this live on MingleDeck", live: true }));
         const g = bar.querySelector("#giftBtn"); bar.insertBefore(b, g || null);
       }
       if ((bar && bar.querySelector("#shareBtn")) || n > 40) clearInterval(tm);
@@ -9553,7 +9553,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
 
   LS.shareSheet = async function (o) {
     const url = o.url || location.href;
-    const text = o.text || "Check this out on LiveStream Studio";
+    const text = o.text || "Check this out on MingleDeck";
     const full = text + " " + url;
     let shared = false;
     const mark = () => { if (!shared) { shared = true; if (o.onShared) { try { o.onShared(); } catch (e) { /* ignore */ } } } };
@@ -9565,7 +9565,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       ["fb", "Facebook", "f", "#1877f2", "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url)],
       ["x", "X", "𝕏", "#111", "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url)],
       ["sms", "SMS", "✉️", "#4c8bf5", "sms:?body=" + encodeURIComponent(full)],
-      ["em", "Email", "📧", "#0bb5f0", "mailto:?subject=" + encodeURIComponent("LiveStream Studio") + "&body=" + encodeURIComponent(full)]
+      ["em", "Email", "📧", "#0bb5f0", "mailto:?subject=" + encodeURIComponent("MingleDeck") + "&body=" + encodeURIComponent(full)]
     ];
     const canNative = !!navigator.share;
     const isMe = LS.user && o.uid && LS.user.id === o.uid;
@@ -9597,7 +9597,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       if (a === "x") return close();
       if (a === "srch") { const bx = ov.querySelector(".sh-q"); bx.style.display = bx.style.display === "block" ? "none" : "block"; if (bx.style.display === "block") q.focus(); return; }
       if (b.dataset.app) { const ap = apps.find((z) => z[0] === b.dataset.app); mark(); window.open(ap[4], "_blank", "noopener"); return; }
-      if (a === "more") { try { await navigator.share({ title: "LiveStream Studio", text, url }); mark(); } catch (x) { /* cancelled */ } return; }
+      if (a === "more") { try { await navigator.share({ title: "MingleDeck", text, url }); mark(); } catch (x) { /* cancelled */ } return; }
       if (a === "copy") {
         let ok = false;
         try { await navigator.clipboard.writeText(url); ok = true; } catch (x) { try { const t = document.createElement("textarea"); t.value = url; document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch (y) { /* ignore */ } }
@@ -10151,7 +10151,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       if (!info) return; const owner = info.owner_id === LS.user.id;
       sheet(`<h3>${esc(info.name)}</h3><button class="r" data-a="inv">🔗 Invite people</button><button class="r" data-a="mem">👥 Members</button>${owner ? `<button class="r red" data-a="del">🗑 Delete group</button>` : `<button class="r red" data-a="leave">🚪 Leave group</button>`}`, async (e, close) => {
         const a = e.target.closest("[data-a]"); if (!a) return; const k = a.dataset.a;
-        if (k === "inv") { close(); LS.shareSheet({ url: link(info.code), text: "Join my group \"" + info.name + "\" on LiveStream Studio" }); }
+        if (k === "inv") { close(); LS.shareSheet({ url: link(info.code), text: "Join my group \"" + info.name + "\" on MingleDeck" }); }
         else if (k === "mem") { close(); members(); }
         else if (k === "leave") { if (!confirm("Leave this group?")) return; const r = await sb.rpc("leave_group", { p_group: id }); if (r.error) { toast(errText(r.error)); return; } close(); location.hash = "#/inbox"; }
         else if (k === "del") { if (!confirm("Delete this group for everyone?")) return; const r = await sb.rpc("delete_group", { p_group: id }); if (r.error) { toast(errText(r.error)); return; } close(); location.hash = "#/inbox"; }
@@ -10389,7 +10389,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   function applyBg() {
     try {
       if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
-      navigator.mediaSession.metadata = new MediaMetadata({ title: (LS.curLive && LS.curLive.title) || "LIVE", artist: "LiveStream Studio" });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: (LS.curLive && LS.curLive.title) || "LIVE", artist: "MingleDeck" });
       try { navigator.mediaSession.setActionHandler("enterpictureinpicture", bgMode() === "pip" ? () => { tryPip(); } : null); } catch (e) { /* ignore */ }
     } catch (e) { /* ignore */ }
   }
@@ -10758,7 +10758,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     sh.addEventListener("click", async (e) => {
       if (e.target.closest(".ch-x")) { ov.remove(); return; }
       const inv = e.target.closest("[data-inv]");
-      if (inv) { ov.remove(); if (LS.shareSheet) LS.shareSheet({ url: location.origin + "/#/live/" + o.stream, text: "Join my LIVE as a co-host on LiveStream Studio!", uid: inv.dataset.inv, uname: inv.dataset.n }); return; }
+      if (inv) { ov.remove(); if (LS.shareSheet) LS.shareSheet({ url: location.origin + "/#/live/" + o.stream, text: "Join my LIVE as a co-host on MingleDeck!", uid: inv.dataset.inv, uname: inv.dataset.n }); return; }
       const v = e.target.closest("[data-vote]"); if (!v) return;
       const uid = v.dataset.vote, mine = board.some((b) => b.uid === uid && b.mine);
       const r = mine ? await sb.from("cohost_suggestions").delete().eq("stream_id", o.stream).eq("suggested_id", uid).eq("suggested_by", LS.user.id) : await sb.from("cohost_suggestions").insert({ stream_id: o.stream, suggested_id: uid });
@@ -11253,7 +11253,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     libHtml() {
       return `<div class="sp-s">Reel music</div><div class="sp-card" id="mlib">` +
         TR.map((t) => `<div class="sp-r" style="align-items:center"><span style="font-size:22px;width:34px">${t.icon}</span><div style="flex:1"><b style="display:block;font-weight:500">${t.name}</b><em>${t.bpm} BPM · free to use</em></div><button type="button" data-lib="${t.id}" class="btn ghost" style="min-width:64px;padding:8px 14px">${curId === t.id ? "⏸" : "▶"}</button></div>`).join("") +
-        `</div><p style="color:#9a9aa3;margin:12px 20px;font-size:14.5px;line-height:1.4">Original tracks made for LiveStream Studio. Pick one on the Go Live screen or in Live tools to play it on your stream.</p>
+        `</div><p style="color:#9a9aa3;margin:12px 20px;font-size:14.5px;line-height:1.4">Original tracks made for MingleDeck. Pick one on the Go Live screen or in Live tools to play it on your stream.</p>
         <div class="sp-s">My music</div><div style="padding:0 16px"><label class="btn ghost upload">🎵 Add my own songs<input type="file" id="musfile" accept="audio/*" multiple hidden></label><div id="muspl"></div><p class="note" id="musnote"></p></div>`;
     },
     libWire(root) {
@@ -11387,12 +11387,12 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   const vurl = (p) => (sb && p ? sb.storage.from("videos").getPublicUrl(p).data.publicUrl : "");
   const myName = () => (LS.myProfile && LS.myProfile.username) || ((LS.user && LS.user.email) || "you").split("@")[0];
   const myLink = () => location.origin + "/#/u/" + myName();
-  const INVITE = () => "Join me on LiveStream Studio: " + myLink();
+  const INVITE = () => "Join me on MingleDeck: " + myLink();
   const fmtD = (s) => { try { return new Date(s).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return String(s); } };
   const ava = (pr, n) => (LS.photo ? LS.photo(pr, n) : "");
   const need = () => { if (!sb || !LS.user) { location.hash = "#/auth"; return false; } return true; };
   const doShare = async (text, url) => {
-    try { if (navigator.share) { await navigator.share({ title: "LiveStream Studio", text, url }); return; } } catch (e) { return; }
+    try { if (navigator.share) { await navigator.share({ title: "MingleDeck", text, url }); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { toast(url); }
   };
 
@@ -11503,9 +11503,9 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     view.innerHTML = `<div class="fp"><div class="fp-top"><button id="prb" aria-label="Back">←</button><b>Promo video</b><span style="width:44px"></span></div>
       <div style="padding:14px 16px;text-align:center">
         <video id="prv" src="ad.mp4" poster="ad-poster.png" controls playsinline preload="metadata" style="width:100%;max-width:360px;border-radius:18px;background:#000"></video>
-        <p style="color:#9a9aa3;margin:12px 0 14px;font-size:14.5px;line-height:1.4">Share this video on TikTok, Facebook, YouTube and WhatsApp to invite people to LiveStream Studio.</p>
+        <p style="color:#9a9aa3;margin:12px 0 14px;font-size:14.5px;line-height:1.4">Share this video on TikTok, Facebook, YouTube and WhatsApp to invite people to MingleDeck.</p>
         <button class="btn" id="prs" type="button" style="width:100%;margin-bottom:10px">Share video</button>
-        <a class="btn" id="prd" href="ad.mp4" download="LiveStream-Studio-promo.mp4" style="display:block;text-decoration:none;text-align:center;width:100%;margin-bottom:10px">Download video</a>
+        <a class="btn" id="prd" href="ad.mp4" download="MingleDeck-promo.mp4" style="display:block;text-decoration:none;text-align:center;width:100%;margin-bottom:10px">Download video</a>
         <button class="btn" id="prc" type="button" style="width:100%">Copy app link</button>
         <div id="prm" style="margin-top:10px;color:#9a9aa3;font-size:14px;min-height:20px"></div>
       </div></div>`;
@@ -11515,10 +11515,10 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     $("#prs", view).addEventListener("click", async () => {
       try {
         const r = await fetch("ad.mp4"); const blob = await r.blob();
-        const file = new File([blob], "LiveStream-Studio-promo.mp4", { type: "video/mp4" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "LiveStream Studio", text: "Go LIVE. Get gifts. Get paid. " + site }); return; }
+        const file = new File([blob], "MingleDeck-promo.mp4", { type: "video/mp4" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "MingleDeck", text: "Go LIVE. Get gifts. Get paid. " + site }); return; }
       } catch (e) { if (e && e.name === "AbortError") return; }
-      try { if (navigator.share) { await navigator.share({ title: "LiveStream Studio", text: "Go LIVE. Get gifts. Get paid.", url: site }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      try { if (navigator.share) { await navigator.share({ title: "MingleDeck", text: "Go LIVE. Get gifts. Get paid.", url: site }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
       try { await navigator.clipboard.writeText(site); msg("Link copied. Paste it anywhere to share."); } catch (e) { msg(site); }
     });
   };
@@ -11567,7 +11567,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     function handle(text) {
       const m = String(text || "").match(/#\/u\/([\w]+)/);
       if (m) { dead = true; location.hash = "#/u/" + m[1]; return true; }
-      hint("That QR code isn't a LiveStream Studio profile."); setTimeout(() => hint("Scan your friend's QR code to connect"), 2200);
+      hint("That QR code isn't a MingleDeck profile."); setTimeout(() => hint("Scan your friend's QR code to connect"), 2200);
       return false;
     }
     async function decode(src, w, h) {
@@ -11673,7 +11673,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       if (e.target.closest("#evm")) { const ov = sheet(`<button class="it" id="evs">⚙️ Event settings</button>`); $("#evs", ov).addEventListener("click", () => { ov.remove(); location.hash = "#/event-settings"; }); return; }
       if (e.target.closest("#evh")) { sheet(`<h3>About LIVE Events</h3><p style="color:#cfcfd6;line-height:1.5;font-size:17px">Create an event to tell people when your next LIVE starts. Viewers can register, and followers and registered viewers get an alert in the app when you go LIVE. Start your LIVE close to the event time and it is marked as live automatically.</p>`); return; }
       const sh = e.target.closest("[data-sh]"), cx = e.target.closest("[data-cx]"), un = e.target.closest("[data-un]");
-      if (sh) { doShare("Join my LIVE event on LiveStream Studio", location.origin + "/#/event/" + sh.dataset.sh); return; }
+      if (sh) { doShare("Join my LIVE event on MingleDeck", location.origin + "/#/event/" + sh.dataset.sh); return; }
       if (cx) { if (!confirm("Cancel this event?")) return; await sb.rpc("event_cancel", { p_event: cx.dataset.cx }); load(); return; }
       if (un) { await sb.rpc("event_register", { p_event: un.dataset.un, p_on: false }); load(); }
     });
@@ -11926,7 +11926,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     if (open) return; open = true;
     const ov = document.createElement("div");
     ov.id = "tour-ov";
-    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "How to use LiveStream Studio");
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "How to use MingleDeck");
     ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0b0b12;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-family:inherit";
     ov.innerHTML = '<video id="tour-v" src="https://clxedhgoyjkeovbeioyj.supabase.co/storage/v1/object/public/videos/app/intro.mp4" poster="tour-poster-2.jpg" muted playsinline autoplay preload="auto" style="max-width:100%;width:100%;height:calc(100% - 166px);object-fit:contain;background:#0b0b12"></video>'
       + '<button id="tour-skip" type="button" style="position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;background:#000a;color:#fff;border:1px solid #ffffff44;border-radius:22px;padding:9px 18px;font-size:15px;font-weight:600">Skip</button>'
@@ -12003,7 +12003,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     d.id = "inst-pop";
     d.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,380px);box-sizing:border-box;box-shadow:0 0 0 100vmax rgba(0,0,0,.65);z-index:99990;background:linear-gradient(135deg,#1b1330,#0f1a45);border:1.5px solid #e6b84a;border-radius:20px;padding:14px;color:#fff;font-family:inherit;display:flex;flex-direction:column;gap:12px;animation:instUp .4s ease";
     d.innerHTML = '<style>@keyframes instUp{from{opacity:0}to{opacity:1}}</style>'
-      + '<div style="display:flex;align-items:center;gap:12px"><img src="icon-192.png" alt="" style="width:48px;height:48px;border-radius:50%"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:16px">Install LiveStream Studio</div><div style="font-size:13px;color:#ffffffb0">Add it to your home screen. Free, no store needed.</div></div></div>'
+      + '<div style="display:flex;align-items:center;gap:12px"><img src="icon-192.png" alt="" style="width:48px;height:48px;border-radius:50%"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:16px">Install MingleDeck</div><div style="font-size:13px;color:#ffffffb0">Add it to your home screen. Free, no store needed.</div></div></div>'
       + '<div id="inst-help" style="display:none;font-size:14px;line-height:1.4;background:#ffffff14;border-radius:12px;padding:10px"></div>'
       + '<div style="display:flex;gap:10px"><button id="inst-go" type="button" style="flex:1;border:0;border-radius:24px;padding:12px;font-size:16px;font-weight:700;color:#1a1204;background:linear-gradient(90deg,#f6d77a,#e0a93a)">Install app</button><button id="inst-no" type="button" style="border:1px solid #ffffff44;background:transparent;color:#fff;border-radius:24px;padding:12px 18px;font-size:15px">Not now</button></div>';
     document.body.appendChild(d);
@@ -12016,7 +12016,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
 })();
 </script>
 <script>
-/* LiveStream Studio - real-time 3D lion (raw WebGL, no libraries). */
+/* MingleDeck - real-time 3D lion (raw WebGL, no libraries). */
 (function () {
   var LS = (window.LS = window.LS || {});
   var okCache = null;
@@ -12413,7 +12413,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   function friendDress(){
     var rb=document.querySelector(".room .room-bottom"),sb=document.getElementById("shareBtn");
     var rm=document.querySelector(".room");
-    if(rm&&!rm.querySelector(".ls-banner")){var bn=document.createElement("a");bn.className="ls-banner";bn.href="#/";bn.textContent="\uD83C\uDFAC Livestream Studio";rm.appendChild(bn);}
+    if(rm&&!rm.querySelector(".ls-banner")){var bn=document.createElement("a");bn.className="ls-banner";bn.href="#/";bn.textContent="\uD83C\uDFAC MingleDeck";rm.appendChild(bn);}
     var jb0=rm&&rm.querySelector(".join-btn");
     if(jb0&&!jb0.__g){jb0.__g=1;jb0.addEventListener("click",function(e){if(jb0.dataset.a==="request"&&!jb0.__ok){e.stopImmediatePropagation();askJoin(jb0);return;}jb0.__ok=0;},true);}
     if(!rb||!sb||document.getElementById("friendBtn"))return;
@@ -13377,7 +13377,7 @@ ${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"
       sh.innerHTML = `<button class="iv-x" data-gear="1" aria-label="Invite settings" style="font-size:20px">⚙︎</button>
 <div class="iv-pair">${av(inv.host_avatar, inv.host_name, 84)}${av(mine && mine.avatar_url, (mine && (mine.display_name || mine.username)) || "Me", 84)}</div>
 <div class="iv-t">${esc(inv.host_name || "The host")} invites you to join LIVE as a guest</div>
-<div class="iv-s">LiveStream Studio rewards both you and the creator for your popularity during this LIVE.</div>
+<div class="iv-s">MingleDeck rewards both you and the creator for your popularity during this LIVE.</div>
 <div class="iv-btns"><button class="iv-d" data-d="1">Decline (${secs}s)</button><button class="iv-a" data-a="1">Accept</button></div>`;
     };
     const sh = sheet("", async (e) => {
