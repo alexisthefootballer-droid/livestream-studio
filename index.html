@@ -12930,7 +12930,7 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
     const inLive = LS.curLive && /#\/live\//.test(location.hash);
     if (!inLive || !boxes.length) { if (wrap) { wrap.remove(); wrap = null; } return; }
     css(); if (!wrap) { wrap = document.createElement("div"); wrap.className = "tb-wrap"; document.body.appendChild(wrap);
-      wrap.addEventListener("click", (e) => { const b = e.target.closest("[data-claim]"); if (b) claim(b.dataset.claim); }); }
+      wrap.addEventListener("click", (e) => { const b = e.target.closest("[data-claim]"); if (b) claim(b.dataset.claim); else if (e.target.closest(".tb-box.open")) tst("Only viewers can open this box. You can't open your own box or the host's."); }); }
     const __h = boxes.map((b) => {
       const left = secs(b.opens_at), isOpen = left === 0, cl = (b.claims || []);
       const can = isOpen && !b.mine && b.sender !== me() && LS.curLive.hostId !== me() && b.claimed < b.slots;
@@ -13562,6 +13562,26 @@ if(window.visualViewport)window.visualViewport.addEventListener("resize",functio
 document.addEventListener("focusin",function(){setTimeout(upd,350);});
 document.addEventListener("focusout",function(){setTimeout(upd,120);});
 setInterval(upd,500);
+})();
+</script>
+<script>
+/* Debug helper: open the app with ?debug=1 to see what is under your finger and any errors. */
+(function(){
+  if(!/[?&]debug=1/.test(location.search))return;
+  var d=document.createElement("div");d.id="dbgbar";
+  d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#000d;color:#0f0;font:11px/1.3 monospace;padding:4px 6px;pointer-events:none;max-height:30vh;overflow:hidden;word-break:break-all";
+  d.textContent="DEBUG on. Tap a button.";
+  function add(){document.body&&document.body.appendChild(d);}
+  if(document.body)add();else document.addEventListener("DOMContentLoaded",add);
+  function nm(e){if(!e)return"none";return e.tagName+(e.id?"#"+e.id:"")+(e.className&&e.className.baseVal===undefined?"."+String(e.className).trim().split(/\s+/).join("."):"");}
+  var errs=[];
+  window.addEventListener("error",function(e){errs.push("ERR "+e.message+" @"+(e.lineno||"")+":"+(e.colno||""));d.textContent=errs.slice(-3).join(" | ");});
+  window.addEventListener("unhandledrejection",function(e){errs.push("REJ "+((e.reason&&e.reason.message)||e.reason));d.textContent=errs.slice(-3).join(" | ");});
+  document.addEventListener("pointerdown",function(e){
+    var top=document.elementFromPoint(e.clientX,e.clientY);
+    d.textContent="tap target: "+nm(e.target)+" | top at point: "+nm(top)+(errs.length?" | "+errs.slice(-2).join(" | "):"");
+  },true);
+  document.addEventListener("click",function(e){d.textContent+=" | CLICK fired on "+nm(e.target);},true);
 })();
 </script>
 </body>
