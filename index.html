@@ -375,9 +375,9 @@ body.immersive #tabbar { display: none; }
 .room-bottom{gap:5px;padding-left:8px;padding-right:8px}.room-bottom .icon-btn{width:38px;height:38px;min-width:38px;flex:none;font-size:17px}.room-bottom input{min-width:0;padding:0 12px}
 
 .room-bottom input { height: 46px; font-size: 16px; flex: 1 1 auto; transition: flex .15s; }
-.room-bottom:focus-within > #roseBtn, .room-bottom:focus-within > #soundBtn, .room-bottom:focus-within > #heartBtn { display: none; }
-.room-bottom:focus-within { gap: 8px; }
-.room-bottom:focus-within input { background: rgba(0,0,0,.6); border-color: rgba(255,255,255,.4); }
+.room-bottom.typing > #roseBtn, .room-bottom.typing > #soundBtn, .room-bottom.typing > #heartBtn { display: none; }
+.room-bottom.typing { gap: 8px; }
+.room-bottom.typing input { background: rgba(0,0,0,.6); border-color: rgba(255,255,255,.4); }
 .gslot { position: relative; width: 62px; height: 82px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: rgba(0,0,0,0.38); border: 2px dashed rgba(255,255,255,0.6); color: #fff; cursor: pointer; backdrop-filter: blur(4px); }
 .gslot.gtile { cursor: pointer; }
 .gmenu-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 90; display: flex; align-items: flex-end; }
@@ -12660,9 +12660,9 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
 .room-bottom > #giftBtn{order:4}
 .room-bottom > #shareBtn{order:5}
 .room-bottom > #sendMsg,.room-bottom > #heartBtn,.room-bottom > #soundBtn{display:none !important}
-.room-bottom:focus-within > #roseBtn,.room-bottom:focus-within > #giftBtn,.room-bottom:focus-within > #shareBtn{display:grid !important}
-.room-bottom:focus-within > #sendMsg,.room-bottom:focus-within > #heartBtn,.room-bottom:focus-within > #soundBtn{display:none !important}
-.room-bottom:focus-within{gap:8px !important}
+.room-bottom.typing > #roseBtn,.room-bottom.typing > #giftBtn,.room-bottom.typing > #shareBtn{display:grid !important}
+.room-bottom.typing > #sendMsg,.room-bottom.typing > #heartBtn,.room-bottom.typing > #soundBtn{display:none !important}
+.room-bottom.typing{gap:8px !important}
 html,body{overscroll-behavior-y:contain !important}
 .room{overscroll-behavior:contain !important}
 .chat{bottom:84px !important}
@@ -13296,8 +13296,8 @@ ${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"
   if (!document.getElementById("inv-css")) {
     const s = document.createElement("style"); s.id = "inv-css";
     s.textContent = `
-.room-bottom:focus-within > #roseBtn,.room-bottom:focus-within > #giftBtn,.room-bottom:focus-within > #shareBtn,.room-bottom:focus-within > #geBtn,.room-bottom:focus-within > #tbBtn{display:none !important}
-.room-bottom:focus-within > #sendMsg{display:grid !important;place-items:center;background:#fe2c55 !important;color:#fff !important;border:0 !important;flex:none}
+.room-bottom.typing > #roseBtn,.room-bottom.typing > #giftBtn,.room-bottom.typing > #shareBtn,.room-bottom.typing > #geBtn,.room-bottom.typing > #tbBtn{display:none !important}
+.room-bottom.typing > #sendMsg{display:grid !important;place-items:center;background:#fe2c55 !important;color:#fff !important;border:0 !important;flex:none}
 .hm-bar{display:flex;gap:8px;align-items:center;margin:8px 0}.hm-bar input{flex:1;min-width:0;background:#f1f1f2;color:#111;border:0;border-radius:999px;padding:11px 14px;font-size:15px}
 .hm-bar button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#fe2c55;color:#fff;font-size:18px}
 .iv-ov{position:fixed;inset:0;background:#0008;z-index:9994;display:flex;align-items:flex-end}
@@ -13466,13 +13466,13 @@ ${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"
 })();
 </script>
 <style id="tt-typebar">
-.room-bottom:focus-within{background:#fff !important;gap:8px !important;padding:8px 12px calc(8px + env(safe-area-inset-bottom)) 10px !important}
-.room-bottom:focus-within::before{content:"✦";flex:none;width:38px;height:38px;border-radius:50%;border:2px solid #111;color:#111;display:grid;place-items:center;font-size:18px;box-sizing:border-box}
-.room-bottom:focus-within #msg{background:#f4f1f5 !important;color:#111 !important;border:0 !important;border-radius:14px !important;height:46px !important;padding:0 52px 0 14px !important;flex:1 1 auto}
-.room-bottom:focus-within #msg::placeholder{color:#9a9aa3}
-.room-bottom:focus-within > #emoBtn{display:grid !important;position:relative;order:0;margin-left:-100px !important;margin-right:56px !important;background:none !important;border:0 !important;backdrop-filter:none !important;width:34px !important;min-width:34px !important;height:34px !important;font-size:22px;filter:none}
-.room-bottom:focus-within > #sendMsg{background:none !important;border:0 !important;color:#c9c9ce !important;font-size:26px !important;width:40px !important;min-width:40px !important;backdrop-filter:none !important;margin-left:-44px}
-.room-bottom:has(#msg:not(:placeholder-shown)):focus-within > #sendMsg{color:#fe2c55 !important}
+.room-bottom.typing{background:#fff !important;gap:8px !important;padding:8px 12px calc(8px + env(safe-area-inset-bottom)) 10px !important}
+.room-bottom.typing::before{content:"✦";flex:none;width:38px;height:38px;border-radius:50%;border:2px solid #111;color:#111;display:grid;place-items:center;font-size:18px;box-sizing:border-box}
+.room-bottom.typing #msg{background:#f4f1f5 !important;color:#111 !important;border:0 !important;border-radius:14px !important;height:46px !important;padding:0 52px 0 14px !important;flex:1 1 auto}
+.room-bottom.typing #msg::placeholder{color:#9a9aa3}
+.room-bottom.typing > #emoBtn{display:grid !important;position:relative;order:0;margin-left:-100px !important;margin-right:56px !important;background:none !important;border:0 !important;backdrop-filter:none !important;width:34px !important;min-width:34px !important;height:34px !important;font-size:22px;filter:none}
+.room-bottom.typing > #sendMsg{background:none !important;border:0 !important;color:#c9c9ce !important;font-size:26px !important;width:40px !important;min-width:40px !important;backdrop-filter:none !important;margin-left:-44px}
+.room-bottom.typing:has(#msg:not(:placeholder-shown)) > #sendMsg{color:#fe2c55 !important}
 .hm-bar{background:#fff;border-radius:14px;padding:6px 8px}.hm-bar input{background:#f4f1f5;border-radius:12px}.hm-bar button{background:none;color:#c9c9ce;font-size:24px}.hm-bar:has(input:not(:placeholder-shown)) button{color:#fe2c55}
 </style>
 <script>
@@ -13480,12 +13480,12 @@ ${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"
 </script>
 <style id="tt-typebar2">
 .room-bottom textarea{flex:1 1 auto;min-width:0;height:46px;max-height:96px;padding:12px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.45);color:#fff;outline:none;resize:none;font:inherit;font-size:16px;line-height:20px;overflow-y:auto;box-sizing:border-box}
-.room-bottom:focus-within::before{border-radius:50% 50% 50% 4px !important;font-size:16px !important}
-.room-bottom:focus-within{align-items:flex-end !important}
-.room-bottom:focus-within #msg{border-radius:16px !important;padding:13px 96px 13px 14px !important;min-height:46px;height:auto}
-.room-bottom:focus-within > #hrtIns{display:grid !important;place-items:center;flex:none;width:34px;height:34px;min-width:34px;margin:0 0 6px -94px !important;background:none !important;border:0 !important;color:#111;padding:0;position:relative}
-.room-bottom:focus-within > #emoBtn{margin:0 18px 6px 0 !important;position:relative;padding:0;color:#111}
-.room-bottom:focus-within > #sendMsg{margin:0 0 3px 0 !important;width:44px !important;min-width:44px !important;height:40px !important;padding:0;display:grid !important;place-items:center}
+.room-bottom.typing::before{border-radius:50% 50% 50% 4px !important;font-size:16px !important}
+.room-bottom.typing{align-items:flex-end !important}
+.room-bottom.typing #msg{border-radius:16px !important;padding:13px 96px 13px 14px !important;min-height:46px;height:auto}
+.room-bottom.typing > #hrtIns{display:grid !important;place-items:center;flex:none;width:34px;height:34px;min-width:34px;margin:0 0 6px -94px !important;background:none !important;border:0 !important;color:#111;padding:0;position:relative}
+.room-bottom.typing > #emoBtn{margin:0 18px 6px 0 !important;position:relative;padding:0;color:#111}
+.room-bottom.typing > #sendMsg{margin:0 0 3px 0 !important;width:44px !important;min-width:44px !important;height:40px !important;padding:0;display:grid !important;place-items:center}
 #hrtIns{display:none}
 </style>
 <script>
@@ -13509,20 +13509,20 @@ setInterval(function(){
 })();
 </script>
 <style id="tt-typebar3">
-html body .room .room-bottom:focus-within > :not(#msg):not(#emoBtn):not(#hrtIns):not(#sendMsg):not(.emo-tray){display:none !important}
-html body .room .room-bottom:focus-within{background:#fff !important;align-items:flex-end !important;gap:8px !important;padding:8px 12px calc(8px + env(safe-area-inset-bottom)) 10px !important}
-html body .room .room-bottom:focus-within::before{content:"✦";flex:none;width:38px;height:38px;border-radius:50% 50% 50% 4px;border:2px solid #111;color:#111;display:grid;place-items:center;font-size:16px;box-sizing:border-box;margin-bottom:4px}
-html body .room .room-bottom:focus-within > #msg{display:block !important;flex:1 1 auto !important;min-width:0 !important;background:#f4f1f5 !important;color:#111 !important;border:0 !important;border-radius:16px !important;padding:13px 96px 13px 14px !important;min-height:46px;box-shadow:none !important}
-html body .room .room-bottom:focus-within > #msg::placeholder{color:#9a9aa3}
-html body .room .room-bottom:focus-within > #hrtIns{display:grid !important;place-items:center;flex:none;width:34px;height:34px;min-width:34px;margin:0 0 6px -94px !important;background:none !important;border:0 !important;padding:0;box-shadow:none !important;backdrop-filter:none !important;position:relative}
-html body .room .room-bottom:focus-within > #emoBtn{display:grid !important;place-items:center;flex:none;width:34px !important;height:34px !important;min-width:34px !important;margin:0 18px 6px 0 !important;background:none !important;border:0 !important;padding:0;box-shadow:none !important;backdrop-filter:none !important;position:relative;font-size:0}
-html body .room .room-bottom:focus-within > #sendMsg{display:grid !important;place-items:center;flex:none;width:44px !important;min-width:44px !important;height:40px !important;margin:0 0 3px 0 !important;background:none !important;border:0 !important;padding:0;color:#c9c9ce !important;box-shadow:none !important;backdrop-filter:none !important;font-size:0}
-html body .room .room-bottom:has(#msg:not(:placeholder-shown)):focus-within > #sendMsg{color:#fe2c55 !important}
+html body .room .room-bottom.typing > :not(#msg):not(#emoBtn):not(#hrtIns):not(#sendMsg):not(.emo-tray){display:none !important}
+html body .room .room-bottom.typing{background:#fff !important;align-items:flex-end !important;gap:8px !important;padding:8px 12px calc(8px + env(safe-area-inset-bottom)) 10px !important}
+html body .room .room-bottom.typing::before{content:"✦";flex:none;width:38px;height:38px;border-radius:50% 50% 50% 4px;border:2px solid #111;color:#111;display:grid;place-items:center;font-size:16px;box-sizing:border-box;margin-bottom:4px}
+html body .room .room-bottom.typing > #msg{display:block !important;flex:1 1 auto !important;min-width:0 !important;background:#f4f1f5 !important;color:#111 !important;border:0 !important;border-radius:16px !important;padding:13px 96px 13px 14px !important;min-height:46px;box-shadow:none !important}
+html body .room .room-bottom.typing > #msg::placeholder{color:#9a9aa3}
+html body .room .room-bottom.typing > #hrtIns{display:grid !important;place-items:center;flex:none;width:34px;height:34px;min-width:34px;margin:0 0 6px -94px !important;background:none !important;border:0 !important;padding:0;box-shadow:none !important;backdrop-filter:none !important;position:relative}
+html body .room .room-bottom.typing > #emoBtn{display:grid !important;place-items:center;flex:none;width:34px !important;height:34px !important;min-width:34px !important;margin:0 18px 6px 0 !important;background:none !important;border:0 !important;padding:0;box-shadow:none !important;backdrop-filter:none !important;position:relative;font-size:0}
+html body .room .room-bottom.typing > #sendMsg{display:grid !important;place-items:center;flex:none;width:44px !important;min-width:44px !important;height:40px !important;margin:0 0 3px 0 !important;background:none !important;border:0 !important;padding:0;color:#c9c9ce !important;box-shadow:none !important;backdrop-filter:none !important;font-size:0}
+html body .room .room-bottom.typing:has(#msg:not(:placeholder-shown)) > #sendMsg{color:#fe2c55 !important}
 </style>
 <style id="tt-typebar4">
-html body .room .room-bottom:focus-within{padding-right:14px !important}
-html body .room .room-bottom:focus-within > #msg{min-height:84px !important;max-height:160px !important;padding-bottom:14px !important}
-html body .room .room-bottom:focus-within > #sendMsg{width:48px !important;min-width:48px !important;height:44px !important;overflow:visible !important;margin:0 0 6px 0 !important}
+html body .room .room-bottom.typing{padding-right:14px !important}
+html body .room .room-bottom.typing > #msg{min-height:84px !important;max-height:160px !important;padding-bottom:14px !important}
+html body .room .room-bottom.typing > #sendMsg{width:48px !important;min-width:48px !important;height:44px !important;overflow:visible !important;margin:0 0 6px 0 !important}
 html body .room .room-bottom #sendMsg svg,html body .room .room-bottom #emoBtn svg,html body .room .room-bottom #hrtIns svg{overflow:visible !important;display:block;flex:none}
 html body .room .room-bottom #sendMsg svg{width:30px !important;height:30px !important}
 .gfx,.gfx *,.gfx-video,.gfx-video *{pointer-events:none !important}
@@ -13537,6 +13537,31 @@ var t=setInterval(function(){
   s.addEventListener("click",done,true);
   m.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey)done();},true);
 },700);
+})();
+</script>
+<style id="tt-typebar5">
+html body .room .room-bottom:not(.typing) > #geBtn,html body .room .room-bottom:not(.typing) > #tbBtn{position:absolute !important;right:10px;width:42px !important;min-width:42px !important;height:42px !important;font-size:20px !important;z-index:3}
+html body .room .room-bottom:not(.typing) > #tbBtn{bottom:calc(76px + env(safe-area-inset-bottom))}
+html body .room .room-bottom:not(.typing) > #geBtn{bottom:calc(124px + env(safe-area-inset-bottom))}
+html body .room .room-bottom:not(.typing) > #msg{height:46px !important;min-height:46px !important;max-height:46px !important;overflow:hidden !important;padding:12px 52px 12px 16px !important}
+html body .room .room-bottom:not(.typing) > .icon-btn{width:44px !important;min-width:44px !important;height:44px !important;font-size:22px !important}
+html body .room .room-bottom:not(.typing){gap:6px !important}
+</style>
+<script>
+(function(){
+var base=0,was=false;
+function kb(){var vv=window.visualViewport;if(!vv)return true;var h=vv.height;base=Math.max(base,window.innerHeight,h);return base-h>120;}
+function upd(){
+  var m=document.getElementById("msg");if(!m)return;var rb=m.parentNode;
+  var open=kb(),foc=document.activeElement===m;
+  if(was&&!open&&foc){try{m.blur();}catch(e){}foc=false;}
+  was=open&&foc?true:(open?was:false);
+  rb.classList.toggle("typing",foc&&open);
+}
+if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){setTimeout(upd,60);});
+document.addEventListener("focusin",function(){setTimeout(upd,350);});
+document.addEventListener("focusout",function(){setTimeout(upd,120);});
+setInterval(upd,500);
 })();
 </script>
 </body>
