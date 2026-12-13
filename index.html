@@ -11983,22 +11983,22 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
   const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return;
-  if (standalone()) { ls.set("ls.installed", "1"); return; }
+  if (standalone()) { ls.set("ls.installed", String(Date.now())); return; }
   let dp = null;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dp = e; });
-  window.addEventListener("appinstalled", () => { ls.set("ls.installed", "1"); hide(); });
+  window.addEventListener("appinstalled", () => { ls.set("ls.installed", String(Date.now())); hide(); });
   function hide() { ["inst-pop", "inst-pill"].forEach((id) => { const b = document.getElementById(id); if (b) b.remove(); }); }
   function help() {
     const how = isIOS ? 'Tap the <b>Share</b> button <span style="font-size:18px">⬆️</span>, then <b>Add to Home Screen</b>.' : 'Tap the <b>⋮</b> menu in Chrome, then <b>Install app</b> (or <b>Add to Home screen</b>).';
-    const h = document.getElementById("inst-help"); if (h) { h.innerHTML = how; h.style.display = "block"; } const g = document.getElementById("inst-go"); if (g) { g.textContent = "I installed it"; g.onclick = () => { ls.set("ls.installed", "1"); hide(); }; }
+    const h = document.getElementById("inst-help"); if (h) { h.innerHTML = how; h.style.display = "block"; } const g = document.getElementById("inst-go"); if (g) { g.textContent = "I installed it"; g.onclick = () => { ls.set("ls.installed", String(Date.now())); hide(); }; }
   }
   async function install() {
-    if (dp) { try { dp.prompt(); const r = await dp.userChoice; dp = null; if (r && r.outcome === "accepted") { ls.set("ls.installed", "1"); hide(); } } catch (e) { help(); } }
+    if (dp) { try { dp.prompt(); const r = await dp.userChoice; dp = null; if (r && r.outcome === "accepted") { ls.set("ls.installed", String(Date.now())); hide(); } } catch (e) { help(); } }
     else help();
   }
   function build() {
-    if (document.getElementById("inst-pop") || standalone() || ls.get("ls.installed") === "1") return;
+    if (document.getElementById("inst-pop") || standalone() || (Date.now() - (+ls.get("ls.installed") || 0) < 6048e5)) return;
     const d = document.createElement("div");
     d.id = "inst-pop";
     d.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,380px);box-sizing:border-box;box-shadow:0 0 0 100vmax rgba(0,0,0,.65);z-index:99990;background:linear-gradient(135deg,#1b1330,#0f1a45);border:1.5px solid #e6b84a;border-radius:20px;padding:14px;color:#fff;font-family:inherit;display:flex;flex-direction:column;gap:12px;animation:instUp .4s ease";
@@ -12008,9 +12008,17 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       + '<div style="display:flex;gap:10px"><button id="inst-go" type="button" style="flex:1;border:0;border-radius:24px;padding:12px;font-size:16px;font-weight:700;color:#1a1204;background:linear-gradient(90deg,#f6d77a,#e0a93a)">Install app</button><button id="inst-no" type="button" style="border:1px solid #ffffff44;background:transparent;color:#fff;border-radius:24px;padding:12px 18px;font-size:15px">Not now</button></div>';
     document.body.appendChild(d);
     d.querySelector("#inst-go").onclick = install;
-    d.querySelector("#inst-no").onclick = () => { hide(); setTimeout(wait, 8000); };
+    d.querySelector("#inst-no").onclick = () => { hide(); showPill(); setTimeout(wait, 600000); };
   }
-  function wait() { if (document.getElementById("tour-ov")) setTimeout(wait, 600); else setTimeout(build, 900); }
+  function showPill() {
+    if (document.getElementById("inst-pill") || standalone() || (Date.now() - (+ls.get("ls.installed") || 0) < 6048e5)) return;
+    const p = document.createElement("button"); p.id = "inst-pill"; p.type = "button"; p.textContent = "⬇ Install app";
+    p.style.cssText = "position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;border:0;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(90deg,#ff3d71,#7c5cff);box-shadow:0 4px 14px #0008";
+    p.onclick = () => { build(); if (dp) install(); };
+    document.body.appendChild(p);
+    setInterval(() => { const h = location.hash || ""; p.style.display = /^#\/(live|golive|go)/.test(h) || document.getElementById("inst-pop") ? "none" : ""; }, 500);
+  }
+  function wait() { if (document.getElementById("tour-ov")) setTimeout(wait, 600); else { setTimeout(build, 900); setTimeout(showPill, 1200); } }
   const start = () => setTimeout(wait, 1200);
   if (document.readyState === "complete") start(); else window.addEventListener("load", start);
 })();
