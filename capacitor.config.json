@@ -1,6 +1,6 @@
 {
   "appId": "app.livestreamstudio.android",
-  "appName": "LiveStream Studio",
+  "appName": "MingleDeck",
   "webDir": "www",
   "server": { "androidScheme": "https" }
 }

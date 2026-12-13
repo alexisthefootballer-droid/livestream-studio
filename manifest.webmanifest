@@ -1,6 +1,6 @@
 {
- "name": "LiveStream Studio",
- "short_name": "LiveStream",
+ "name": "MingleDeck",
+ "short_name": "MingleDeck",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",
