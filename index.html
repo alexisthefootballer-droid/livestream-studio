@@ -2695,7 +2695,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         <span class="pill glass hidden" id="pv">👁 0</span>
         <div class="guests host" id="hostslots"></div>
         <button class="tools-fab" id="toolsfab" type="button" aria-label="Live tools">🛠</button>
-        <button class="seat-fab hidden" id="seatfab" type="button">🎤 Seats <i class="hidden" id="seatbadge">0</i></button>
+        <button class="seat-fab hidden" id="seatfab" type="button">🫂 <i class="hidden" id="seatbadge">0</i></button>
         <div class="tl-sheet hidden" id="toolsheet"></div>
         <div class="req-strip hidden" id="reqstrip"></div>
         <div class="seat-sheet hidden" id="seatsheet">
@@ -2844,7 +2844,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       if (b.id === "reqmore") { $("#seatsheet", view).classList.remove("hidden"); return; }
       if (b.dataset.act && reqApi.act) reqApi.act(b.dataset.act, b.dataset.id);
     });
-    $("#seatfab", view).addEventListener("click", () => $("#seatsheet", view).classList.toggle("hidden"));
+    $("#seatfab", view).addEventListener("click", () => { if (LS.inviteSheet) LS.inviteSheet(); else $("#seatsheet", view).classList.toggle("hidden"); });
     $("#ssclose", view).addEventListener("click", () => $("#seatsheet", view).classList.add("hidden"));
     const note = (t) => { $("#gonote", view).textContent = t; };
     function setLiveUi(on) {
@@ -13969,6 +13969,125 @@ async function pollNudges(){
   }catch(e){}
 }
 setInterval(pollNudges,8000);
+})();
+</script>
+<style id="tt-guestlive1">
+.gl-ov{position:fixed;inset:0;background:#0006;z-index:9994;display:flex;align-items:flex-end}
+.gl-sh{width:100%;max-width:520px;margin:0 auto;background:#f5f5f6;color:#111;border-radius:22px 22px 0 0;height:78%;display:flex;flex-direction:column;font-family:inherit}
+.gl-top{display:flex;align-items:center;gap:10px;padding:16px 16px 12px}
+.gl-top b{flex:1;font-size:22px}
+.gl-ic{width:46px;height:46px;border-radius:50%;border:0;background:#e8e8ea;color:#111;font-size:20px;display:grid;place-items:center;flex:none}
+.gl-body{flex:1;overflow:auto;padding:4px 14px 14px;-webkit-overflow-scrolling:touch}
+.gl-card{background:#fff;border-radius:22px;padding:16px 16px 6px;margin-bottom:14px}
+.gl-card h4{margin:0 0 6px;font-size:20px}
+.gl-row{display:flex;align-items:center;gap:14px;padding:10px 0}
+.gl-row .t{flex:1;min-width:0}.gl-row .t b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-row .t small{color:#888;font-size:15px}
+.gl-btn{border:0;border-radius:999px;padding:12px 30px;font-size:17px;font-weight:700;background:#fe2c55;color:#fff;flex:none}
+.gl-btn.g{background:#eee;color:#111}.gl-btn:disabled{opacity:.55}
+.gl-empty{color:#888;font-size:15px;padding:6px 0 14px}
+.gl-bar{display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee}
+.gl-bar .t{flex:1;min-width:0}.gl-bar .t b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gl-bar .t small{color:#888}
+.gl-bar .gl-ic{width:52px;height:52px;background:#f1f1f2}
+.gl-bar .gl-ic.off{opacity:.5}
+</style>
+<script id="tt-guestlive1-js">
+(function(){
+"use strict";
+var LS=window.LS;if(!LS||!LS.sb)return;var sb=LS.sb;
+function me(){return LS.user&&LS.user.id||null}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tst(m){var d=document.createElement("div");d.style.cssText="position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999;font-size:14px;max-width:86%;text-align:center";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
+function av(url,nm,sz){return url?'<img src="'+esc(url)+'" alt="" style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;object-fit:cover;flex:none">':'<span style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:#e4e4e8;color:#555;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:'+(sz/2.4)+'px;flex:none">'+esc((nm||"?").slice(0,1).toUpperCase())+'</span>'}
+function k(n){return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(n)}
+var camHidden=false;
+LS.inviteSheet=function(){
+  var sid=LS.hostStreamId,room=LS.hostRoom;
+  if(!sid){tst("Go LIVE first.");return}
+  var ov=document.createElement("div");ov.className="gl-ov";
+  ov.innerHTML='<div class="gl-sh"><div style="padding:40px;text-align:center;color:#888">Loading…</div></div>';
+  document.body.appendChild(ov);var sh=ov.firstChild;
+  var profs={},viewers=[],friends=[],reqs=[],seatN=0,fol={},invited={},dead=false;
+  function close(){dead=true;clearInterval(tm);ov.remove()}
+  ov.addEventListener("click",function(e){if(e.target===ov)close()});
+  async function load(){
+    var ids=[];
+    try{room&&room.remoteParticipants&&room.remoteParticipants.forEach(function(p){ids.push(p.identity)})}catch(e){}
+    var vset=new Set(ids);
+    try{var q=await sb.from("seat_requests").select("id,user_id,status").eq("stream_id",sid).in("status",["pending","accepted"]);reqs=q.data||[]}catch(e){}
+    try{var t=await sb.from("streams").select("seat_count").eq("id",sid).maybeSingle();seatN=t.data&&t.data.seat_count||0}catch(e){}
+    var fr=[];
+    try{
+      var A=await sb.from("follows").select("followee_id").eq("follower_id",me());
+      var B=await sb.from("follows").select("follower_id").eq("followee_id",me());
+      var fa=new Set((A.data||[]).map(function(x){return x.followee_id}));
+      fr=(B.data||[]).map(function(x){return x.follower_id}).filter(function(id){return fa.has(id)});
+    }catch(e){}
+    var stage=new Set(reqs.filter(function(r){return r.status==="accepted"}).map(function(r){return r.user_id}));
+    viewers=[].concat(Array.from(vset)).filter(function(id){return id!==me()&&!stage.has(id)});
+    friends=fr.filter(function(id){return !vset.has(id)&&!stage.has(id)});
+    var all=Array.from(new Set(viewers.concat(friends,reqs.map(function(r){return r.user_id}),[me()])));
+    try{var P=await sb.from("profiles").select("id,username,display_name,avatar_url").in("id",all);(P.data||[]).forEach(function(p){profs[p.id]=p})}catch(e){}
+    try{var F=await sb.from("follows").select("followee_id").in("followee_id",all);fol={};(F.data||[]).forEach(function(x){fol[x.followee_id]=(fol[x.followee_id]||0)+1})}catch(e){}
+  }
+  function nm(id){var p=profs[id];return p&&(p.display_name||p.username)||"Viewer"}
+  function row(id,sub,btn){return '<div class="gl-row">'+av(profs[id]&&profs[id].avatar_url,nm(id),70)+'<div class="t"><b>'+esc(nm(id))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+btn+'</div>'}
+  function inviteBtn(id){return '<button class="gl-btn" data-inv="'+id+'" '+(invited[id]?"disabled":"")+'>'+(invited[id]?"Invited":"Invite")+'</button>'}
+  function draw(){
+    var pend=reqs.filter(function(r){return r.status==="pending"});
+    var on=reqs.filter(function(r){return r.status==="accepted"}).length;
+    var meP=profs[me()];
+    var h='<div class="gl-top"><b>Go LIVE with guests</b><button class="gl-ic" data-seats="1" aria-label="Seats">🪑</button><button class="gl-ic" data-lay="1" aria-label="Layout">🎨</button><button class="gl-ic" data-gear="1" aria-label="Settings">⚙️</button></div><div class="gl-body">';
+    h+='<div class="gl-note" style="color:#777;font-size:14px;margin:0 4px 10px">'+(seatN>0?on+"/"+seatN+" guests on screen":"Seats are closed. Tap 🪑 to open 4 seats.")+'</div>';
+    if(pend.length)h+='<div class="gl-card"><h4>Requests ('+pend.length+')</h4>'+pend.map(function(r){return '<div class="gl-row">'+av(profs[r.user_id]&&profs[r.user_id].avatar_url,nm(r.user_id),70)+'<div class="t"><b>'+esc(nm(r.user_id))+'</b></div><button class="gl-btn" data-acc="'+r.id+'" style="padding:12px 18px">Accept</button><button class="gl-btn g" data-dec="'+r.id+'" style="padding:12px 18px">Decline</button></div>'}).join("")+'</div>';
+    h+='<div class="gl-card"><h4>Viewers</h4>'+(viewers.length?viewers.map(function(id){return row(id,k(fol[id]||0)+" followers",inviteBtn(id))}).join(""):'<div class="gl-empty">Nobody else is watching yet.</div>')+'</div>';
+    h+='<div class="gl-card"><h4>Friends not watching this LIVE</h4>'+(friends.length?friends.map(function(id){return row(id,"",inviteBtn(id))}).join(""):'<div class="gl-empty">Follow each other with friends and they will show here.</div>')+'</div></div>';
+    h+='<div class="gl-bar">'+av(meP&&meP.avatar_url,nm(me()),60)+'<div class="t"><b>'+esc(nm(me()))+'</b><small>Host</small></div><button class="gl-ic '+(camHidden?"off":"")+'" data-cam="1" aria-label="Camera">🎥</button><button class="gl-ic" data-flip="1" aria-label="Flip camera">🔄</button><button class="gl-ic" data-full="1" aria-label="Full screen">⛶</button></div>';
+    var sc=sh.querySelector(".gl-body"),st=sc?sc.scrollTop:0;sh.innerHTML=h;var nb=sh.querySelector(".gl-body");if(nb)nb.scrollTop=st;
+  }
+  function openSeatPanel(layouts){
+    close();var ss=document.getElementById("seatsheet");if(!ss){tst("Open this while you are LIVE.");return}
+    ss.classList.remove("hidden");
+    setTimeout(function(){var g=document.getElementById("spgear");if(g)g.click();if(layouts)setTimeout(function(){var a=document.getElementById("stall");if(a)a.click()},120)},120);
+  }
+  async function ensureSeats(){if(seatN>0)return true;var r=await sb.rpc("host_set_seats",{p_stream:sid,p_count:4});if(r.error)return false;seatN=4;return true}
+  sh.addEventListener("click",async function(e){
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.gear){openSeatPanel(false);return}
+    if(d.lay){openSeatPanel(true);return}
+    if(d.seats){
+      if(seatN>0){if(!confirm("Close seats? Guests on screen will be removed."))return;var r1=await sb.rpc("host_set_seats",{p_stream:sid,p_count:0});if(r1.error){tst("Could not do that. Try again.");return}seatN=0;tst("Seats closed")}
+      else{if(!(await ensureSeats())){tst("Could not open seats.");return}tst("4 seats opened")}
+      await load();draw();return;
+    }
+    if(d.flip){var f=document.getElementById("flip");if(f)f.click();else tst("Could not flip the camera.");return}
+    if(d.full){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(err){tst("Full screen is not available here.")}return}
+    if(d.cam){
+      try{
+        var lp=room&&room.localParticipant,pubs=[];
+        lp.videoTrackPublications.forEach(function(p){pubs.push(p)});
+        if(!pubs.length)throw new Error("none");
+        for(var i=0;i<pubs.length;i++){if(camHidden)await pubs[i].unmute();else await pubs[i].mute()}
+        camHidden=!camHidden;tst(camHidden?"Camera hidden from viewers":"Camera is visible again");draw();
+      }catch(err){tst("Could not change the camera.")}
+      return;
+    }
+    if(d.inv){
+      b.disabled=true;
+      if(!(await ensureSeats())){tst("Could not open seats. Try again.");b.disabled=false;return}
+      var r=await sb.rpc("invite_guest",{p_stream:sid,p_user:d.inv});
+      if(r.error){var m=r.error.message||"";tst(/invites_off/.test(m)?"This person doesn't accept invites.":/seats_full/.test(m)?"All seats are full.":/blocked/.test(m)?"You blocked this person from seats.":"Could not invite. Try again.");b.disabled=false;return}
+      invited[d.inv]=1;tst("Invite sent ✓");draw();return;
+    }
+    if(d.acc||d.dec){
+      var id=+(d.acc||d.dec);var r2=await sb.rpc("host_seat_action",{p_id:id,p_status:d.acc?"accepted":"declined"});
+      if(r2.error)tst(/seats_full/.test(r2.error.message||"")?"All seats are full.":"Could not do that.");
+      await load();draw();
+    }
+  });
+  var tm=setInterval(async function(){if(dead||!ov.isConnected){clearInterval(tm);return}await load();if(!dead)draw()},5000);
+  load().then(function(){if(!dead)draw()});
+};
 })();
 </script>
 </body>
