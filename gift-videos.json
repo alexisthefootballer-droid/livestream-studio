@@ -515,8 +515,12 @@
   "src": "gift-star-shield-level-up.mp4",
   "img": "gift-img-star-shield-level-up.webp"
  },
- "Rugal Vs Yashiro": {
+ "Rugal": {
   "src": "gift-rugal.mp4",
   "img": "gift-img-rugal.webp"
+ },
+ "Yashiro": {
+  "src": "gift-yashiro.mp4",
+  "img": "gift-img-yashiro.webp"
  }
 }
