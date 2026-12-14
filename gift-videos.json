@@ -279,7 +279,7 @@
   "src": "gift-royal-castle-with-couple.mp4",
   "img": "gift-img-royal-castle-with-couple-new.png"
  },
- "Royal White Castle – Gold Edition": {
+ "Royal White Castle \u2013 Gold Edition": {
   "src": "gift-royal-white-castle-gold-edition.mp4",
   "img": "gift-img-royal-white-castle-gold-edition-new.png"
  },
@@ -291,7 +291,7 @@
   "src": "gift-red-love-heart.mp4",
   "img": "gift-img-red-love-heart-new.png"
  },
- "Golden Present – Premium Edition": {
+ "Golden Present \u2013 Premium Edition": {
   "src": "gift-golden-present-premium-edition.mp4",
   "img": "gift-img-golden-present-premium-edition-new.png"
  },
@@ -478,5 +478,49 @@
  "LIVE FEST 27": {
   "src": "gift-live-fest-27-v3.mp4",
   "img": "gift-img-live-fest-27-v3.png"
+ },
+ "Heartbeat Keys": {
+  "src": "gift-heartbeat-keys.mp4",
+  "img": "gift-img-heartbeat-keys.webp"
+ },
+ "Saxophone Appeal": {
+  "src": "gift-saxophone-appeal.mp4",
+  "img": "gift-img-saxophone-appeal.webp"
+ },
+ "Swing Cello": {
+  "src": "gift-swing-cello.mp4",
+  "img": "gift-img-swing-cello.webp"
+ },
+ "Ignition Check": {
+  "src": "gift-ignition-check.mp4",
+  "img": "gift-img-ignition-check.webp"
+ },
+ "Let Fate Speak": {
+  "src": "gift-let-fate-speak.mp4",
+  "img": "gift-img-let-fate-speak.webp"
+ },
+ "Rust Vs World": {
+  "src": "gift-rust-vs-world.mp4",
+  "img": "gift-img-rust-vs-world.webp"
+ },
+ "Space Ship Level Up": {
+  "src": "gift-space-ship-level-up.mp4",
+  "img": "gift-img-space-ship-level-up.webp"
+ },
+ "Epic Pianist": {
+  "src": "gift-epic-pianist.mp4",
+  "img": "gift-img-epic-pianist.webp"
+ },
+ "Rugal": {
+  "src": "gift-rugal.mp4",
+  "img": "gift-img-rugal.webp"
+ },
+ "Yashiro": {
+  "src": "gift-yashiro.mp4",
+  "img": "gift-img-yashiro.webp"
+ },
+ "Star Shield Level Up": {
+  "src": "gift-star-shield-level-up.mp4",
+  "img": "gift-img-star-shield-level-up.webp"
  }
 }
