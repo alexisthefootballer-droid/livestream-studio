@@ -14313,6 +14313,20 @@ LS.openCamera=function(){
     if(rec&&rec.state==="recording"){stopRec();return}
     if(timerSec){busy=true;countdown(timerSec,function(){busy=false;startRec()})}else startRec();
   };
+  var tx=0,ty=0,tm=false,tt=0;
+  ov.addEventListener("touchstart",function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now();tm=!!e.target.closest("#cmModes")},{passive:true});
+  ov.addEventListener("touchend",function(e){
+    if(rec&&rec.state==="recording")return;
+    if(e.target.closest("textarea"))return;
+    var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+    if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.7||Date.now()-tt>900)return;
+    if(tm){
+      var ms=[].slice.call($("#cmModes").children),i=ms.findIndex(function(b){return b.classList.contains("on")}),n=dx<0?i+1:i-1;
+      if(ms[n])ms[n].click();return;
+    }
+    if(dx>0){close();location.hash="#/golive"}
+    else{close();if(LS.openCreateSheet)LS.openCreateSheet()}
+  },{passive:true});
   start();
 };
 })();
