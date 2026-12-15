@@ -14615,5 +14615,134 @@ function show(){
 setTimeout(show,9000);
 })();
 </script>
+<style id="tt-admin1">
+.ad-ov{position:fixed;inset:0;background:#000;color:#fff;z-index:420;overflow:auto}
+.ad-top{display:flex;align-items:center;padding:8px 10px;position:sticky;top:0;background:#000;z-index:2}.ad-top button{background:none;border:0;color:#fff;font-size:26px;padding:6px 10px}.ad-top div{flex:1;text-align:center;font-weight:700;font-size:18px;margin-right:44px}
+.ad-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 10px;position:sticky;top:52px;background:#000;z-index:2}.ad-tabs button{flex:none;background:#1f1f22;color:#c9c9d1;border:0;border-radius:18px;padding:8px 14px;font-size:14px;font-weight:600}.ad-tabs button.on{background:#fe2c55;color:#fff}
+.ad-bd{padding:4px 12px 60px}.ad-empty{padding:40px 20px;text-align:center;color:#9a9aa3}
+.ad-card{background:#1b1b20;border-radius:16px;padding:14px;margin-bottom:12px}.ad-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ad-h small{color:#9a9aa3;flex:none}.ad-t{font-size:16px}
+.ad-p{color:#c9c9d1;font-size:14px;line-height:1.45;margin:8px 0}.ad-th{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px;background:#000}
+.ad-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ad-b{background:#2a8f4f;color:#fff;border:0;border-radius:18px;padding:9px 14px;font-weight:700;font-size:14px}.ad-b.red{background:#d6334f}.ad-b.alt{background:#35353b}.ad-b:disabled{opacity:.5}
+.ad-seg{display:flex;gap:8px;margin:10px 0}.ad-seg button{flex:1;background:#2a2a30;color:#fff;border:2px solid transparent;border-radius:14px;padding:14px 8px;font-size:15px;font-weight:700}.ad-seg button.on{border-color:#fe2c55;background:#3a1a24}
+.ad-row2{display:flex;gap:10px;margin:8px 0}.ad-row2 label{flex:1;color:#9a9aa3;font-size:13px}.ad-row2 input{display:block;width:100%;margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:10px;padding:9px;box-sizing:border-box}
+.ad-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ad-st{background:#1b1b20;border-radius:14px;padding:14px}.ad-st b{display:block;font-size:24px}.ad-st small{color:#9a9aa3}
+.ad-chips{display:flex;gap:8px;margin-bottom:10px}.ad-chips button{background:#1f1f22;color:#c9c9d1;border:0;border-radius:16px;padding:7px 14px;font-size:14px}.ad-chips button.on{background:#fff;color:#000;font-weight:700}
+.ad-search{display:flex;gap:8px;margin-bottom:12px}.ad-search input{flex:1;min-width:0;background:#111;color:#fff;border:1px solid #444;border-radius:20px;padding:10px 14px;font-size:15px}
+.ad-ta{width:100%;box-sizing:border-box;background:#111;color:#fff;border:1px solid #444;border-radius:12px;padding:10px;min-height:70px;font:inherit}
+.ad-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:20px;z-index:800;font-size:14px;max-width:90%}
+.ad-row{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#fff;padding:15px 16px;font-size:16px;text-align:left}.ad-row b{flex:1;font-weight:500}.ad-row i{font-style:normal;color:#777}
+</style>
+<script id="tt-admin1js">
+(function(){
+if(window.__adm1)return;window.__adm1=1;
+var LS=window.LS;if(!LS||!LS.sb)return;
+var sb=LS.sb,esc=LS.esc;
+var vurl=function(p){return p?sb.storage.from("videos").getPublicUrl(p).data.publicUrl:""};
+function toast(t){var d=document.createElement("div");d.className="ad-toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function ago(t){var m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/60000));return m<1?"now":m<60?m+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"}
+async function R(n,a){var r=await sb.rpc(n,a||{});if(r.error)throw r.error;return r.data}
+async function E(b){var r=await sb.functions.invoke("admin-action",{body:b});if(r.error)throw r.error;if(r.data&&r.data.error)throw new Error(r.data.error);return r.data}
+var admUid=null,admOk=false,admChecked=false;
+async function checkAdmin(){var u=LS.user&&LS.user.id||null;if(!u){admOk=false;admUid=null;return false}if(admUid===u&&admChecked)return admOk;try{admOk=(await R("is_admin"))===true}catch(e){admOk=false}admUid=u;admChecked=true;return admOk}
+var ov=null,tab="overview",sub="open",cfg={};
+var TABS=[["overview","Overview"],["reports","Reports"],["live","Live now"],["users","Users"],["support","Support"],["log","Log"]];
+async function openAdmin(){
+ if(ov)return;
+ if(!(await checkAdmin())){toast("Admins only");if(location.hash==="#/admin")location.hash="#/";return}
+ ov=document.createElement("div");ov.className="ad-ov";
+ ov.innerHTML='<div class="ad-top"><button id="adBk" aria-label="Back">←</button><div>Admin dashboard</div></div><div class="ad-tabs" id="adTabs"></div><div class="ad-bd" id="adBd"></div>';
+ document.body.appendChild(ov);
+ ov.querySelector("#adBk").onclick=closeAdmin;
+ ov.querySelector("#adTabs").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;sub="open";draw()};
+ ov.querySelector("#adBd").onclick=onClick;
+ draw()}
+function closeAdmin(){if(ov){ov.remove();ov=null}if(location.hash==="#/admin")location.hash="#/"}
+function tabsDraw(){ov.querySelector("#adTabs").innerHTML=TABS.map(function(t){return'<button data-t="'+t[0]+'" class="'+(t[0]===tab?"on":"")+'">'+t[1]+'</button>'}).join("")}
+async function draw(){
+ if(!ov)return;tabsDraw();var bd=ov.querySelector("#adBd");bd.innerHTML='<div class="ad-empty">Loading…</div>';
+ try{
+  if(tab==="overview")await vOverview(bd);else if(tab==="reports")await vReports(bd);else if(tab==="live")await vLive(bd);
+  else if(tab==="users")await vUsers(bd,"");else if(tab==="support")await vSupport(bd);else await vLog(bd)
+ }catch(e){bd.innerHTML='<div class="ad-empty">Could not load. '+esc(e&&e.message||"")+'</div>'}}
+async function vOverview(bd){
+ var o=await R("admin_overview");cfg=o.cfg||{};var ai=cfg.mode==="ai";var st=null;try{st=await E({action:"status"})}catch(e){}
+ bd.innerHTML='<div class="ad-card"><b class="ad-t">Moderation mode</b>'
+ +'<div class="ad-seg"><button data-a="mode" data-m="manual" class="'+(ai?"":"on")+'">\u{1F9D1}‍\u{1F4BC} Manual</button><button data-a="mode" data-m="ai" class="'+(ai?"on":"")+'">\u{1F916} AI auto</button></div>'
+ +'<p class="ad-p">'+(ai?"AI auto is ON. New reports are reviewed automatically. It only hides a video or suspends a user when at least 2 different people reported it. Unclear cases wait here for you. Everything it does is in the Log and can be undone.":"Manual is ON. You review every report yourself. You still get a notification for each new report.")+'</p>'
+ +(ai?'<div class="ad-row2"><label>Reports needed (no AI)<input type="number" id="adTh" min="2" max="20" value="'+(cfg.threshold||3)+'"></label><label>Suspend hours<input type="number" id="adHr" min="1" max="720" value="'+(cfg.suspend_hours||24)+'"></label></div><button class="ad-b" data-a="savecfg">Save settings</button>':"")
+ +'<p class="ad-p">'+(st?(st.ai_key?"✅ AI reviewer connected.":"⚠️ AI key not found. AI auto will use report counts only."):"")+'</p></div>'
+ +'<div class="ad-grid">'+[["Users",o.users],["Live now",o.live],["Videos",o.videos],["Open reports",o.open_reports],["Open support",o.open_tickets],["Banned now",o.banned],["AI actions 24h",o.ai_actions_24h]].map(function(x){return'<div class="ad-st"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join("")+'</div>'}
+function repCard(r){
+ var media=r.kind==="video"&&(r.thumb_path||r.video_path)?(r.thumb_path?'<img class="ad-th" src="'+esc(vurl(r.thumb_path))+'" alt="">':'<video class="ad-th" muted preload="metadata" src="'+esc(vurl(r.video_path))+'#t=0.5"></video>'):"";
+ var btn='';
+ if(r.status==="open"){
+  if(r.kind==="video"){btn+='<button class="ad-b" data-a="hide" data-v="'+r.target_id+'" data-h="'+(r.hidden?0:1)+'">'+(r.hidden?"Unhide":"Hide video")+'</button><button class="ad-b red" data-a="delvid" data-v="'+r.target_id+'">Delete video</button>'}
+  btn+='<button class="ad-b" data-a="susp" data-u="'+r.target_user+'">Suspend '+(cfg.suspend_hours||24)+'h</button><button class="ad-b red" data-a="ban" data-u="'+r.target_user+'">Ban</button><button class="ad-b alt" data-a="dismiss" data-id="'+r.id+'">Dismiss</button>';
+ }
+ return'<div class="ad-card"><div class="ad-h"><b>'+esc(r.reason||"Report")+'</b><small>'+ago(r.created_at)+'</small></div>'+media
+ +'<p class="ad-p">'+esc(r.kind==="video"?"Video":"User")+' by <b>@'+esc(r.target||"?")+'</b> · reported by @'+esc(r.reporter||"?")+' · '+(r.n_reporters||1)+' reporter'+((r.n_reporters||1)>1?"s":"")+(r.hidden?" · hidden":"")+(r.banned?" · suspended":"")+'</p>'
+ +(r.caption?'<p class="ad-p">“'+esc(r.caption)+'”</p>':"")
+ +(r.status!=="open"?'<p class="ad-p">'+esc(r.status)+(r.resolution?": "+esc(r.resolution):"")+(r.resolved_by==="ai"?" (AI)":"")+(r.ai_note?"<br>"+esc(r.ai_note):"")+'</p>':(r.ai_note?'<p class="ad-p">\u{1F916} '+esc(r.ai_note)+'</p>':""))
+ +(btn?'<div class="ad-acts">'+btn+'</div>':"")+'</div>'}
+async function vReports(bd){
+ var s=sub==="done"?"actioned":sub==="dis"?"dismissed":"open";
+ var rows=await R("admin_list_reports",{p_status:s});
+ var chips='<div class="ad-chips">'+[["open","Open"],["done","Actioned"],["dis","Dismissed"]].map(function(c){return'<button data-a="sub" data-s="'+c[0]+'" class="'+(c[0]===sub?"on":"")+'">'+c[1]+'</button>'}).join("")+'</div>';
+ bd.innerHTML=chips+(rows.length?rows.map(repCard).join(""):'<div class="ad-empty">No '+(s==="open"?"open ":"")+'reports.</div>')}
+async function vLive(bd){
+ var rows=await R("admin_list_live");
+ bd.innerHTML=rows.length?rows.map(function(s){return'<div class="ad-card"><div class="ad-h"><b>@'+esc(s.username||"?")+'</b><small>'+ago(s.created_at)+'</small></div><p class="ad-p">'+esc(s.title||"Untitled LIVE")+' · \u{1F441} '+(s.viewer_count||0)+'</p><div class="ad-acts"><button class="ad-b" data-a="watch" data-id="'+s.id+'">Watch</button><button class="ad-b red" data-a="endlive" data-id="'+s.id+'">End LIVE</button><button class="ad-b red" data-a="susp" data-u="'+s.host_id+'">Suspend host</button></div></div>'}).join(""):'<div class="ad-empty">Nobody is live right now.</div>'}
+function userCard(u){
+ return'<div class="ad-card"><div class="ad-h"><b>@'+esc(u.username||"?")+'</b><small>'+(u.is_admin?"admin":ago(u.created_at))+'</small></div><p class="ad-p">'+esc(u.display_name||"")+' · '+u.videos+' videos · '+u.strikes24+' chat strikes today · '+u.open_reports+' open reports'+(u.banned?' · <b style="color:#ff6b6b">suspended'+(u.banned_until?" until "+new Date(u.banned_until).toLocaleString():" (permanent)")+'</b>':"")+'</p>'
+ +(u.is_admin?"":'<div class="ad-acts">'+(u.banned?'<button class="ad-b" data-a="unban" data-u="'+u.id+'">Restore account</button>':'<button class="ad-b" data-a="susp" data-u="'+u.id+'">Suspend '+(cfg.suspend_hours||24)+'h</button><button class="ad-b red" data-a="ban" data-u="'+u.id+'">Ban</button>')+'<button class="ad-b alt" data-a="profile" data-n="'+esc(u.username||"")+'">View profile</button></div>')+'</div>'}
+async function vUsers(bd,q){
+ var rows=await R("admin_list_users",{p_q:q});
+ bd.innerHTML='<div class="ad-search"><input id="adQ" placeholder="Search username or name" value="'+esc(q)+'"><button class="ad-b" data-a="search">Search</button></div><div id="adUL">'+(rows.length?rows.map(userCard).join(""):'<div class="ad-empty">No users found.</div>')+'</div>';
+ var i=bd.querySelector("#adQ");i.onkeydown=function(e){if(e.key==="Enter")doSearch()}}
+async function doSearch(){var bd=ov.querySelector("#adBd");var q=bd.querySelector("#adQ").value;var rows=await R("admin_list_users",{p_q:q});bd.querySelector("#adUL").innerHTML=rows.length?rows.map(userCard).join(""):'<div class="ad-empty">No users found.</div>'}
+async function vSupport(bd){
+ var s=sub==="ans"?"answered":"open";var rows=await R("admin_list_tickets",{p_status:s});
+ var chips='<div class="ad-chips">'+[["open","Waiting"],["ans","Answered"]].map(function(c){return'<button data-a="sub" data-s="'+c[0]+'" class="'+(c[0]===sub?"on":"")+'">'+c[1]+'</button>'}).join("")+'</div>';
+ bd.innerHTML=chips+(rows.length?rows.map(function(t){return'<div class="ad-card"><div class="ad-h"><b>'+esc(t.topic||"Help")+'</b><small>'+ago(t.created_at)+'</small></div><p class="ad-p">@'+esc(t.username||"?")+': '+esc(t.body)+'</p>'+(t.reply?'<p class="ad-p">↪ '+esc(t.reply)+'</p>':'')+(s==="open"?'<textarea class="ad-ta" id="adR'+t.id+'" placeholder="Write your reply"></textarea><div class="ad-acts"><button class="ad-b" data-a="reply" data-id="'+t.id+'">Send reply</button></div>':'')+'</div>'}).join(""):'<div class="ad-empty">Nothing here.</div>')}
+async function vLog(bd){
+ var rows=await R("admin_log",{p_limit:80});
+ bd.innerHTML=rows.length?rows.map(function(a){return'<div class="ad-card"><div class="ad-h"><b>'+esc(a.action.replace(/_/g," "))+'</b><small>'+ago(a.created_at)+'</small></div><p class="ad-p">'+(a.actor==="ai"?"\u{1F916} AI":"\u{1F9D1}‍\u{1F4BC} "+esc(a.actor_name))+(a.target?" · @"+esc(a.target):"")+(a.note?"<br>"+esc(a.note):"")+'</p>'+((a.can_unban||a.can_unhide)?'<div class="ad-acts">'+(a.can_unban?'<button class="ad-b" data-a="unban" data-u="'+a.target_user+'">Undo (restore account)</button>':'')+(a.can_unhide?'<button class="ad-b" data-a="hide" data-v="'+a.target_id+'" data-h="0">Undo (unhide video)</button>':'')+'</div>':'')+'</div>'}).join(""):'<div class="ad-empty">No actions yet.</div>'}
+async function onClick(e){
+ var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+ try{
+  if(a==="mode"){await R("admin_set_mode",{p_mode:b.dataset.m});toast(b.dataset.m==="ai"?"AI auto moderation is ON":"Manual moderation is ON");return draw()}
+  if(a==="savecfg"){await R("admin_set_mode",{p_mode:"ai",p_threshold:+ov.querySelector("#adTh").value,p_hours:+ov.querySelector("#adHr").value});toast("Saved");return draw()}
+  if(a==="sub"){sub=b.dataset.s;return draw()}
+  if(a==="search")return doSearch();
+  if(a==="profile"){closeAdmin();location.hash="#/u/"+b.dataset.n;return}
+  if(a==="watch"){closeAdmin();location.hash="#/live/"+b.dataset.id;return}
+  b.disabled=true;
+  if(a==="hide"){await R("admin_hide_video",{p_video:b.dataset.v,p_hidden:b.dataset.h==="1"});toast(b.dataset.h==="1"?"Video hidden":"Video restored")}
+  else if(a==="delvid"){if(!confirm("Delete this video for good?")){b.disabled=false;return}await R("admin_delete_video",{p_video:b.dataset.v});toast("Video deleted")}
+  else if(a==="dismiss"){await R("admin_dismiss_report",{p_id:b.dataset.id});toast("Dismissed")}
+  else if(a==="susp"){if(!confirm("Suspend this account for "+(cfg.suspend_hours||24)+" hours?")){b.disabled=false;return}await E({action:"ban",user_id:b.dataset.u,hours:cfg.suspend_hours||24,reason:"Suspended by admin"});toast("Account suspended")}
+  else if(a==="ban"){if(!confirm("Ban this account permanently?")){b.disabled=false;return}await E({action:"ban",user_id:b.dataset.u,reason:"Banned by admin"});toast("Account banned")}
+  else if(a==="unban"){await E({action:"unban",user_id:b.dataset.u});toast("Account restored")}
+  else if(a==="endlive"){if(!confirm("End this LIVE now?")){b.disabled=false;return}await R("admin_end_stream",{p_stream:b.dataset.id});toast("LIVE ended")}
+  else if(a==="reply"){var t=ov.querySelector("#adR"+b.dataset.id).value.trim();if(t.length<2){toast("Write a reply first");b.disabled=false;return}await R("admin_reply_ticket",{p_id:+b.dataset.id,p_reply:t});toast("Reply sent")}
+  draw()
+ }catch(err){b.disabled=false;toast("Could not do that. "+(err&&err.message?err.message.slice(0,60):""))}}
+function route(){if(location.hash==="#/admin")openAdmin();else if(ov&&!document.getElementById("adBd"))ov=null}
+window.addEventListener("hashchange",route);setTimeout(route,900);
+LS.openAdmin=openAdmin;
+var t=0;
+new MutationObserver(function(){if(t)return;t=setTimeout(async function(){t=0;
+ try{
+  var h=document.querySelector(".sp-h");
+  if(!h||!/Settings and privacy/.test(h.textContent)||document.getElementById("adRow"))return;
+  if(!(await checkAdmin()))return;
+  var first=document.querySelector(".sp .sp-s");if(!first||document.getElementById("adRow"))return;
+  var w=document.createElement("div");w.innerHTML='<div class="sp-s">Admin</div><div class="sp-card"><button id="adRow" class="ad-row">\u{1F6E1}️ <b>Admin dashboard</b><i>›</i></button></div>';
+  while(w.firstChild)first.parentNode.insertBefore(w.firstChild,first);
+  document.getElementById("adRow").onclick=function(){location.hash="#/admin"}
+ }catch(e){}
+},150)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
