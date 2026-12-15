@@ -4861,7 +4861,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       ${v.kind === "photo" ? `<img class="vp-photo" src="${esc(url(v.video_path))}" alt="">` : `<video src="${esc(url(v.video_path))}" ${v.thumb_path ? `poster="${esc(url(v.thumb_path))}"` : ""} autoplay loop playsinline controls></video>`}
       <div class="vp-side">
         <button class="vp-like" aria-label="Like">♥</button><small class="vp-lc">${fmtN(v.likes_count)}</small>
-        ${mine ? `<button class="vp-del" aria-label="Delete">🗑</button>` : ""}
+        ${mine ? `<button class="vp-ed" aria-label="Edit caption">✏️</button><button class="vp-del" aria-label="Delete">🗑</button>` : ""}
         ${mine ? "" : `<button class="vp-mr" aria-label="More">⋯</button>`}
       </div>
       <div class="vp-info"><small>👁 ${fmtN(v.views)} views</small><p>${esc(v.caption || "")}</p></div>`;
@@ -4887,6 +4887,23 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       let uname = "user";
       try { const { data } = await sb.from("profiles").select("username").eq("id", v.user_id).maybeSingle(); if (data) uname = data.username; } catch (e) { /* ignore */ }
       LS.reportSheet({ uid: v.user_id, uname, vid: v.id, done: (k) => { if (k === "block") { close(); if (onChange) onChange(true); } } });
+    });
+    const ed = $(".vp-ed", box);
+    if (ed) ed.addEventListener("click", async () => {
+      const cur = v.caption || "";
+      const nv = prompt("Edit caption", cur);
+      if (nv === null) return;
+      const t = nv.trim().slice(0, 300);
+      if (t === cur) return;
+      try {
+        const m = LS.moderate ? await LS.moderate(t, "comment") : null;
+        if (m && m.allowed === false) { alert(m.message || "That caption is not allowed."); return; }
+      } catch (e) { /* ignore */ }
+      const { error } = await sb.rpc("edit_video_caption", { p_video: v.id, p_caption: t });
+      if (error) { alert("Could not save the caption. Try again."); return; }
+      v.caption = t;
+      const p = $(".vp-info p", box); if (p) p.textContent = t;
+      if (onChange) onChange(false);
     });
     const del = $(".vp-del", box);
     if (del) del.addEventListener("click", async () => {
@@ -14808,5 +14825,6 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)mark
 .cm-rb[hidden]{display:none}
 .cm-rb button{background:none;border:0;color:#cfcfd6;font-size:14px}
 </style>
+<style id="tt-edcap1">.vp-ed{background:none;border:0;font-size:24px;margin-top:10px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}</style>
 </body>
 </html>
