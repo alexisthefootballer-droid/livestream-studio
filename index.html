@@ -2492,7 +2492,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       $("#viewers", view).textContent = "👁 " + fmt(viewers);
     }, 2500);
     let realStop = null;
-    if (real) realStop = real.attach({ view, stage, addChat, heart, fxRoom: () => $(".room", view) });
+    if (real) { try { realStop = real.attach({ view, stage, addChat, heart, fxRoom: () => $(".room", view) }); } catch (err) { try { console.error("live attach failed", err); } catch (e2) { /* ignore */ } } }
 
     function heart(emoji) {
       const h = document.createElement("span");
@@ -14536,6 +14536,39 @@ setTimeout(function(){
   b.querySelector("#ntYes").onclick=async function(){b.remove();try{localStorage.setItem("nt.ask","1")}catch(e){}var r=await Notification.requestPermission();if(r==="granted"){await ensurePush();toast("Push notifications are on")}}
  }catch(e){}
 },15000);
+})();
+</script>
+
+<script id="tt-giftfix1">
+(function(){
+var LS=window.LS||{};
+function skip(t){return t&&t.closest&&t.closest("button,a,input,textarea,select,label,[class*=sheet],[class*=modal],[role=dialog],.emo-tray,.vplayer")}
+document.addEventListener("click",function(e){
+ try{
+  var b=document.getElementById("giftBtn");if(!b)return;
+  var hit=e.target&&e.target.closest&&e.target.closest("#giftBtn");
+  if(!hit){
+   if(!(e.clientX||e.clientY)||skip(e.target))return;
+   var r=b.getBoundingClientRect();
+   if(!(r.width>0&&e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2))return;
+  }
+  var s=document.getElementById("gifts");if(!s)return;
+  var was=s.classList.contains("hidden");
+  setTimeout(function(){
+   try{
+    if(!document.body.contains(s))return;
+    if(s.classList.contains("hidden")!==was)return;
+    s.classList.toggle("hidden");
+    if(!s.classList.contains("hidden")){
+     var m=document.getElementById("giftMsg");if(m)m.textContent="";
+     var bal=document.getElementById("giftBal");
+     if(bal&&!bal.firstChild){bal.innerHTML=LS.user?'<span><b>'+(LS.coins==null?"…":Number(LS.coins).toLocaleString())+'</b> coins</span><a href="#/recharge">Recharge ›</a>':'<span>Log in to send gifts</span><a href="#/auth">Log in ›</a>'}
+     if(LS.refreshBalance)LS.refreshBalance().then(function(){var bb=document.getElementById("giftBal");if(bb&&LS.user&&LS.coins!=null){var bt=bb.querySelector("b");if(bt)bt.textContent=Number(LS.coins).toLocaleString()}},function(){});
+    }
+   }catch(x){}
+  },80);
+ }catch(x){}
+},true);
 })();
 </script>
 </body>
