@@ -5280,32 +5280,68 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
   function openComments(v, countEl) {
     const bg = document.createElement("div");
     bg.className = "cm-bg";
-    bg.innerHTML = `<div class="cm"><div class="cm-h"><b id="cmt">Comments</b><button type="button" class="cm-x" aria-label="Close">✕</button></div><div class="cm-list" id="cml"><div class="cm-empty">Loading…</div></div><div class="cm-msg" id="cmm"></div><div class="cm-in"><input id="cmi" maxlength="300" placeholder="Add comment..." autocomplete="off"><button type="button" id="cms" aria-label="Send">➤</button></div></div>`;
+    bg.innerHTML = `<div class="cm"><div class="cm-h"><b id="cmt">Comments</b><button type="button" class="cm-x" aria-label="Close">✕</button></div><div class="cm-list" id="cml"><div class="cm-empty">Loading…</div></div><div class="cm-rb" id="cmr" hidden></div><div class="cm-msg" id="cmm"></div><div class="cm-in"><input id="cmi" maxlength="300" placeholder="Add comment..." autocomplete="off"><button type="button" id="cms" aria-label="Send">➤</button></div></div>`;
     document.body.appendChild(bg);
     const close = () => bg.remove();
     let rows = [], busy = false;
     const myId = LS.user && LS.user.id;
     const setCount = () => { $("#cmt", bg).textContent = fmtN(v.comments_count) + " comments"; if (countEl) countEl.textContent = fmtN(v.comments_count); };
+    let LK = {}, openRep = {}, replyTo = null;
+    const one = (r, isRep) => {
+      const pr = P[r.user_id] || {}, lk = LK[r.id] || { n: 0, me: false };
+      const del = myId && (myId === r.user_id || myId === v.user_id) ? `<button type="button" class="cm-del" data-del="${r.id}" aria-label="Delete">🗑</button>` : "";
+      return `<div class="cm-row" data-id="${r.id}"><a href="#/u/${esc(pr.username || "")}" class="ring" style="--h:${hueOf(r.user_id)}">${LS.photo(pr, isRep ? 28 : 36)}</a><div><b>@${esc(pr.username || "user")}</b><small>${ago(new Date(r.created_at).getTime())}</small><p>${LS.mentionHtml ? LS.mentionHtml(r.body) : esc(r.body)}</p><button type="button" class="cm-rp" data-rp="${isRep ? r.parent_id : r.id}" data-un="${esc(pr.username || "")}">Reply</button></div><span class="cm-side">${del}<button type="button" class="cm-lk${lk.me ? " on" : ""}" data-lk="${r.id}" aria-label="Like comment">${lk.me ? "❤️" : "🤍"}<i>${lk.n || ""}</i></button></span></div>`;
+    };
     const render = () => {
       const l = $("#cml", bg);
       if (!rows.length) { l.innerHTML = `<div class="cm-empty">No comments yet. Be the first!</div>`; return; }
-      l.innerHTML = rows.map((r) => {
-        const pr = P[r.user_id] || {};
-        return `<div class="cm-row" data-id="${r.id}"><a href="#/u/${esc(pr.username || "")}" class="ring" style="--h:${hueOf(r.user_id)}">${LS.photo(pr, 36)}</a><div><b>@${esc(pr.username || "user")}</b><small>${ago(new Date(r.created_at).getTime())}</small><p>${LS.mentionHtml ? LS.mentionHtml(r.body) : esc(r.body)}</p></div>${myId && (myId === r.user_id || myId === v.user_id) ? `<button type="button" class="cm-del" data-del="${r.id}" aria-label="Delete">🗑</button>` : ""}</div>`;
+      const tops = rows.filter((r) => !r.parent_id), reps = {};
+      rows.filter((r) => r.parent_id).forEach((r) => { (reps[r.parent_id] = reps[r.parent_id] || []).push(r); });
+      Object.keys(reps).forEach((k) => reps[k].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)));
+      l.innerHTML = tops.map((r) => {
+        const rs = reps[r.id] || [], op = openRep[r.id];
+        return one(r, false) + (rs.length ? `<button type="button" class="cm-vr" data-vr="${r.id}">${op ? "Hide replies" : "View " + rs.length + (rs.length > 1 ? " replies" : " reply")}</button>` : "") + (op ? `<div class="cm-reps">${rs.map((x) => one(x, true)).join("")}</div>` : "");
       }).join("");
+    };
+    const setReply = (t) => {
+      replyTo = t;
+      const rb = $("#cmr", bg), inp = $("#cmi", bg);
+      if (t) { rb.hidden = false; rb.innerHTML = `<span>Replying to @${esc(t.un)}</span><button type="button" class="cm-rx" aria-label="Cancel reply">✕</button>`; inp.placeholder = "Reply to @" + t.un + "..."; inp.focus(); }
+      else { rb.hidden = true; rb.innerHTML = ""; inp.placeholder = "Add comment..."; }
     };
     async function load() {
       const { data } = await sb.from("video_comments").select("*").eq("video_id", v.id).order("created_at", { ascending: false }).limit(100);
       rows = data || [];
       await profs(rows.map((r) => r.user_id));
+      LK = {};
+      try {
+        const ids = rows.map((r) => r.id);
+        if (ids.length) { const { data: ls } = await sb.from("comment_likes").select("comment_id,user_id").in("comment_id", ids).limit(5000); (ls || []).forEach((x) => { const k = LK[x.comment_id] = LK[x.comment_id] || { n: 0, me: false }; k.n++; if (x.user_id === myId) k.me = true; }); }
+      } catch (e) { /* ignore */ }
       render(); setCount();
     }
     bg.addEventListener("click", async (e) => {
       if (e.target === bg || e.target.closest(".cm-x")) { close(); return; }
+      const rx = e.target.closest(".cm-rx");
+      if (rx) { setReply(null); return; }
+      const rp = e.target.closest("[data-rp]");
+      if (rp) { if (!LS.user) { close(); location.hash = "#/auth"; return; } setReply({ id: rp.dataset.rp, un: rp.dataset.un }); return; }
+      const vr = e.target.closest("[data-vr]");
+      if (vr) { openRep[vr.dataset.vr] = !openRep[vr.dataset.vr]; render(); return; }
+      const lkb = e.target.closest("[data-lk]");
+      if (lkb) {
+        if (!LS.user) { close(); location.hash = "#/auth"; return; }
+        const id = lkb.dataset.lk, k = LK[id] = LK[id] || { n: 0, me: false };
+        const was = k.me; k.me = !was; k.n = Math.max(0, k.n + (was ? -1 : 1)); render();
+        const q = was ? sb.from("comment_likes").delete().eq("comment_id", id).eq("user_id", myId) : sb.from("comment_likes").insert({ comment_id: id, user_id: myId });
+        const { error } = await q;
+        if (error) { k.me = was; k.n = Math.max(0, k.n + (was ? 1 : -1)); render(); }
+        return;
+      }
       const d = e.target.closest("[data-del]");
       if (d) {
         const { error } = await sb.from("video_comments").delete().eq("id", d.dataset.del);
-        if (!error) { rows = rows.filter((r) => String(r.id) !== d.dataset.del); v.comments_count = Math.max(0, (v.comments_count || 0) - 1); render(); setCount(); }
+        if (!error) { const gone = rows.filter((r) => String(r.id) === d.dataset.del || String(r.parent_id) === d.dataset.del).length; rows = rows.filter((r) => String(r.id) !== d.dataset.del && String(r.parent_id) !== d.dataset.del); v.comments_count = Math.max(0, (v.comments_count || 0) - gone); render(); setCount(); }
         return;
       }
       if (e.target.closest("#cms")) send();
@@ -5314,15 +5350,18 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     async function send() {
       if (busy) return;
       if (!LS.user) { close(); location.hash = "#/auth"; return; }
-      const inp = $("#cmi", bg), msg = $("#cmm", bg), text = inp.value.trim();
+      const inp = $("#cmi", bg), msg = $("#cmm", bg);
+      let text = inp.value.trim();
       if (!text) return;
+      if (replyTo && text.toLowerCase().indexOf("@" + replyTo.un.toLowerCase()) !== 0) text = "@" + replyTo.un + " " + text;
       busy = true; msg.textContent = "";
       try {
         const m = await LS.moderate(text, "comment");
         if (m && m.allowed === false) { msg.textContent = m.message || "That comment is not allowed."; return; }
-        const { error } = await sb.from("video_comments").insert({ video_id: v.id, user_id: LS.user.id, body: text.slice(0, 300) });
+        const { error } = await sb.from("video_comments").insert({ video_id: v.id, user_id: LS.user.id, body: text.slice(0, 300), parent_id: replyTo ? replyTo.id : null });
         if (error) { const em = String(error.message || ""); msg.textContent = em.indexOf("comments_off") >= 0 ? "The creator turned off comments." : em.indexOf("comments_friends") >= 0 ? "Only friends can comment on this video." : /mention_(off|friends):/.test(em) ? "You can not mention @" + em.split(/mention_(?:off|friends):/)[1].split(/\s/)[0] + "." : "Could not post. Try again."; return; }
         inp.value = ""; v.comments_count = (v.comments_count || 0) + 1;
+        if (replyTo) { openRep[replyTo.id] = true; setReply(null); }
         await load();
       } catch (e) { msg.textContent = "Something went wrong."; } finally { busy = false; }
     }
@@ -14757,5 +14796,17 @@ setInterval(loop,3000);loop();
 document.addEventListener("visibilitychange",function(){if(!document.hidden)mark()});
 })();
 </script>
+<style id="tt-cmr1">
+.cm-side{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto}
+.cm-lk{background:none;border:0;color:#9a9aa6;font-size:18px;display:flex;flex-direction:column;align-items:center;padding:2px 4px;line-height:1.1}
+.cm-lk i{font-style:normal;font-size:11px;min-height:12px}
+.cm-lk.on{color:#ff2d55}
+.cm-rp,.cm-vr{background:none;border:0;color:#9a9aa6;font-size:12px;font-weight:600;padding:4px 0}
+.cm-vr{display:block;margin:0 0 6px 46px}
+.cm-reps{margin-left:46px}
+.cm-rb{display:flex;justify-content:space-between;align-items:center;padding:6px 16px;font-size:12px;color:#cfcfd6;background:#222226}
+.cm-rb[hidden]{display:none}
+.cm-rb button{background:none;border:0;color:#cfcfd6;font-size:14px}
+</style>
 </body>
 </html>
