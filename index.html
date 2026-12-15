@@ -5469,10 +5469,15 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       { const bl = await LS.myBlocks(true); vids = vids.filter((v) => !bl.has(v.user_id)); vids = await LS.filterVideos(vids); }
       if (cSort === "trend") vids.sort((a, b) => score(b) - score(a));
       const chipsHtml = `<div class="cg-chips">${[["new", "New"], ["trend", "Trending 🔥"], ["pop", "Popular"]].map((c) => `<button type="button" data-cs="${c[0]}" class="${cSort === c[0] ? "on" : ""}">${c[1]}</button>`).join("")}</div>`;
+      let stripHtml = "";
+      try {
+        const lr = await liveRows();
+        if (lr.length) { await profs(lr.map((r) => r.host_id)); stripHtml = `<div class="cg-live"><div class="cg-lh"><i></i> LIVE now · ${lr.length}</div><div class="cg-lr">${lr.map((r) => `<a href="#/live/${r.id}" class="cg-ll"><span class="ring" style="--h:${hueOf(r.host_id)}">${LS.photo(P[r.host_id], 52)}</span><b>LIVE</b><small>${esc(nameOf(r.host_id))}</small></a>`).join("")}</div></div>`; }
+      } catch (e) { /* ignore */ }
       await profs(vids.map((v) => v.user_id));
       if (dead || tab !== "com") return;
-      if (!vids.length) { scroll.innerHTML = chipsHtml + `<div class="fy-empty"><div>No videos yet.<br><br>${LS.user ? `<a class="btn" href="#/upload-video">⬆️ Upload a video</a>` : `<a class="btn" href="#/auth">Log in</a>`}</div></div>`; return; }
-      scroll.innerHTML = chipsHtml + `<div class="cg">${vids.map((v) => {
+      if (!vids.length) { scroll.innerHTML = stripHtml + chipsHtml + `<div class="fy-empty"><div>No videos yet.<br><br>${LS.user ? `<a class="btn" href="#/upload-video">⬆️ Upload a video</a>` : `<a class="btn" href="#/auth">Log in</a>`}</div></div>`; return; }
+      scroll.innerHTML = stripHtml + chipsHtml + `<div class="cg">${vids.map((v) => {
         const pr = P[v.user_id] || {};
         const media = v.thumb_path ? `<img loading="lazy" alt="" src="${esc(vurl(v.thumb_path))}">` : `<video muted playsinline preload="metadata" src="${esc(vurl(v.video_path))}#t=0.5"></video>`;
         return `<button type="button" class="cg-c" data-vid="${v.id}">${media}<span class="cg-pl">▶</span>${v.caption ? `<div class="cg-cap">${esc(v.caption)}</div>` : ""}<div class="cg-meta"><span class="av">${LS.photo(pr, 22)}</span><span class="nm">${esc(pr.display_name || pr.username || "user")}</span><span>♡ ${fmtN(v.likes_count)}</span></div></button>`;
@@ -5675,6 +5680,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       }, { passive: true });
     }
     setTabs(); load(); bell();
+    liveRows().then((lr) => { const lb = $(".fy-live-btn", view); if (lb && lr && lr.length) lb.classList.add("has"); }).catch(() => {});
     return () => { dead = true; ["pointerup", "click", "touchend", "keydown"].forEach((ev) => window.removeEventListener(ev, onAct, true)); if (io) io.disconnect(); $$("video", scroll).forEach((x) => { try { x.pause(); x.removeAttribute("src"); x.load(); } catch (e) { /* ignore */ } }); };
   };
 
@@ -14947,5 +14953,6 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)mark
 <style id="tt-edcap1">.vp-ed{background:none;border:0;font-size:24px;margin-top:10px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}</style>
 <style id="tt-cw1">.vp-cw{background:none;border:0;font-size:24px;margin-top:10px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.cw-o{display:block;width:100%;text-align:left;background:#2a2a2e;color:#fff;border:0;border-radius:12px;padding:14px 16px;margin:0 0 8px;font-size:15px}.cw-o.on{outline:2px solid #ff2d55}</style>
 <style id="tt-cats1">.cg-chips{display:flex;gap:8px;padding:6px 8px 4px;position:sticky;top:0;z-index:2;background:#0b0b0f}.cg-chips button{background:#222228;color:#cfcfd6;border:0;border-radius:16px;padding:7px 14px;font-size:14px;font-weight:600}.cg-chips button.on{background:#fff;color:#000}</style>
+<style id="tt-livestrip1">.cg-live{padding:8px 10px 2px}.cg-lh{font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;margin-bottom:6px}.cg-lh i{width:8px;height:8px;border-radius:50%;background:#ff2d55;display:inline-block;animation:ttp 1.2s infinite}.cg-lr{display:flex;gap:14px;overflow-x:auto;padding:2px 0 8px}.cg-ll{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#fff;flex:0 0 auto;width:62px;position:relative}.cg-ll b{background:#ff2d55;color:#fff;font-size:9px;padding:1px 6px;border-radius:6px;margin-top:-10px;z-index:1}.cg-ll small{font-size:11px;color:#cfcfd6;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fy-live-btn.has::after{content:"";position:absolute;top:-5px;right:-5px;width:10px;height:10px;border-radius:50%;background:#ff2d55;border:2px solid #000;animation:ttp 1.2s infinite}@keyframes ttp{0%,100%{opacity:1}50%{opacity:.35}}</style>
 </body>
 </html>
