@@ -11937,7 +11937,95 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   };
 })();
 </script>
-  <script>
+  <script id="tt-search1js">
+(function(){
+  "use strict";
+  var LS=window.LS; if(!LS||!LS.screens||!LS.sb) return;
+  var S=LS.screens, sb=LS.sb, esc=LS.esc;
+  var prev=S.discover;
+  function pub(p){ try{ return sb.storage.from("videos").getPublicUrl(p).data.publicUrl; }catch(e){ return ""; } }
+  function fmt(n){ n=Number(n)||0; return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e4?Math.round(n/1e3)+"K":n>=1e3?(n/1e3).toFixed(1)+"K":String(n); }
+  function clean(s){ return String(s||"").replace(/[%_\\,()]/g,"").replace(/^[@#]+/,"").trim(); }
+  function tagsOf(rows,term){
+    var cnt={}, t=term.toLowerCase();
+    rows.forEach(function(v){ (String(v.caption||"").match(/#[\p{L}\p{N}_]+/gu)||[]).forEach(function(x){ var k=x.toLowerCase(); if(!t||k.slice(1).indexOf(t)===0||k.indexOf(t)>0) cnt[k]=(cnt[k]||0)+1; }); });
+    return Object.keys(cnt).map(function(k){ return [k,cnt[k]]; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,20);
+  }
+  S.discover=function(view){
+    var c=prev.apply(this,arguments);
+    try{ mount(view); }catch(e){ console.error(e); }
+    return c;
+  };
+  function mount(view){
+    var bar=view.querySelector(".searchbar"), q=view.querySelector("#q");
+    if(!bar||!q) return;
+    q.placeholder="Search creators, videos, #hashtags…";
+    var rs=document.createElement("div"); rs.className="rs"; bar.insertAdjacentElement("afterend",rs);
+    var tab="top", timer=null, seq=0, cache=null;
+    function tabsHtml(){ return '<div class="rs-tabs">'+[["top","Top"],["cr","Creators"],["vid","Videos"],["tag","Hashtags"]].map(function(t){ return '<button type="button" data-rt="'+t[0]+'" class="'+(tab===t[0]?"on":"")+'">'+t[1]+'</button>'; }).join("")+'</div>'; }
+    function crHtml(list){ return list.map(function(p){ return '<a class="rs-cr" href="#/u/'+esc(p.username||"")+'"><span class="rs-av">'+LS.photo(p,44)+'</span><span class="rs-nm"><b>'+esc(p.display_name||p.username||"user")+'</b><small>@'+esc(p.username||"")+'</small></span></a>'; }).join(""); }
+    function vidHtml(list){ return '<div class="rs-vg">'+list.map(function(v,i){ var th=v.thumb_path?'<img loading="lazy" alt="" src="'+esc(pub(v.thumb_path))+'">':'<video muted playsinline preload="metadata" src="'+esc(pub(v.video_path))+'#t=0.5"></video>'; return '<button type="button" class="rs-v" data-vi="'+i+'">'+th+'<span>♡ '+fmt(v.likes_count)+'</span></button>'; }).join("")+'</div>'; }
+    function tagHtml(list){ return '<div class="rs-tg">'+list.map(function(t){ return '<button type="button" data-tg="'+esc(t[0])+'">'+esc(t[0])+' <small>'+t[1]+'</small></button>'; }).join("")+'</div>'; }
+    function paint(){
+      var d=cache; if(!d){ return; }
+      var h2="";
+      if(d.empty){
+        h2='<h4 class="rs-h">Trending hashtags</h4>'+(d.tags.length?tagHtml(d.tags):'<p class="rs-e">No hashtags yet. Add #hashtags to your video captions.</p>');
+      } else {
+        h2=tabsHtml();
+        var none='<p class="rs-e">Nothing found for “'+esc(d.term)+'”.</p>';
+        if(tab==="top"){
+          var any=d.cr.length||d.vids.length||d.tags.length;
+          if(!any) h2+=none;
+          else {
+            if(d.cr.length) h2+='<h4 class="rs-h">Creators</h4>'+crHtml(d.cr.slice(0,4));
+            if(d.vids.length) h2+='<h4 class="rs-h">Videos</h4>'+vidHtml(d.vids.slice(0,6));
+            if(d.tags.length) h2+='<h4 class="rs-h">Hashtags</h4>'+tagHtml(d.tags.slice(0,8));
+          }
+        } else if(tab==="cr") h2+=d.cr.length?crHtml(d.cr):none;
+        else if(tab==="vid") h2+=d.vids.length?vidHtml(d.vids):none;
+        else h2+=d.tags.length?tagHtml(d.tags):none;
+      }
+      rs.innerHTML=h2;
+    }
+    async function run(){
+      var my=++seq, term=clean(q.value);
+      if(!term){
+        rs.innerHTML='<p class="rs-e">Loading…</p>';
+        var tags=[];
+        try{ var r0=await sb.from("videos").select("caption").ilike("caption","%#%").order("created_at",{ascending:false}).limit(200); tags=tagsOf(r0.data||[],""); }catch(e){}
+        if(my!==seq) return; cache={empty:true,tags:tags}; paint(); return;
+      }
+      rs.innerHTML='<p class="rs-e">Searching…</p>';
+      var cr=[], vids=[], tags2=[];
+      try{
+        var a=await Promise.all([
+          sb.from("profiles").select("*").ilike("username","%"+term+"%").limit(15),
+          sb.from("profiles").select("*").ilike("display_name","%"+term+"%").limit(15),
+          sb.from("videos").select("*").ilike("caption","%"+term+"%").order("likes_count",{ascending:false}).limit(30),
+          sb.from("videos").select("caption").ilike("caption","%#%"+term+"%").limit(200)
+        ]);
+        var seen={}; (a[0].data||[]).concat(a[1].data||[]).forEach(function(p){ if(!seen[p.id]){ seen[p.id]=1; cr.push(p); } });
+        vids=a[2].data||[]; tags2=tagsOf(a[3].data||[],term.toLowerCase());
+        try{ var bl=await LS.myBlocks(true); vids=vids.filter(function(v){ return !bl.has(v.user_id); }); cr=cr.filter(function(p){ return !bl.has(p.id); }); vids=await LS.filterVideos(vids); }catch(e){}
+      }catch(e){ console.error(e); }
+      if(my!==seq) return;
+      cache={empty:false,term:term,cr:cr,vids:vids,tags:tags2}; paint();
+    }
+    q.addEventListener("input",function(){ clearTimeout(timer); timer=setTimeout(run,300); });
+    rs.addEventListener("click",function(e){
+      var t=e.target.closest("[data-rt]"); if(t){ tab=t.dataset.rt; paint(); return; }
+      var g=e.target.closest("[data-tg]"); if(g){ q.value=g.dataset.tg; tab="vid"; run(); return; }
+      var v=e.target.closest("[data-vi]"); if(v&&cache&&cache.vids){ var row=cache.vids[+v.dataset.vi]; if(row&&LS.openPlayer) LS.openPlayer(row,!!(LS.user&&LS.user.id===row.user_id),function(){}); }
+    });
+    run();
+  }
+  var st=document.createElement("style");
+  st.textContent=".rs{padding:4px 14px 8px}.rs-e{color:#9a9aa6;text-align:center;padding:18px 0;margin:0}.rs-h{margin:12px 0 6px;font-size:15px;color:#fff}.rs-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}.rs-tabs button{background:#222228;color:#cfcfd6;border:0;border-radius:16px;padding:7px 14px;font-size:14px;font-weight:600;white-space:nowrap}.rs-tabs button.on{background:#fff;color:#000}.rs-cr{display:flex;align-items:center;gap:12px;padding:8px 0;text-decoration:none;color:#fff}.rs-av{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:block}.rs-nm{display:flex;flex-direction:column;min-width:0}.rs-nm small{color:#9a9aa6}.rs-vg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.rs-v{position:relative;aspect-ratio:9/16;background:#161618;border:0;padding:0;overflow:hidden;border-radius:6px}.rs-v img,.rs-v video{width:100%;height:100%;object-fit:cover;display:block}.rs-v span{position:absolute;left:6px;bottom:5px;font-size:12px;color:#fff;text-shadow:0 1px 3px #000}.rs-tg{display:flex;flex-wrap:wrap;gap:8px}.rs-tg button{background:#222228;color:#fff;border:0;border-radius:16px;padding:8px 14px;font-size:14px}.rs-tg small{color:#9a9aa6;margin-left:4px}";
+  document.head.appendChild(st);
+})();
+</script>
+<script>
 /* Tiny hash router. */
 (function () {
   const LS = window.LS;
