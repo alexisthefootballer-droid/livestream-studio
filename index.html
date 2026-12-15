@@ -15447,5 +15447,138 @@ st.textContent=".ac-ov{position:fixed;inset:0;z-index:9998;background:#000;color
 document.head.appendChild(st);
 })();
 </script>
+<script id="tt-cutout1js">
+(function(){
+"use strict";
+var LS=window.LS; if(!LS) return;
+function toast(m){var t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:99999;font-size:14px;max-width:80%;text-align:center";document.body.appendChild(t);setTimeout(function(){t.remove()},3500)}
+var URLS=["https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm","https://esm.sh/@imgly/background-removal@1.5.5"];
+var lib=null;
+async function getLib(){
+  if(lib)return lib;
+  var err=null;
+  for(var i=0;i<URLS.length;i++){try{lib=await import(URLS[i]);if(lib&&lib.removeBackground)return lib}catch(e){err=e}}
+  lib=null;throw err||new Error("load");
+}
+var BGS=[
+ {k:"c0",t:"c",v:"#ffffff"},{k:"c1",t:"c",v:"#000000"},{k:"c2",t:"c",v:"#fe2c55"},{k:"c3",t:"c",v:"#ffd60a"},{k:"c4",t:"c",v:"#30d158"},{k:"c5",t:"c",v:"#0a84ff"},
+ {k:"g1",t:"g",v:["#ff3d71","#7c5cff"]},{k:"g2",t:"g",v:["#ff9a3d","#ff3d71"]},{k:"g3",t:"g",v:["#0a84ff","#30d158"]},
+ {k:"blur",t:"blur"},{k:"mine",t:"mine"}
+];
+function open(){
+  var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";document.body.appendChild(inp);
+  inp.onchange=function(){var f=inp.files&&inp.files[0];inp.remove();if(f)run(f)};
+  inp.click();
+}
+function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=src})}
+async function run(file){
+  var ov=document.createElement("div");ov.className="cu-ov";
+  ov.innerHTML='<div class="cu-top"><button type="button" class="cu-x" aria-label="Close">✕</button><b>Cutout</b><button type="button" class="cu-next" disabled>Next</button></div>'+
+   '<div class="cu-stage"><div class="cu-wrap"><canvas class="cu-c"></canvas></div></div>'+
+   '<div class="cu-panel"><div class="cu-sec">Background</div><div class="cu-bg" id="cuBg"></div><label class="cu-sl"><span>Size</span><input type="range" id="cuSz" min="40" max="160" value="100"></label><p class="cu-h">Drag the cutout to move it.</p></div>'+
+   '<div class="cu-prog" id="cuPg"><div class="cu-pc"><b id="cuPt">Preparing…</b><div class="cu-bar"><i id="cuPb"></i></div><small id="cuPs">The first time, the cutout tool downloads once (about 40 MB). Later it is much faster.</small></div></div>';
+  document.body.appendChild(ov);
+  var $=function(s){return ov.querySelector(s)};
+  var alive=true;
+  function close(){alive=false;ov.remove()}
+  $(".cu-x").onclick=close;
+  var W=1080,H=1920,Q=.4;
+  var orig=null, subj=null, mine=null, bg=BGS[9], sz=100, ox=0, oy=0;
+  try{
+    var src=URL.createObjectURL(file);
+    var im=await loadImg(src);URL.revokeObjectURL(src);
+    var sc=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c0=document.createElement("canvas");
+    c0.width=Math.round(im.naturalWidth*sc);c0.height=Math.round(im.naturalHeight*sc);c0.getContext("2d").drawImage(im,0,0,c0.width,c0.height);
+    orig=c0;
+    var inBlob=await new Promise(function(r){c0.toBlob(r,"image/png")});
+    $("#cuPt").textContent="Loading cutout tool…";
+    var L=await getLib();
+    if(!alive)return;
+    $("#cuPt").textContent="Removing background…";
+    var out=await L.removeBackground(inBlob,{model:"small",progress:function(key,cur,tot){
+      if(!alive||!tot)return;var pct=Math.round(cur/tot*100);
+      $("#cuPb").style.width=pct+"%";
+      $("#cuPt").textContent=/fetch/.test(key)?"Downloading tool… "+pct+"%":"Removing background…";
+    }});
+    if(!alive)return;
+    var u2=URL.createObjectURL(out);subj=await loadImg(u2);URL.revokeObjectURL(u2);
+  }catch(e){
+    console.error(e);
+    if(alive){toast("Cutout could not run on this phone/connection. Check your internet and try a smaller photo.");close()}
+    return;
+  }
+  $("#cuPg").style.display="none";
+  $(".cu-next").disabled=false;
+  var cv=$(".cu-c"), wrap=$(".cu-wrap"), stage=$(".cu-stage");
+  function cover(w,h){var s=Math.max(W/w,H/h);return [(W-w*s)/2,(H-h*s)/2,w*s,h*s]}
+  function paintBg(ctx){
+    if(bg.t==="c"){ctx.fillStyle=bg.v;ctx.fillRect(0,0,W,H)}
+    else if(bg.t==="g"){var g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,bg.v[0]);g.addColorStop(1,bg.v[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+    else {
+      var src=bg.t==="mine"&&mine?mine:orig;
+      var t1=document.createElement("canvas");t1.width=Math.round(W/18);t1.height=Math.round(H/18);
+      var r=cover(src.width,src.height),k=t1.width/W;
+      t1.getContext("2d").drawImage(src,r[0]*k,r[1]*k,r[2]*k,r[3]*k);
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+      if(bg.t==="mine"){var r2=cover(src.width,src.height);ctx.drawImage(src,r2[0],r2[1],r2[2],r2[3])}
+      else ctx.drawImage(t1,0,0,W,H);
+    }
+  }
+  function subjRect(){
+    var s=Math.min(W*.9/subj.width,H*.9/subj.height)*sz/100,w=subj.width*s,h=subj.height*s;
+    return [(W-w)/2+ox*W,(H-h)/2+oy*H,w,h];
+  }
+  function paint(ctx){paintBg(ctx);var r=subjRect();ctx.drawImage(subj,r[0],r[1],r[2],r[3])}
+  var raf=0;
+  function draw(){
+    raf=0;cv.width=Math.round(W*Q);cv.height=Math.round(H*Q);
+    var x=cv.getContext("2d");x.setTransform(Q,0,0,Q,0,0);paint(x);
+    var aw=stage.clientWidth-16,ah=stage.clientHeight-16,k=Math.min(aw/W,ah/H);
+    wrap.style.width=Math.round(W*k)+"px";wrap.style.height=Math.round(H*k)+"px";
+  }
+  function redraw(){if(!raf)raf=requestAnimationFrame(draw)}
+  function bgHtml(){return BGS.map(function(b){
+    var st=b.t==="c"?'background:'+b.v:b.t==="g"?'background:linear-gradient(135deg,'+b.v[0]+','+b.v[1]+')':'';
+    var lbl=b.t==="blur"?"Blur":b.t==="mine"?"My photo":"";
+    return '<button type="button" data-bg="'+b.k+'" class="'+(bg.k===b.k?"on":"")+(lbl?" lb":"")+'" style="'+st+'">'+lbl+'</button>';
+  }).join("")}
+  function showBg(){$("#cuBg").innerHTML=bgHtml()}
+  showBg();
+  $("#cuBg").onclick=function(e){
+    var b=e.target.closest("[data-bg]");if(!b)return;
+    var nb=BGS.filter(function(x){return x.k===b.dataset.bg})[0];
+    if(nb.t==="mine"){
+      var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";document.body.appendChild(inp);
+      inp.onchange=async function(){var f=inp.files&&inp.files[0];inp.remove();if(!f)return;
+        try{var u=URL.createObjectURL(f);var im2=await loadImg(u);URL.revokeObjectURL(u);var sc=Math.min(1,1600/Math.max(im2.naturalWidth,im2.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im2.naturalWidth*sc);c.height=Math.round(im2.naturalHeight*sc);c.getContext("2d").drawImage(im2,0,0,c.width,c.height);mine=c;bg=nb;showBg();redraw()}catch(x){toast("Could not read that photo.")}};
+      inp.click();return;
+    }
+    bg=nb;showBg();redraw();
+  };
+  $("#cuSz").oninput=function(){sz=+this.value;redraw()};
+  var drag=null;
+  wrap.addEventListener("pointerdown",function(e){var r=wrap.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,ox:ox,oy:oy,w:r.width,h:r.height};try{wrap.setPointerCapture(e.pointerId)}catch(x){}});
+  wrap.addEventListener("pointermove",function(e){if(!drag)return;ox=drag.ox+(e.clientX-drag.x)/drag.w;oy=drag.oy+(e.clientY-drag.y)/drag.h;ox=Math.max(-.8,Math.min(.8,ox));oy=Math.max(-.8,Math.min(.8,oy));redraw()});
+  ["pointerup","pointercancel"].forEach(function(n){wrap.addEventListener(n,function(){drag=null})});
+  window.addEventListener("resize",redraw);
+  $(".cu-next").onclick=function(){
+    var c=document.createElement("canvas");c.width=W;c.height=H;paint(c.getContext("2d"));
+    c.toBlob(function(b){
+      if(!b){toast("Could not save the photo. Try again.");return}
+      var f=new File([b],"cutout.jpg",{type:"image/jpeg"});
+      close();var hub=document.querySelector(".hub-main");if(hub)hub.remove();
+      if(LS.openCreateEditor)LS.openCreateEditor(f);
+    },"image/jpeg",.92);
+  };
+  setTimeout(draw,0);
+}
+LS.openCutout=open;
+LS.createTools=LS.createTools||[];
+if(!LS.createTools.some(function(t){return t.key==="cutout"}))LS.createTools.push({key:"cutout",label:"Cutout",icon:"✂️",open:open});
+var st=document.createElement("style");
+st.textContent=".cu-ov{position:fixed;inset:0;z-index:9998;background:#000;color:#fff;display:flex;flex-direction:column;font-family:inherit}.cu-top{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 8px 6px}.cu-top b{font-size:18px}.cu-x{background:none;border:0;color:#fff;font-size:26px;width:44px;height:44px}.cu-next{background:#fe2c55;color:#fff;border:0;border-radius:18px;padding:9px 20px;font-size:16px;font-weight:700}.cu-next:disabled{opacity:.4}.cu-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111}.cu-wrap{position:relative;touch-action:none;background:#000}.cu-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.cu-panel{padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#0b0b0e}.cu-sec{font-size:15px;font-weight:700;margin-bottom:8px}.cu-bg{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px}.cu-bg button{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:2px solid #444;padding:0;color:#fff;font-size:11px;font-weight:700;background:#222228}.cu-bg button.lb{width:auto;border-radius:22px;padding:0 14px;font-size:13px}.cu-bg button.on{border-color:#fff;box-shadow:0 0 0 2px #fe2c55}.cu-sl{display:flex;align-items:center;gap:10px;font-size:14px;margin:6px 0}.cu-sl span{width:42px;color:#cfcfd6}.cu-sl input{flex:1;accent-color:#fe2c55}.cu-h{color:#8a8a92;font-size:13px;margin:4px 0 0}.cu-prog{position:absolute;inset:0;background:#000e;display:flex;align-items:center;justify-content:center;z-index:2}.cu-pc{background:#1c1c20;border-radius:18px;padding:22px;width:min(86%,340px);text-align:center;display:flex;flex-direction:column;gap:12px}.cu-bar{height:8px;background:#333;border-radius:6px;overflow:hidden}.cu-bar i{display:block;height:100%;width:0;background:#fe2c55;transition:width .2s}.cu-pc small{color:#9a9aa6}";
+document.head.appendChild(st);
+})();
+</script>
 </body>
 </html>
