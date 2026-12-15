@@ -4423,6 +4423,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
             addChat(names[p.identity] || "Someone", ln || "joined", "sys");
           });
           LS.curLive = { hostId: st.host_id, streamId: st.id, room: roomEl, t0: Date.now() };
+          if (myId && myId !== st.host_id) { (async () => { try { const ln = await LS.profLine(myId); const me = LS.myProfile || {}; addChat(me.display_name || me.username || "You", ln || "joined", "sys"); } catch (e) { /* ignore */ } })(); }
           let liked = false;
           real.sendLike = () => {
             if (liked) return; liked = true;
