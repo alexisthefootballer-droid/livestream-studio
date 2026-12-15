@@ -20,8 +20,8 @@
   "img": "Blow%20Rudy%20Kiss.png"
  },
  "MingleDeck Universe": {
-  "src": "Live-stream%20Universe.mp4",
-  "img": "gift-cut-livestream-universe.webp"
+  "src": "gift-mingledeck-universe-v3.mp4",
+  "img": "gift-img-mingledeck-universe-v3.webp"
  },
  "Pegasus": {
   "src": "gift-pegasus-v2.mp4",
@@ -36,8 +36,8 @@
   "img": "gift-img-livestream-stars-new.png"
  },
  "Dragon Flame": {
-  "src": "gift-dragon-flame.mp4",
-  "img": "Dragon%20Flame.png"
+  "src": "gift-dragon-flame-v3.mp4",
+  "img": "gift-img-dragon-flame-v3.webp"
  },
  "Whale Diving": {
   "src": "gift-whale-diving.mp4",
@@ -279,7 +279,7 @@
   "src": "gift-royal-castle-with-couple.mp4",
   "img": "gift-img-royal-castle-with-couple-new.png"
  },
- "Royal White Castle \u2013 Gold Edition": {
+ "Royal White Castle – Gold Edition": {
   "src": "gift-royal-white-castle-gold-edition.mp4",
   "img": "gift-img-royal-white-castle-gold-edition-new.png"
  },
@@ -291,7 +291,7 @@
   "src": "gift-red-love-heart.mp4",
   "img": "gift-img-red-love-heart-new.png"
  },
- "Golden Present \u2013 Premium Edition": {
+ "Golden Present – Premium Edition": {
   "src": "gift-golden-present-premium-edition.mp4",
   "img": "gift-img-golden-present-premium-edition-new.png"
  },
@@ -352,8 +352,8 @@
   "img": "gift-img-lucky-and-luna-v2.png"
  },
  "Lucky The Kitten": {
-  "src": "gift-lucky-the-kitten-v2.mp4",
-  "img": "gift-img-lucky-the-kitten-v2.png"
+  "src": "gift-lucky-the-kitten-v3.mp4",
+  "img": "gift-img-lucky-the-kitten-v3.webp"
  },
  "Marvelous Confetti": {
   "src": "gift-marvelous-confetti-v2.mp4",
@@ -420,12 +420,12 @@
   "img": "gift-img-zeus-v2.png"
  },
  "God Of Thunder": {
-  "src": "gift-god-of-thunder-v2.mp4",
-  "img": "gift-img-god-of-thunder-v2.png"
+  "src": "gift-god-of-thunder-v3.mp4",
+  "img": "gift-img-god-of-thunder-v3.webp"
  },
  "MingleDeck Galaxy": {
-  "src": "gift-livestream-studio-universe-v2.mp4",
-  "img": "gift-img-livestream-studio-universe-v2.png"
+  "src": "gift-mingledeck-galaxy-v3.mp4",
+  "img": "gift-img-mingledeck-galaxy-v3.webp"
  },
  "Level Up Ship": {
   "src": "gift-level-up-ship-v2.mp4",
@@ -522,5 +522,73 @@
  "Yashiro": {
   "src": "gift-yashiro.mp4",
   "img": "gift-img-yashiro.webp"
+ },
+ "Mystery Firework": {
+  "src": "gift-mystery-firework.mp4",
+  "img": "gift-img-mystery-firework.webp"
+ },
+ "Animal Band": {
+  "src": "gift-animal-band.mp4",
+  "img": "gift-img-animal-band.webp"
+ },
+ "Rhythmic Bear": {
+  "src": "gift-rhythmic-bear.mp4",
+  "img": "gift-img-rhythmic-bear.webp"
+ },
+ "Meteor Shower": {
+  "src": "gift-meteor-shower.mp4",
+  "img": "gift-img-meteor-shower.webp"
+ },
+ "Your Concert": {
+  "src": "gift-your-concert.mp4",
+  "img": "gift-img-your-concert.webp"
+ },
+ "Flying Jets": {
+  "src": "gift-flying-jets.mp4",
+  "img": "gift-img-flying-jets.webp"
+ },
+ "Fiery Dragon": {
+  "src": "gift-fiery-dragon.mp4",
+  "img": "gift-img-fiery-dragon.webp"
+ },
+ "Private Jet": {
+  "src": "gift-private-jet.mp4",
+  "img": "gift-img-private-jet.webp"
+ },
+ "Phoenix": {
+  "src": "gift-phoenix.mp4",
+  "img": "gift-img-phoenix.webp"
+ },
+ "Studio Gift Box": {
+  "src": "gift-studio-gift-box.mp4",
+  "img": "gift-img-studio-gift-box.webp"
+ },
+ "Last Riff Roar": {
+  "src": "gift-last-riff-roar.mp4",
+  "img": "gift-img-last-riff-roar.webp"
+ },
+ "Fireworks": {
+  "src": "gift-fireworks.mp4",
+  "img": "gift-img-fireworks.webp"
+ },
+ "Anybody Home?": {
+  "src": "gift-anybody-home.mp4",
+  "img": "gift-img-anybody-home.webp"
+ },
+ "Racing Debut": {
+  "src": "gift-racing-debut.mp4",
+  "img": "gift-img-racing-debut.webp"
+ },
+ "Lover's Lock": {
+  "src": "gift-lover-s-lock.mp4",
+  "img": "gift-img-lover-s-lock.webp"
+ },
+ "MingleDeck Shadow Jet": {
+  "src": "gift-mingledeck-shadow-jet.mp4",
+  "img": "gift-img-mingledeck-shadow-jet.webp"
+ },
+ "MingleDeck SkyRail": {
+  "src": "gift-mingledeck-skyrail.mp4",
+  "img": "gift-img-mingledeck-skyrail.webp"
  }
 }
