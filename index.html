@@ -5453,15 +5453,26 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       } catch (e) { /* ignore */ }
     }
 
+    let cSort = "new";
     async function loadCom() {
       let vids = [];
-      try { const { data } = await sb.from("videos").select("*").order("created_at", { ascending: false }).limit(60); vids = data || []; } catch (e) { /* ignore */ }
+      const score = (v) => (v.likes_count || 0) * 3 + (v.comments_count || 0) * 2 + (v.saves_count || 0) * 2 + (v.shares_count || 0) * 2 + (v.views || 0) * 0.2;
+      try {
+        if (cSort === "pop") { const { data } = await sb.from("videos").select("*").order("likes_count", { ascending: false }).limit(60); vids = data || []; }
+        else if (cSort === "trend") {
+          const since = new Date(Date.now() - 7 * 864e5).toISOString();
+          const { data } = await sb.from("videos").select("*").gte("created_at", since).limit(100); vids = data || [];
+          if (vids.length < 6) { const { data: d2 } = await sb.from("videos").select("*").order("created_at", { ascending: false }).limit(60); vids = d2 || []; }
+        } else { const { data } = await sb.from("videos").select("*").order("created_at", { ascending: false }).limit(60); vids = data || []; }
+      } catch (e) { /* ignore */ }
       if (dead || tab !== "com") return;
       { const bl = await LS.myBlocks(true); vids = vids.filter((v) => !bl.has(v.user_id)); vids = await LS.filterVideos(vids); }
+      if (cSort === "trend") vids.sort((a, b) => score(b) - score(a));
+      const chipsHtml = `<div class="cg-chips">${[["new", "New"], ["trend", "Trending 🔥"], ["pop", "Popular"]].map((c) => `<button type="button" data-cs="${c[0]}" class="${cSort === c[0] ? "on" : ""}">${c[1]}</button>`).join("")}</div>`;
       await profs(vids.map((v) => v.user_id));
       if (dead || tab !== "com") return;
-      if (!vids.length) { scroll.innerHTML = `<div class="fy-empty"><div>No videos yet.<br><br>${LS.user ? `<a class="btn" href="#/upload-video">⬆️ Upload a video</a>` : `<a class="btn" href="#/auth">Log in</a>`}</div></div>`; return; }
-      scroll.innerHTML = `<div class="cg">${vids.map((v) => {
+      if (!vids.length) { scroll.innerHTML = chipsHtml + `<div class="fy-empty"><div>No videos yet.<br><br>${LS.user ? `<a class="btn" href="#/upload-video">⬆️ Upload a video</a>` : `<a class="btn" href="#/auth">Log in</a>`}</div></div>`; return; }
+      scroll.innerHTML = chipsHtml + `<div class="cg">${vids.map((v) => {
         const pr = P[v.user_id] || {};
         const media = v.thumb_path ? `<img loading="lazy" alt="" src="${esc(vurl(v.thumb_path))}">` : `<video muted playsinline preload="metadata" src="${esc(vurl(v.video_path))}#t=0.5"></video>`;
         return `<button type="button" class="cg-c" data-vid="${v.id}">${media}<span class="cg-pl">▶</span>${v.caption ? `<div class="cg-cap">${esc(v.caption)}</div>` : ""}<div class="cg-meta"><span class="av">${LS.photo(pr, 22)}</span><span class="nm">${esc(pr.display_name || pr.username || "user")}</span><span>♡ ${fmtN(v.likes_count)}</span></div></button>`;
@@ -5473,6 +5484,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         else if (m && m.tagName === "IMG") m.src = vurl(tp);
       });
       scroll.onclick = (e) => {
+        const cs = e.target.closest("[data-cs]");
+        if (cs) { if (cs.dataset.cs !== cSort) { cSort = cs.dataset.cs; load(); } return; }
         const c = e.target.closest("[data-vid]");
         if (!c) return;
         startVid = c.dataset.vid; tab = "fy"; setTabs(); load();
@@ -14845,5 +14858,6 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)mark
 </style>
 <style id="tt-edcap1">.vp-ed{background:none;border:0;font-size:24px;margin-top:10px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}</style>
 <style id="tt-cw1">.vp-cw{background:none;border:0;font-size:24px;margin-top:10px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.cw-o{display:block;width:100%;text-align:left;background:#2a2a2e;color:#fff;border:0;border-radius:12px;padding:14px 16px;margin:0 0 8px;font-size:15px}.cw-o.on{outline:2px solid #ff2d55}</style>
+<style id="tt-cats1">.cg-chips{display:flex;gap:8px;padding:6px 8px 4px;position:sticky;top:0;z-index:2;background:#0b0b0f}.cg-chips button{background:#222228;color:#cfcfd6;border:0;border-radius:16px;padding:7px 14px;font-size:14px;font-weight:600}.cg-chips button.on{background:#fff;color:#000}</style>
 </body>
 </html>
