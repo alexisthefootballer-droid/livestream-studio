@@ -4861,7 +4861,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       ${v.kind === "photo" ? `<img class="vp-photo" src="${esc(url(v.video_path))}" alt="">` : `<video src="${esc(url(v.video_path))}" ${v.thumb_path ? `poster="${esc(url(v.thumb_path))}"` : ""} autoplay loop playsinline controls></video>`}
       <div class="vp-side">
         <button class="vp-like" aria-label="Like">♥</button><small class="vp-lc">${fmtN(v.likes_count)}</small>
-        ${mine ? `<button class="vp-ed" aria-label="Edit caption">✏️</button><button class="vp-del" aria-label="Delete">🗑</button>` : ""}
+        ${mine ? `<button class="vp-ed" aria-label="Edit caption">✏️</button><button class="vp-cw" aria-label="Who can comment">💬</button><button class="vp-del" aria-label="Delete">🗑</button>` : ""}
         ${mine ? "" : `<button class="vp-mr" aria-label="More">⋯</button>`}
       </div>
       <div class="vp-info"><small>👁 ${fmtN(v.views)} views</small><p>${esc(v.caption || "")}</p></div>`;
@@ -4904,6 +4904,24 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       v.caption = t;
       const p = $(".vp-info p", box); if (p) p.textContent = t;
       if (onChange) onChange(false);
+    });
+    const cw = $(".vp-cw", box);
+    if (cw) cw.addEventListener("click", () => {
+      const opts = [[null, "Use my account setting"], ["everyone", "Everyone"], ["friends", "Friends only"], ["none", "No one (comments off)"]];
+      const sh = document.createElement("div");
+      sh.className = "cm-bg";
+      sh.style.zIndex = 100000;
+      sh.innerHTML = `<div class="cm"><div class="cm-h"><b>Who can comment on this video</b><button type="button" class="cm-x" aria-label="Close">✕</button></div><div class="cm-list">${opts.map((o) => `<button type="button" class="cw-o${(v.comments_who || null) === o[0] ? " on" : ""}" data-w="${o[0] || ""}">${o[1]}${(v.comments_who || null) === o[0] ? " ✓" : ""}</button>`).join("")}<div class="cm-msg" id="cwm"></div></div></div>`;
+      document.body.appendChild(sh);
+      sh.addEventListener("click", async (e) => {
+        if (e.target === sh || e.target.closest(".cm-x")) { sh.remove(); return; }
+        const b = e.target.closest("[data-w]");
+        if (!b) return;
+        const w = b.dataset.w || null;
+        const { error } = await sb.rpc("set_video_comments_who", { p_video: v.id, p_who: w });
+        if (error) { $("#cwm", sh).textContent = "Could not save. Try again."; return; }
+        v.comments_who = w; sh.remove();
+      });
     });
     const del = $(".vp-del", box);
     if (del) del.addEventListener("click", async () => {
@@ -14826,5 +14844,6 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)mark
 .cm-rb button{background:none;border:0;color:#cfcfd6;font-size:14px}
 </style>
 <style id="tt-edcap1">.vp-ed{background:none;border:0;font-size:24px;margin-top:10px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}</style>
+<style id="tt-cw1">.vp-cw{background:none;border:0;font-size:24px;margin-top:10px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.cw-o{display:block;width:100%;text-align:left;background:#2a2a2e;color:#fff;border:0;border-radius:12px;padding:14px 16px;margin:0 0 8px;font-size:15px}.cw-o.on{outline:2px solid #ff2d55}</style>
 </body>
 </html>
