@@ -14387,7 +14387,7 @@ async function savePrefs(patch){
  var r=await sb.from("notif_prefs").upsert(next,{onConflict:"user_id"});
  if(r&&r.error)return false;prefs=next;return true}
 function setBadge(){try{if(navigator.setAppBadge){unread>0?navigator.setAppBadge(unread):navigator.clearAppBadge()}}catch(e){}tabDot()}
-function tabDot(){var b=document.querySelector('#tabs [data-t="activity"]');if(!b)return;var d=b.querySelector(".nt-tdot");if(unread>0){if(!d){d=document.createElement("i");d.className="nt-tdot";b.appendChild(d)}d.textContent=unread>99?"99+":unread}else if(d)d.remove()}
+function tabDot(){var b=document.querySelector('#tabs [data-t="activity"]');if(!b)return;var d=b.querySelector(".nt-tdot");if(unread>0){var tx=unread>99?"99+":String(unread);if(!d){d=document.createElement("i");d.className="nt-tdot";b.appendChild(d)}if(d.textContent!==tx)d.textContent=tx}else if(d)d.remove()}
 async function refreshUnread(){if(!uid())return;try{var r=await sb.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",uid()).is("read_at",null);if(r&&typeof r.count==="number"){unread=r.count;setBadge()}}catch(e){}}
 async function markRead(ids){try{await sb.rpc("notif_mark_read",{p_ids:ids})}catch(e){}refreshUnread()}
 /* push */
@@ -14462,11 +14462,15 @@ function menu(n){
   else if(k==="mc"){var c=(p.muted_convos||[]).concat([n.convo]);await savePrefs({muted_convos:Array.from(new Set(c))});toast("Conversation muted")}
   else if(k==="del"){await sb.from("notifications").delete().eq("id",n.id);rows=rows.filter(function(r){return r.id!==n.id});draw();refreshUnread()}})}
 var busy=false;
+var ntT=0;
 new MutationObserver(function(){
+ if(ntT)return;ntT=setTimeout(function(){ntT=0;ntCheck()},120)
+}).observe(document.body,{childList:true,subtree:true});
+function ntCheck(){
  tabDot();
  var on=document.querySelector('#tabs [data-t="activity"].on'),list=document.getElementById("list");
  if(on&&list&&!list.querySelector("#ntRoot")&&!busy){busy=true;shell(list);fill().then(function(){busy=false},function(){busy=false})}
-}).observe(document.body,{childList:true,subtree:true});
+}
 /* settings */
 var pad=function(n){return(n<10?"0":"")+n};
 var m2t=function(m){return pad(Math.floor(m/60))+":"+pad(m%60)};
