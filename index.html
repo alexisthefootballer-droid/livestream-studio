@@ -14337,5 +14337,202 @@ html body .room .room-bottom:not(.typing) > #emoBtn svg{opacity:1 !important}
 html body .room .room-bottom:not(.typing) > #emoBtn svg path,html body .room .room-bottom:not(.typing) > #emoBtn svg circle{stroke:#fff !important}
 html body .room .room-bottom:not(.typing) > #emoBtn svg circle[fill="#111"]{fill:#fff !important}
 </style>
+<style id="tt-nt1">
+.nt-hd{display:flex;gap:8px;padding:10px 14px}.nt-hd button{flex:1;background:#1f1f22;color:#fff;border:0;border-radius:20px;padding:10px 8px;font-size:14px;font-weight:600}
+.nt-empty{padding:40px 24px;text-align:center;color:#9a9aa3;line-height:1.5}
+.nt-it{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #1f1f22;position:relative}.nt-it.un{background:rgba(254,44,85,.08)}
+.nt-ic{width:42px;height:42px;border-radius:50%;background:#26262b;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.nt-tx{flex:1;min-width:0}.nt-tx b,.nt-tx small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nt-tx small{color:#9a9aa3;margin-top:2px}
+.nt-rt{text-align:right;color:#9a9aa3;font-size:12px}.nt-d{display:block;width:9px;height:9px;border-radius:50%;background:#fe2c55;margin:6px 0 0 auto}
+.nt-more{background:none;border:0;color:#9a9aa3;font-size:22px;padding:4px 6px}
+.nt-tdot{display:inline-block;font-style:normal;background:#fe2c55;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.nt-bn{position:fixed;top:10px;left:10px;right:10px;z-index:600;background:#25252b;color:#fff;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.nt-bn b,.nt-bn small{display:block}.nt-bn small{color:#b5b5be;max-height:2.6em;overflow:hidden}.nt-bn>div{min-width:0}
+.nt-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:20px;z-index:700;font-size:14px}
+.nt-sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:650;display:flex;align-items:flex-end}
+.nt-sheet{width:100%;background:#1b1b20;border-radius:18px 18px 0 0;padding:8px 0 20px}.nt-sheet button{display:block;width:100%;background:none;border:0;color:#fff;font-size:17px;padding:15px;text-align:center}
+.nt-ov{position:fixed;inset:0;background:#000;color:#fff;z-index:400;overflow:auto}
+.nt-top{display:flex;align-items:center;padding:8px 10px}.nt-top button{background:none;border:0;color:#fff;font-size:26px;padding:6px 10px}.nt-top div{flex:1;text-align:center;font-weight:700;font-size:18px;margin-right:44px}
+.nt-bd{padding-bottom:50px}.nt-s{font-size:14px;color:#9a9aa3;margin:22px 20px 8px;font-weight:600}.nt-card{background:#1f1f22;border-radius:16px;margin:0 14px;overflow:hidden}
+.nt-sw{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #2a2a2e}.nt-sw>div{flex:1}.nt-sw b{display:block;font-weight:500}.nt-sw small{display:block;color:#9a9aa3;margin-top:2px}
+.nt-note{color:#c9c9d1;line-height:1.45}.nt-note.ok{color:#5ad17a}
+.nt-big{width:100%;background:#fe2c55;color:#fff;border:0;border-radius:24px;padding:14px;font-size:16px;font-weight:700}
+.nt-tm{display:flex;gap:16px;padding:12px 16px}.nt-tm label{flex:1;color:#9a9aa3;font-size:13px}.nt-tm input{display:block;width:100%;margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:10px;padding:8px}
+.nt-mu{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #2a2a2e}.nt-mu span{flex:1}.nt-mu button{background:#2b2b30;color:#fff;border:0;border-radius:16px;padding:7px 14px}
+.nt-ask{position:fixed;left:10px;right:10px;bottom:76px;z-index:600;background:#25252b;color:#fff;border-radius:16px;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.nt-ask>div{flex:1 1 100%}.nt-ask b,.nt-ask small{display:block}.nt-ask small{color:#b5b5be}
+.nt-ask button{flex:1;background:#fe2c55;color:#fff;border:0;border-radius:20px;padding:10px;font-weight:700}.nt-ask button.alt{background:#35353b}
+</style>
+<script id="tt-nt1js">
+(function(){
+if(window.__nt1)return;window.__nt1=1;
+var LS=window.LS;if(!LS||!LS.sb)return;
+var sb=LS.sb,esc=LS.esc;
+var VAPID="BOcb8227JYoHcL78Jxx_Jbuu3cQuh1KZORmgHpRFOA4N__LndaClIM2vtvXHkpx7mP98vtWPPN-9lxGF28VxH9c";
+var CATS=[["messages","Messages","Private messages"],["groups","Group messages","Messages in your groups"],["mentions","Mentions","When someone @mentions you"],["followers","New followers","When someone follows you"],["requests","Follow requests","Requests to follow your private account"],["likes","Likes","Likes on your videos"],["comments","Comments","Comments on your videos"],["invites","LIVE invitations","Guest and co-host invitations"],["gifts","Gifts received","Gifts sent to you on LIVE"],["earnings","Earnings","Withdrawal updates"],["performance","Video performance","Views and likes milestones"],["announce","Announcements","Important account news"]];
+var ICON={messages:"\u{1F4AC}",groups:"\u{1F465}",mentions:"@",followers:"\u{1F464}",requests:"\u{1F64B}",likes:"❤️",comments:"\u{1F4AC}",live:"\u{1F534}",invites:"\u{1FAC2}",gifts:"\u{1F381}",earnings:"\u{1F4B0}",performance:"\u{1F4C8}",announce:"\u{1F4E3}"};
+var uid=function(){return LS.user&&LS.user.id||null};
+function toast(t){var d=document.createElement("div");d.className="nt-toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2400)}
+function ago(t){var m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/60000));return m<1?"now":m<60?m+"m":m<1440?Math.round(m/60)+"h":Math.round(m/1440)+"d"}
+var prefs=null,prefsUid=null,unread=0;
+var DEF=function(){return{cats:{},quiet_on:false,quiet_start:1320,quiet_end:420,sound:true,vibrate:true,previews:false,live_alerts:true,muted_users:[],muted_convos:[]}};
+async function getPrefs(force){
+ if(!uid())return DEF();
+ if(prefs&&prefsUid===uid()&&!force)return prefs;
+ var row=null;try{var r=await sb.from("notif_prefs").select("*").eq("user_id",uid()).maybeSingle();row=r&&r.data}catch(e){}
+ prefs=Object.assign(DEF(),row||{});prefsUid=uid();return prefs}
+async function savePrefs(patch){
+ if(!uid())return false;var cur=await getPrefs();
+ var next=Object.assign({},cur,patch,{user_id:uid(),tz_offset:-new Date().getTimezoneOffset(),updated_at:new Date().toISOString()});
+ var r=await sb.from("notif_prefs").upsert(next,{onConflict:"user_id"});
+ if(r&&r.error)return false;prefs=next;return true}
+function setBadge(){try{if(navigator.setAppBadge){unread>0?navigator.setAppBadge(unread):navigator.clearAppBadge()}}catch(e){}tabDot()}
+function tabDot(){var b=document.querySelector('#tabs [data-t="activity"]');if(!b)return;var d=b.querySelector(".nt-tdot");if(unread>0){if(!d){d=document.createElement("i");d.className="nt-tdot";b.appendChild(d)}d.textContent=unread>99?"99+":unread}else if(d)d.remove()}
+async function refreshUnread(){if(!uid())return;try{var r=await sb.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",uid()).is("read_at",null);if(r&&typeof r.count==="number"){unread=r.count;setBadge()}}catch(e){}}
+async function markRead(ids){try{await sb.rpc("notif_mark_read",{p_ids:ids})}catch(e){}refreshUnread()}
+/* push */
+function b64(s){var p="=".repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,"+").replace(/_/g,"/"),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches));
+function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+async function ensurePush(){
+ try{
+  if(!uid()||!pushSupported()||Notification.permission!=="granted")return false;
+  var reg=await navigator.serviceWorker.ready;
+  var s=await reg.pushManager.getSubscription();
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+  var j=s.toJSON();
+  var r=await sb.rpc("push_register",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});
+  return !(r&&r.error)
+ }catch(e){return false}}
+/* in-app banner */
+function banner(n){var o=document.getElementById("ntBanner");if(o)o.remove();var b=document.createElement("div");b.id="ntBanner";b.className="nt-bn";
+ b.innerHTML='<span class="nt-ic">'+(ICON[n.category]||"\u{1F514}")+'</span><div><b>'+esc(n.title)+'</b><small>'+esc(n.body||"")+'</small></div>';
+ b.onclick=function(){b.remove();openItem(n)};document.body.appendChild(b);setTimeout(function(){b.remove()},4500)}
+function openItem(n){markRead([n.id]);n.read_at=n.read_at||new Date().toISOString();if(n.route&&n.route!=="#/")location.hash=n.route}
+var sub=null,subUid=null;
+function resub(){var u=uid();if(u===subUid)return;if(sub){try{sb.removeChannel(sub)}catch(e){}sub=null}subUid=u;
+ if(!u){unread=0;setBadge();return}
+ refreshUnread();ensurePush();
+ sub=sb.channel("nt-"+u).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+u},function(p){onNew(p.new)}).subscribe()}
+async function onNew(n){
+ if(!n)return;
+ if(n.route&&location.hash===n.route&&!document.hidden){markRead([n.id]);return}
+ unread++;setBadge();
+ var p=await getPrefs();
+ if(!document.hidden){if(p.vibrate!==false&&navigator.vibrate){try{navigator.vibrate(60)}catch(e){}}
+  if(n.type!=="live")banner(n)}
+ if(document.getElementById("ntRoot"))fill()}
+setInterval(resub,3000);resub();
+setInterval(refreshUnread,60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshUnread()});
+/* activity screen */
+var rows=[];
+function shell(list){
+ list.innerHTML='<div id="ntRoot"><div class="nt-hd"><button id="ntSet">⚙️ Notification settings</button><button id="ntAll">Mark all read</button></div><div id="ntItems" class="nt-empty">Loading…</div></div>';
+ list.querySelector("#ntSet").onclick=function(){LS.openNotifSetting()};
+ list.querySelector("#ntAll").onclick=async function(){await markRead(null);rows.forEach(function(r){r.read_at=r.read_at||"x"});draw()};
+ list.querySelector("#ntItems").addEventListener("click",function(e){
+  var el=e.target.closest("[data-i]");if(!el)return;var n=rows[+el.dataset.i];if(!n)return;
+  if(e.target.closest(".nt-more"))menu(n);else openItem(n),draw()})}
+async function fill(){
+ var items=document.getElementById("ntItems");if(!items)return;
+ if(!uid()){items.innerHTML='Log in to see your notifications.<br><br><a class="btn" href="#/auth">Log in</a>';return}
+ var r;try{r=await sb.from("notifications").select("*").eq("user_id",uid()).order("created_at",{ascending:false}).limit(60)}catch(e){r=null}
+ if(!document.getElementById("ntItems"))return;
+ rows=(r&&r.data)||[];draw()}
+function draw(){
+ var items=document.getElementById("ntItems");if(!items)return;
+ if(!rows.length){items.className="nt-empty";items.innerHTML="No notifications yet.<br>Messages, followers, likes, gifts and LIVE alerts will show up here.";return}
+ items.className="";
+ items.innerHTML=rows.map(function(n,i){return'<div class="nt-it'+(n.read_at?"":" un")+'" data-i="'+i+'"><span class="nt-ic">'+(ICON[n.category]||"\u{1F514}")+'</span><div class="nt-tx"><b>'+esc(n.title)+'</b><small>'+esc(n.body||"")+'</small></div><div class="nt-rt"><small>'+ago(n.created_at)+'</small>'+(n.read_at?"":'<i class="nt-d"></i>')+'</div><button class="nt-more" aria-label="More">⋯</button></div>'}).join("")}
+function menu(n){
+ var ov=document.createElement("div");ov.className="nt-sheetbg";
+ var b=[["read","Mark as read"]];
+ if(n.actor_id)b.push(["mu","Mute this person"]);
+ if(n.convo)b.push(["mc","Mute this conversation"]);
+ b.push(["del","Delete"]);b.push(["x","Cancel"]);
+ ov.innerHTML='<div class="nt-sheet">'+b.map(function(x){return'<button data-a="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
+ document.body.appendChild(ov);
+ ov.addEventListener("click",async function(e){
+  var a=e.target.closest("[data-a]");if(!a&&e.target!==ov)return;var k=a?a.dataset.a:"x";ov.remove();
+  var p=await getPrefs();
+  if(k==="read"){await markRead([n.id]);n.read_at="x";draw()}
+  else if(k==="mu"){var l=(p.muted_users||[]).concat([n.actor_id]);await savePrefs({muted_users:Array.from(new Set(l))});toast("Muted. You won't get alerts from this person.")}
+  else if(k==="mc"){var c=(p.muted_convos||[]).concat([n.convo]);await savePrefs({muted_convos:Array.from(new Set(c))});toast("Conversation muted")}
+  else if(k==="del"){await sb.from("notifications").delete().eq("id",n.id);rows=rows.filter(function(r){return r.id!==n.id});draw();refreshUnread()}})}
+var busy=false;
+new MutationObserver(function(){
+ tabDot();
+ var on=document.querySelector('#tabs [data-t="activity"].on'),list=document.getElementById("list");
+ if(on&&list&&!list.querySelector("#ntRoot")&&!busy){busy=true;shell(list);fill().then(function(){busy=false},function(){busy=false})}
+}).observe(document.body,{childList:true,subtree:true});
+/* settings */
+var pad=function(n){return(n<10?"0":"")+n};
+var m2t=function(m){return pad(Math.floor(m/60))+":"+pad(m%60)};
+var t2m=function(v){var a=(v||"0:0").split(":");return (+a[0])*60+(+a[1])};
+LS.openNotifSetting=async function(){
+ var ov=document.createElement("div");ov.className="nt-ov";
+ ov.innerHTML='<div class="nt-top"><button id="ntBk" aria-label="Back">←</button><div>Notifications</div></div><div id="ntBd" class="nt-bd"><div class="nt-empty">Loading…</div></div>';
+ document.body.appendChild(ov);ov.querySelector("#ntBk").onclick=function(){ov.remove()};
+ var p=await getPrefs(true),s={};try{s=await LS.getSettings(true)}catch(e){}
+ var bd=ov.querySelector("#ntBd");
+ var perm=pushSupported()?Notification.permission:"none";
+ var pushHtml;
+ if(!uid())pushHtml='<div class="nt-note">Log in to manage notifications.</div>';
+ else if(perm==="granted")pushHtml='<div class="nt-note ok">✅ Push notifications are on for this device.</div>';
+ else if(perm==="denied")pushHtml='<div class="nt-note">Notifications are blocked. Open your browser or phone settings for this site and allow notifications.</div>';
+ else if(perm==="default")pushHtml='<button class="nt-big" id="ntEn">Turn on push notifications</button>';
+ else if(IOS&&!STANDALONE)pushHtml='<div class="nt-note">On iPhone: tap the Share button, choose <b>Add to Home Screen</b>, then open MingleDeck from the new icon and come back here to turn push on.</div>';
+ else pushHtml='<div class="nt-note">This browser cannot receive push notifications.</div>';
+ var live=(s.notif_live!==false)&&(p.live_alerts!==false);
+ var sw=function(id,t,sm,on){return'<label class="nt-sw"><div><b>'+t+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</div><input type="checkbox" class="switch" id="'+id+'"'+(on?" checked":"")+'></label>'};
+ bd.innerHTML='<div class="nt-s">Push on this device</div><div class="nt-card" style="padding:14px">'+pushHtml+'</div>'
+ +'<div class="nt-s">What to notify me about</div><div class="nt-card">'+sw("nt_live","LIVE alerts","When someone you follow goes LIVE",live)+CATS.map(function(c){return sw("nc_"+c[0],c[1],c[2],(p.cats||{})[c[0]]!==false)}).join("")+'</div>'
+ +'<div class="nt-s">Sound and privacy</div><div class="nt-card">'+sw("nt_sound","Sound","Play a sound with alerts",p.sound!==false)+sw("nt_vib","Vibration","Vibrate with alerts",p.vibrate!==false)+sw("nt_prev","Show message previews","Off: lock screens only say New message",!!p.previews)+'</div>'
+ +'<div class="nt-s">Quiet hours</div><div class="nt-card">'+sw("nt_q","Pause push alerts","No push sounds during these hours",!!p.quiet_on)+'<div class="nt-tm"><label>From <input type="time" id="nt_qs" value="'+m2t(p.quiet_start)+'"></label><label>To <input type="time" id="nt_qe" value="'+m2t(p.quiet_end)+'"></label></div></div>'
+ +'<div class="nt-s">Muted</div><div class="nt-card" id="ntMuted"><div class="nt-empty" style="padding:16px">Loading…</div></div>';
+ var en=bd.querySelector("#ntEn");
+ if(en)en.onclick=async function(){var r=await Notification.requestPermission();if(r==="granted"){var ok=await ensurePush();toast(ok?"Push notifications are on":"Allowed, but could not finish setup. Try again.");ov.remove();LS.openNotifSetting()}else toast("Notifications were not allowed")};
+ var save=async function(patch,msg){var ok=await savePrefs(patch);toast(ok?(msg||"Saved"):"Could not save. Try again.");return ok};
+ bd.querySelector("#nt_live").onchange=async function(e){var v=e.target.checked;try{await LS.saveSettings({notif_live:v})}catch(x){}if(!await save({live_alerts:v},v?"LIVE alerts on":"LIVE alerts off"))e.target.checked=!v};
+ CATS.forEach(function(c){bd.querySelector("#nc_"+c[0]).onchange=async function(e){var cats=Object.assign({},p.cats||{});cats[c[0]]=e.target.checked;p.cats=cats;if(!await save({cats:cats}))e.target.checked=!e.target.checked}});
+ [["nt_sound","sound"],["nt_vib","vibrate"],["nt_prev","previews"],["nt_q","quiet_on"]].forEach(function(x){bd.querySelector("#"+x[0]).onchange=async function(e){var o={};o[x[1]]=e.target.checked;p[x[1]]=e.target.checked;if(!await save(o))e.target.checked=!e.target.checked}});
+ ["nt_qs","nt_qe"].forEach(function(id){bd.querySelector("#"+id).onchange=function(){save({quiet_start:t2m(bd.querySelector("#nt_qs").value),quiet_end:t2m(bd.querySelector("#nt_qe").value)})}});
+ var mb=bd.querySelector("#ntMuted");
+ try{
+  var mu=p.muted_users||[],mc=p.muted_convos||[],items=[];
+  var pr=mu.length?(await sb.from("profiles").select("id,username,display_name").in("id",mu)).data||[]:[];
+  mu.forEach(function(id){var q=pr.find(function(x){return x.id===id});items.push({k:"u",v:id,t:"\u{1F464} "+(q?(q.display_name||q.username):"Someone")})});
+  var dmIds=mc.filter(function(c){return c.indexOf("dm:")===0}).map(function(c){return c.slice(3)});
+  var gIds=mc.filter(function(c){return c.indexOf("group:")===0}).map(function(c){return c.slice(6)});
+  var dp=dmIds.length?(await sb.from("profiles").select("id,username,display_name").in("id",dmIds)).data||[]:[];
+  var gp=gIds.length?(await sb.from("chat_groups").select("id,name").in("id",gIds)).data||[]:[];
+  mc.forEach(function(c){var t="Chat";if(c.indexOf("dm:")===0){var q=dp.find(function(x){return x.id===c.slice(3)});t="\u{1F4AC} "+(q?(q.display_name||q.username):"Chat")}else{var g=gp.find(function(x){return x.id===c.slice(6)});t="\u{1F465} "+(g?g.name:"Group")}items.push({k:"c",v:c,t:t})});
+  mb.innerHTML=items.length?items.map(function(x,i){return'<div class="nt-mu"><span>'+esc(x.t)+'</span><button data-i="'+i+'">Unmute</button></div>'}).join(""):'<div class="nt-empty" style="padding:16px">No muted people or chats.<br>Use ⋯ on a notification to mute.</div>';
+  mb.onclick=async function(e){var b=e.target.closest("[data-i]");if(!b)return;var x=items[+b.dataset.i];var o={};if(x.k==="u"){p.muted_users=(p.muted_users||[]).filter(function(i){return i!==x.v});o.muted_users=p.muted_users}else{p.muted_convos=(p.muted_convos||[]).filter(function(i){return i!==x.v});o.muted_convos=p.muted_convos}if(await savePrefs(o)){b.parentNode.remove();toast("Unmuted")}}
+ }catch(e){mb.innerHTML='<div class="nt-empty" style="padding:16px">Could not load.</div>'}
+};
+/* tap on a push notification / deep link to a video */
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.type==="nav"&&d.route){location.hash=d.route}});
+async function videoRoute(){
+ var m=location.hash.match(/^#\/video\/([0-9a-f-]{36})/i);if(!m)return;var id=m[1];
+ location.replace(location.pathname+location.search+"#/");
+ try{var r=await sb.from("videos").select("*").eq("id",id).maybeSingle();var v=r&&r.data;
+  if(v&&LS.openPlayer)LS.openPlayer(v,!!(LS.user&&v.user_id===LS.user.id),function(){});else toast("This video is no longer available.")}catch(e){toast("Could not open the video.")}}
+window.addEventListener("hashchange",videoRoute);setTimeout(videoRoute,800);
+/* ask once to turn on push */
+setTimeout(function(){
+ try{
+  if(!uid()||!pushSupported()||Notification.permission!=="default"||localStorage.getItem("nt.ask"))return;
+  var b=document.createElement("div");b.className="nt-ask";
+  b.innerHTML='<div><b>Turn on notifications</b><small>Don’t miss messages, gifts and LIVEs.</small></div><button id="ntYes">Turn on</button><button id="ntNo" class="alt">Not now</button>';
+  document.body.appendChild(b);
+  b.querySelector("#ntNo").onclick=function(){try{localStorage.setItem("nt.ask","1")}catch(e){}b.remove()};
+  b.querySelector("#ntYes").onclick=async function(){b.remove();try{localStorage.setItem("nt.ask","1")}catch(e){}var r=await Notification.requestPermission();if(r==="granted"){await ensurePush();toast("Push notifications are on")}}
+ }catch(e){}
+},15000);
+})();
+</script>
 </body>
 </html>
