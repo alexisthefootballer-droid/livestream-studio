@@ -14528,7 +14528,7 @@ window.addEventListener("hashchange",videoRoute);setTimeout(videoRoute,800);
 /* ask once to turn on push */
 setTimeout(function(){
  try{
-  if(!uid()||!pushSupported()||Notification.permission!=="default"||localStorage.getItem("nt.ask"))return;
+  if(!uid()||!pushSupported()||Notification.permission!=="default"||localStorage.getItem("nt.ask")||document.getElementById("ntInstall"))return;
   var b=document.createElement("div");b.className="nt-ask";
   b.innerHTML='<div><b>Turn on notifications</b><small>Don’t miss messages, gifts and LIVEs.</small></div><button id="ntYes">Turn on</button><button id="ntNo" class="alt">Not now</button>';
   document.body.appendChild(b);
@@ -14569,6 +14569,50 @@ document.addEventListener("click",function(e){
   },80);
  }catch(x){}
 },true);
+})();
+</script>
+
+<style id="tt-install1">
+.ins-card{position:fixed;left:10px;right:10px;bottom:84px;z-index:600;background:#25252b;color:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.55);display:flex;gap:12px;align-items:flex-start}
+.ins-card img{width:46px;height:46px;border-radius:11px;flex:none}
+.ins-card .t{flex:1;min-width:0}.ins-card b{display:block;font-size:16px}.ins-card p{margin:4px 0 10px;color:#c9c9d1;font-size:14px;line-height:1.4}
+.ins-card ol{margin:4px 0 10px;padding-left:18px;color:#c9c9d1;font-size:14px;line-height:1.5}
+.ins-row{display:flex;gap:8px}.ins-row button{flex:1;border:0;border-radius:20px;padding:10px;font-weight:700;font-size:14px;background:#fe2c55;color:#fff}.ins-row button.alt{background:#35353b}
+</style>
+<script id="tt-install1js">
+(function(){
+if(window.__ins1)return;window.__ins1=1;
+var ua=navigator.userAgent||"";
+var IOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var ANDROID=/Android/i.test(ua);
+if(!IOS&&!ANDROID)return;
+var standalone=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||(document.referrer||"").indexOf("android-app://")===0);
+var webview=/; wv\)/.test(ua)||(IOS&&!/Safari/.test(ua)&&!/CriOS|FxiOS/.test(ua));
+if(standalone||webview)return;
+try{var d=+localStorage.getItem("inst.dis")||0;if(Date.now()-d<7*864e5)return;if(localStorage.getItem("inst.done"))return}catch(e){}
+var deferred=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e});
+window.addEventListener("appinstalled",function(){try{localStorage.setItem("inst.done","1")}catch(e){}var c=document.getElementById("ntInstall");if(c)c.remove()});
+var tries=0;
+function show(){
+ if(document.getElementById("ntInstall"))return;
+ if(/^#\/live\//.test(location.hash)||/^#\/auth/.test(location.hash)){if(++tries<6)setTimeout(show,15000);return}
+ var c=document.createElement("div");c.id="ntInstall";c.className="ins-card";
+ var body,btns;
+ if(IOS){
+  if(/CriOS|FxiOS/.test(ua)){body='<p>To install on iPhone, open this page in <b style="display:inline">Safari</b>, then tap Share and <b style="display:inline">Add to Home Screen</b>.</p>';btns='<button class="alt" id="insNo">Got it</button>'}
+  else{body='<ol><li>Tap the <b style="display:inline">Share</b> button (square with an arrow) at the bottom of Safari.</li><li>Tap <b style="display:inline">Add to Home Screen</b>, then <b style="display:inline">Add</b>.</li></ol>';btns='<button class="alt" id="insNo">Got it</button>'}
+ }else{
+  if(deferred){body='<p>Add MingleDeck to your home screen and open it like a normal app.</p>';btns='<button id="insYes">Install</button><button class="alt" id="insNo">Not now</button>'}
+  else{body='<ol><li>Tap the <b style="display:inline">⋮</b> menu at the top right of Chrome.</li><li>Tap <b style="display:inline">Install app</b> or <b style="display:inline">Add to Home screen</b>.</li></ol>';btns='<button class="alt" id="insNo">Got it</button>'}
+ }
+ c.innerHTML='<img src="/icon-192.png" alt=""><div class="t"><b>Install MingleDeck</b>'+body+'<div class="ins-row">'+btns+'</div></div>';
+ document.body.appendChild(c);
+ var no=c.querySelector("#insNo");if(no)no.onclick=function(){try{localStorage.setItem("inst.dis",String(Date.now()))}catch(e){}c.remove()};
+ var yes=c.querySelector("#insYes");
+ if(yes)yes.onclick=async function(){try{deferred.prompt();var r=await deferred.userChoice;if(r&&r.outcome==="accepted")localStorage.setItem("inst.done","1");else localStorage.setItem("inst.dis",String(Date.now()))}catch(e){}c.remove()};
+}
+setTimeout(show,9000);
 })();
 </script>
 </body>
