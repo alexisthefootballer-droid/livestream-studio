@@ -14649,7 +14649,7 @@ var ov=null,tab="overview",sub="open",cfg={};
 var TABS=[["overview","Overview"],["reports","Reports"],["live","Live now"],["users","Users"],["support","Support"],["log","Log"]];
 async function openAdmin(){
  if(ov)return;
- if(!(await checkAdmin())){toast("Admins only");if(location.hash==="#/admin")location.hash="#/";return}
+ if(!(await checkAdmin())){toast("Admins only");return}
  ov=document.createElement("div");ov.className="ad-ov";
  ov.innerHTML='<div class="ad-top"><button id="adBk" aria-label="Back">←</button><div>Admin dashboard</div></div><div class="ad-tabs" id="adTabs"></div><div class="ad-bd" id="adBd"></div>';
  document.body.appendChild(ov);
@@ -14657,7 +14657,7 @@ async function openAdmin(){
  ov.querySelector("#adTabs").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;sub="open";draw()};
  ov.querySelector("#adBd").onclick=onClick;
  draw()}
-function closeAdmin(){if(ov){ov.remove();ov=null}if(location.hash==="#/admin")location.hash="#/"}
+function closeAdmin(){if(ov){ov.remove();ov=null}}
 function tabsDraw(){ov.querySelector("#adTabs").innerHTML=TABS.map(function(t){return'<button data-t="'+t[0]+'" class="'+(t[0]===tab?"on":"")+'">'+t[1]+'</button>'}).join("")}
 async function draw(){
  if(!ov)return;tabsDraw();var bd=ov.querySelector("#adBd");bd.innerHTML='<div class="ad-empty">Loading…</div>';
@@ -14728,7 +14728,7 @@ async function onClick(e){
   else if(a==="reply"){var t=ov.querySelector("#adR"+b.dataset.id).value.trim();if(t.length<2){toast("Write a reply first");b.disabled=false;return}await R("admin_reply_ticket",{p_id:+b.dataset.id,p_reply:t});toast("Reply sent")}
   draw()
  }catch(err){b.disabled=false;toast("Could not do that. "+(err&&err.message?err.message.slice(0,60):""))}}
-function route(){if(location.hash==="#/admin")openAdmin();else if(ov&&!document.getElementById("adBd"))ov=null}
+function route(e){var u=(e&&e.newURL)||location.href;if(/#\/admin$/.test(u))openAdmin();else if(ov&&!document.getElementById("adBd"))ov=null}
 window.addEventListener("hashchange",route);setTimeout(route,900);
 LS.openAdmin=openAdmin;
 var t=0;
@@ -14740,7 +14740,7 @@ new MutationObserver(function(){if(t)return;t=setTimeout(async function(){t=0;
   var first=document.querySelector(".sp .sp-s");if(!first||document.getElementById("adRow"))return;
   var w=document.createElement("div");w.innerHTML='<div class="sp-s">Admin</div><div class="sp-card"><button id="adRow" class="ad-row">\u{1F6E1}️ <b>Admin dashboard</b><i>›</i></button></div>';
   while(w.firstChild)first.parentNode.insertBefore(w.firstChild,first);
-  document.getElementById("adRow").onclick=function(){location.hash="#/admin"}
+  document.getElementById("adRow").onclick=function(){openAdmin()}
  }catch(e){}
 },150)}).observe(document.body,{childList:true,subtree:true});
 })();
