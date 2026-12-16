@@ -16121,5 +16121,68 @@ setInterval(function(){
 },700);
 })();
 </script>
+
+<style id="tt-hostgift1">
+#hostGiftBtn{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#2a2a30;display:grid;place-items:center;padding:0;font-size:22px}
+.hg-ov{position:fixed;inset:0;background:#0007;z-index:100000;display:flex;align-items:flex-end}
+.hg-sh{width:100%;max-width:520px;margin:0 auto;background:#16161c;color:#fff;border-radius:20px 20px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));height:62%;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.hg-top{display:flex;justify-content:space-between;align-items:center}.hg-top b{font-size:17px}.hg-top button{border:0;background:#ffffff22;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px}
+.hg-to{display:flex;gap:8px;overflow-x:auto;flex:none;scrollbar-width:none}
+.hg-to button{flex:none;border:2px solid transparent;background:#2a2a32;color:#fff;border-radius:999px;padding:7px 14px;font-size:14px}
+.hg-to button.on{border-color:#fe2c55;background:#3a2530}
+.hg-tabs{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:none}
+.hg-tabs button{flex:none;border:0;border-radius:999px;background:#2a2a32;color:#aab;padding:6px 12px;font-size:13px}.hg-tabs button.on{background:#fff;color:#111;font-weight:600}
+.hg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow-y:auto;flex:1;min-height:0;align-content:start}
+.hg-grid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:12px;border:0;background:transparent;color:#fff}
+.hg-grid button span{font-size:28px;line-height:1.1}.hg-grid small{font-size:10.5px;color:#aab;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hg-grid i{font-style:normal;color:#ffd86b;font-size:11px;font-weight:700}
+.hg-msg{font-size:13px;color:#ffb3c1;min-height:16px}
+</style>
+<script id="tt-hostgift1js">
+(function(){
+var LSx=window.LS,SB=(typeof sb!=="undefined"&&sb)||window.sb;if(!LSx||!SB)return;
+function say(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000e;color:#fff;padding:10px 16px;border-radius:20px;z-index:100002;font-size:14px;max-width:86%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+async function guests(){
+  var q=await SB.from("seat_requests").select("user_id").eq("stream_id",LSx.hostStreamId).eq("status","accepted");
+  var ids=(q.data||[]).map(function(r){return r.user_id}).filter(function(u){return u!==(LSx.user&&LSx.user.id)});
+  if(!ids.length)return[];
+  var p=await SB.from("profiles").select("id,username,display_name").in("id",ids);
+  return (p.data||[]).map(function(x){return{id:x.id,name:x.display_name||x.username||"guest"}});
+}
+async function openSheet(){
+  var G=await guests();
+  if(!G.length){say("No guests on your seats yet. Accept a join request first.");return}
+  var to=G[0].id,grp=null,ov=document.createElement("div");ov.className="hg-ov";
+  var groups=(LSx.GIFT_GROUPS||[]).map(function(g){return g.name});grp=groups[0];
+  ov.innerHTML='<div class="hg-sh"><div class="hg-top"><b>Send a gift to a guest</b><button type="button" class="hg-x">✕</button></div><div class="hg-to"></div><div class="hg-tabs"></div><div class="hg-msg"></div><div class="hg-grid"></div></div>';
+  document.body.appendChild(ov);
+  var toEl=ov.querySelector(".hg-to"),tabs=ov.querySelector(".hg-tabs"),grid=ov.querySelector(".hg-grid"),msg=ov.querySelector(".hg-msg");
+  function drawTo(){toEl.innerHTML="";G.forEach(function(g){var b=document.createElement("button");b.type="button";b.textContent=g.name;b.className=g.id===to?"on":"";b.onclick=function(){to=g.id;drawTo()};toEl.appendChild(b)})}
+  function drawTabs(){tabs.innerHTML="";groups.forEach(function(n){var b=document.createElement("button");b.type="button";b.textContent=n;b.className=n===grp?"on":"";b.onclick=function(){grp=n;drawTabs();drawGrid()};tabs.appendChild(b)})}
+  function drawGrid(){grid.innerHTML="";(LSx.GIFTS||[]).filter(function(g){return g.group===grp}).forEach(function(g){
+    var b=document.createElement("button");b.type="button";b.innerHTML="<span></span><small></small><i></i>";
+    b.querySelector("span").textContent=g.icon;b.querySelector("small").textContent=g.name;b.querySelector("i").textContent="🪙 "+g.cost;
+    b.onclick=async function(){
+      if(b.dataset.busy)return;b.dataset.busy="1";msg.textContent="";
+      LSx.giftTo=to;
+      var res=await LSx.spendGift(g,null,LSx.hostStreamId,{qty:1});
+      LSx.giftTo=null;delete b.dataset.busy;
+      if(!res.ok){msg.textContent=res.reason==="not_enough_coins"?"Not enough coins for "+g.name+".":res.reason==="locked"?"This gift is locked.":res.reason==="ended"?"Your live has ended.":"Could not send. Try again.";return}
+      msg.textContent="Sent "+g.name+" ✓";
+      try{var fx=document.getElementById("hostFxLayer");if(!fx){fx=document.createElement("div");fx.id="hostFxLayer";fx.style.cssText="position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden";document.body.appendChild(fx)}
+        LSx._tint=LSx.tintOf?LSx.tintOf(""):null;LSx.giftFx(fx,g,"You")}catch(e){}
+    };grid.appendChild(b)})}
+  drawTo();drawTabs();drawGrid();
+  ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest(".hg-x"))ov.remove()});
+}
+setInterval(function(){
+  var bar=document.getElementById("hostmsgbar");if(!bar)return;
+  if(document.getElementById("hostGiftBtn"))return;
+  var b=document.createElement("button");b.type="button";b.id="hostGiftBtn";b.setAttribute("aria-label","Send gift to a guest");b.textContent="🎁";
+  b.onclick=openSheet;
+  var after=document.getElementById("hostSeatBtn");
+  if(after)after.insertAdjacentElement("afterend",b);else bar.insertBefore(b,bar.querySelector("button"));
+},700);
+})();
+</script>
 </body>
 </html>
