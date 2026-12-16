@@ -16304,5 +16304,68 @@ document.addEventListener("input",function(e){
 setInterval(function(){if(document.querySelector(".dmchat .composer"))ui();else pinned=false},800);
 })();
 </script>
+
+<style id="tt-hostui1">
+#toolsfab{display:none !important}
+.vw-ov{position:fixed;inset:0;background:#0007;z-index:100000;display:flex;align-items:flex-end}
+.vw-sh{width:100%;max-width:520px;margin:0 auto;background:#16161c;color:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));height:60%;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.vw-top{display:flex;justify-content:space-between;align-items:center}.vw-top b{font-size:17px}.vw-top button{border:0;background:#ffffff22;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px}
+.vw-list{overflow-y:auto;flex:1;min-height:0}
+.vw-row{display:flex;align-items:center;gap:12px;padding:9px 2px}
+.vw-row .av{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#c13fd0,#e0307a);display:grid;place-items:center;font-weight:800;overflow:hidden}
+.vw-row .av img{width:100%;height:100%;object-fit:cover}
+.vw-row b{font-size:15.5px;font-weight:600}.vw-row small{display:block;color:#9a9aa3;font-size:12.5px}
+.vw-empty{color:#9a9aa3;text-align:center;padding:30px 10px}
+#pv{cursor:pointer;pointer-events:auto !important;z-index:30}
+</style>
+<script id="tt-hostui1js">
+(function(){
+var LSx=window.LS,SB=(typeof sb!=="undefined"&&sb)||window.sb;if(!LSx||!SB)return;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+async function openViewers(){
+  var room=LSx.hostRoom;if(!room)return;
+  var ids=[];try{room.remoteParticipants.forEach(function(p){ids.push(p.identity)})}catch(e){}
+  var ov=document.createElement("div");ov.className="vw-ov";
+  ov.innerHTML='<div class="vw-sh"><div class="vw-top"><b>Viewers ('+ids.length+')</b><button type="button" class="vw-x">✕</button></div><div class="vw-list"><div class="vw-empty">Loading…</div></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest(".vw-x"))ov.remove()});
+  var list=ov.querySelector(".vw-list");
+  if(!ids.length){list.innerHTML='<div class="vw-empty">Nobody is watching yet.</div>';return}
+  var rows=[];
+  try{var r=await SB.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);rows=r.data||[]}catch(e){}
+  var by={};rows.forEach(function(p){by[p.id]=p});
+  var seats={};try{var q=await SB.from("seat_requests").select("user_id").eq("stream_id",LSx.hostStreamId).eq("status","accepted");(q.data||[]).forEach(function(x){seats[x.user_id]=1})}catch(e){}
+  list.innerHTML=ids.map(function(id){
+    var p=by[id]||{},nm=p.display_name||p.username||"Viewer";
+    var av=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(nm.charAt(0).toUpperCase());
+    return '<div class="vw-row"><span class="av">'+av+'</span><div><b>'+esc(nm)+'</b><small>'+(p.username?"@"+esc(p.username):"")+(seats[id]?" · on a seat":"")+'</small></div></div>';
+  }).join("");
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest&&e.target.closest("#pv");if(!t)return;
+  e.preventDefault();e.stopPropagation();openViewers();
+},true);
+/* main settings: LIVE settings row */
+var openFlag=false;
+setInterval(function(){
+  var sp=document.querySelector(".sp");
+  if(sp&&!sp.querySelector(".sp-live-set")){
+    var rows=[].slice.call(sp.querySelectorAll(".sp-r")).filter(function(b){var x=b.querySelector("b");return x&&x.textContent.trim()==="LIVE"});
+    var live=rows[0];
+    if(live){
+      var b=document.createElement("button");b.type="button";b.className="sp-r sp-live-set";
+      b.innerHTML='<span class="ic">⚙️</span><b>LIVE settings</b><i>›</i>';
+      b.addEventListener("click",function(e){e.stopPropagation();e.preventDefault();openFlag=true;location.hash="#/golive"},true);
+      live.insertAdjacentElement("afterend",b);
+    }
+  }
+  if(openFlag){
+    var f=document.getElementById("toolsfab");
+    if(f&&location.hash==="#/golive"){openFlag=false;setTimeout(function(){f.click()},250)}
+    else if(location.hash!=="#/golive"&&!document.querySelector(".sp"))openFlag=false;
+  }
+},400);
+})();
+</script>
 </body>
 </html>
