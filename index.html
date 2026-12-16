@@ -16046,5 +16046,50 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
 })})}).observe(document.body,{childList:true});
 })();
 </script>
+
+<style id="tt-reqbd1">
+.fb-bd{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#fe2c55;color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;font-style:normal;box-sizing:border-box;border:2px solid #121218;pointer-events:none}
+#friendBtn,#hostSeatBtn{position:relative}
+#hostSeatBtn{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#2a2a30;display:grid;place-items:center;padding:0}
+#hostSeatBtn svg{width:26px;height:26px}
+</style>
+<script id="tt-reqbd1js">
+(function(){
+var LSx=window.LS,SB=(typeof sb!=="undefined"&&sb)||window.sb;if(!LSx||!SB)return;
+var oc=SB.channel&&SB.channel.bind(SB);
+if(oc)SB.channel=function(name){try{var m=/^room-(.+)-[a-z0-9]{1,6}$/.exec(String(name));if(m)LSx.curRoomId=m[1]}catch(e){}return oc.apply(null,arguments)};
+function bd(btn,n){
+  var b=btn.querySelector(".fb-bd");
+  if(!n){if(b)b.remove();return}
+  if(!b){b=document.createElement("i");b.className="fb-bd";btn.appendChild(b)}
+  b.textContent=n>99?"99+":String(n);
+}
+var busy=false;
+setInterval(async function(){
+  var fb=document.getElementById("friendBtn");
+  if(!fb||!document.querySelector(".room")||!LSx.curRoomId||busy)return;
+  busy=true;
+  try{
+    var r=await SB.from("seat_requests").select("id",{count:"exact",head:true}).eq("stream_id",LSx.curRoomId).eq("status","pending");
+    if(!r.error)bd(fb,r.count||0);
+  }catch(e){}
+  busy=false;
+},3000);
+/* host: people button in the chat bar with the same number as the seat button */
+var SVG='<svg viewBox="0 0 24 24"><circle cx="16.2" cy="8" r="3.3" fill="#25f4ee"/><path d="M10.6 20c0-3.300 2.400-5.600 5.600-5.600s5.600 2.300 5.600 5.600z" fill="#25f4ee"/><circle cx="9" cy="9" r="3.700" fill="#fe2c55"/><path d="M2.300 21c0-3.800 2.900-6.200 6.700-6.200s6.700 2.400 6.700 6.200z" fill="#fe2c55"/></svg>';
+setInterval(function(){
+  var bar=document.getElementById("hostmsgbar");if(!bar)return;
+  var hb=document.getElementById("hostSeatBtn");
+  if(!hb){
+    hb=document.createElement("button");hb.type="button";hb.id="hostSeatBtn";hb.setAttribute("aria-label","Join requests");hb.innerHTML=SVG;
+    hb.onclick=function(){var f=document.getElementById("seatfab");if(f)f.click()};
+    bar.insertBefore(hb,bar.querySelector("button"));
+  }
+  var s=document.getElementById("seatbadge"),n=s?parseInt(s.textContent,10)||0:0;
+  if(s&&s.classList.contains("hidden"))n=0;
+  bd(hb,n);
+},600);
+})();
+</script>
 </body>
 </html>
