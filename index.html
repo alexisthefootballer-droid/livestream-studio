@@ -4864,7 +4864,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         ${mine ? `<button class="vp-ed" aria-label="Edit caption">✏️</button><button class="vp-cw" aria-label="Who can comment">💬</button><button class="vp-del" aria-label="Delete">🗑</button>` : ""}
         ${mine ? "" : `<button class="vp-mr" aria-label="More">⋯</button>`}
       </div>
-      <div class="vp-info"><small>👁 ${fmtN(v.views)} views</small><p>${esc(v.caption || "")}</p></div>`;
+      <div class="vp-info"><small>👁 ${fmtN(v.views)} views</small><p>${esc(v.caption || "")}</p>${LS.postBadge?LS.postBadge(v):""}</div>`;
     document.body.appendChild(box);
     const close = () => { const vd = $("video", box); if (vd) vd.pause(); box.remove(); };
     $(".vp-close", box).addEventListener("click", close);
@@ -5552,7 +5552,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
             <button class="fy-ic fy-sh" type="button" data-i="${i}" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M14 3v5C7 8.5 3 12.5 2 20c2.6-3.7 6.2-5.3 12-5.3V20l8-8.5L14 3z"/></svg><small class="fy-shc">${fmtN(v.shares_count)}</small></button>
             ${mine ? "" : `<button class="fy-mr fy-ru" type="button" data-i="${i}" data-ru="1" aria-label="Reuse" style="font-size:22px">🎬</button><button class="fy-mr" type="button" data-i="${i}" aria-label="More">⋯</button>`}
           </div>
-          <div class="fy-info"><b>@${esc(pr.username || "user")}</b>${v.caption ? `<p class="fy-cap">${esc(v.caption)}</p>${v.caption.length > 60 ? `<button type="button" class="fy-more" data-more="1">…more</button>` : ""}` : ""}<small style="opacity:.8;display:block;margin-top:4px">👁 ${fmtN(v.views)} views</small></div>
+          <div class="fy-info"><b>@${esc(pr.username || "user")}</b>${LS.postBadge?LS.postBadge(v):""}${v.caption ? `<p class="fy-cap">${esc(v.caption)}</p>${v.caption.length > 60 ? `<button type="button" class="fy-more" data-more="1">…more</button>` : ""}` : ""}<small style="opacity:.8;display:block;margin-top:4px">👁 ${fmtN(v.views)} views</small></div>
           <div class="fy-disc"><span>${LS.photo(pr, 30)}</span></div>
         </section>`;
       }).join("");
@@ -15917,6 +15917,124 @@ face("lips","Lipstick","💄",function(c,g){
   INN.forEach(function(i,j){var p=g.P(i);j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();
   c.fillStyle="rgba(215,25,70,.62)";c.fill("evenodd");
 });
+})();
+</script>
+
+<style id="tt-opts1">
+.po-row{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#1c1c22;color:#fff;font-size:16px}
+.po-ov{position:fixed;inset:0;background:#0009;z-index:100000;display:flex;align-items:flex-end}
+.po-sh{width:100%;max-width:520px;margin:0 auto;background:#1b1b1f;color:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:88%;overflow:auto;font-family:inherit;box-sizing:border-box}
+.po-h{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:12px}
+.po-h b{font-size:19px}.po-h button{position:absolute;right:0;border:0;background:#3a3a40;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
+.po-t{color:#9a9aa3;font-size:14px;margin:14px 4px 8px;font-weight:600}
+.po-box{background:#2a2a2e;border-radius:14px;padding:4px 14px}
+.po-it{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0}
+.po-it+.po-it{border-top:1px solid #3a3a40}
+.po-it div{flex:1}.po-it b{display:block;font-size:16px;font-weight:500}.po-it small{display:block;color:#a8a8b0;font-size:13px;margin-top:3px}
+.po-sw{flex:none;width:50px;height:30px;border-radius:15px;background:#555;border:0;position:relative;transition:background .15s}
+.po-sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.po-sw.on{background:#20d5ec}.po-sw.on:after{left:23px}
+.po-ck{flex:none;width:26px;height:26px;border-radius:6px;border:2px solid #777;background:none;color:#fff;font-size:17px;line-height:1}
+.po-ck.on{background:#fe2c55;border-color:#fe2c55}
+.po-ok{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#fe2c55;color:#fff;font-size:17px;font-weight:700}
+.po-bd{display:inline-block;font-size:12px;font-weight:600;background:#ffffff26;border-radius:5px;padding:2px 7px;margin:4px 6px 0 0;color:#fff}
+</style>
+<script id="tt-opts1js">
+(function(){
+var LSx=window.LS;if(!LSx)return;
+function say(t){try{toast(t)}catch(e){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:20px;z-index:100001";document.body.appendChild(d);setTimeout(function(){d.remove()},2500)}}
+function fresh(){return{comments:true,reuse:true,ai:false,commercial:null,save:false}}
+LSx.postOpts=fresh();
+LSx.postBadge=function(v){
+  if(!v)return"";var o="";
+  if(v.ai_generated)o+='<span class="po-bd">🤖 AI-generated</span>';
+  if(v.commercial==="brand")o+='<span class="po-bd">📢 Promotional content</span>';
+  else if(v.commercial==="branded"||v.commercial==="both")o+='<span class="po-bd">🤝 Paid partnership</span>';
+  return o?'<div>'+o+'</div>':"";
+};
+/* merge options into the videos insert */
+(function(){
+  var SB=(typeof sb!=="undefined"&&sb)||window.sb;if(!SB)return;
+  var realFrom=SB.from.bind(SB);
+  SB.from=function(t){
+    var q=realFrom(t);
+    if(t!=="videos"||!q.insert)return q;
+    var ins=q.insert.bind(q);
+    q.insert=function(row){
+      var rest=[].slice.call(arguments,1),o=LSx.postOpts;
+      if(o&&row&&!Array.isArray(row)&&row.video_path){
+        var x={allow_reuse:!!o.reuse,ai_generated:!!o.ai,commercial:o.commercial||null};
+        if(!o.comments)x.comments_who="none";
+        row=Object.assign({},row,x);
+        var blobP=null;
+        if(o.save){
+          try{var el=document.querySelector(".cr-ov #crPv video, .cr-ov #crPv img");
+            if(el&&el.src)blobP=fetch(el.src).then(function(r){return r.blob()}).catch(function(){return null});}catch(e){}
+        }
+        var pr=ins.apply(null,[row].concat(rest));
+        return Promise.resolve(pr).then(function(res){
+          if(res&&!res.error){
+            if(blobP)blobP.then(function(b){if(!b)return;var a=document.createElement("a");a.href=URL.createObjectURL(b);
+              a.download="MingleDeck-"+Date.now()+"."+((b.type||"").indexOf("image")===0?"jpg":((b.type||"").indexOf("mp4")>0?"mp4":"webm"));
+              document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000);say("Saved to your device")});
+            LSx.postOpts=fresh();
+          }
+          return res;
+        });
+      }
+      return ins.apply(null,[row].concat(rest));
+    };
+    return q;
+  };
+})();
+function sw(on){return'<button type="button" class="po-sw'+(on?' on':'')+'"></button>'}
+function openSheet(){
+  var o=LSx.postOpts,ov=document.createElement("div");ov.className="po-ov";
+  function draw(){
+    var cm=o.commercial,disc=!!cm;
+    ov.innerHTML='<div class="po-sh"><div class="po-h"><b>More options</b><button type="button" class="po-x">✕</button></div>'
+    +'<div class="po-t">Privacy settings</div><div class="po-box">'
+    +'<div class="po-it" data-k="comments"><div><b>💬 Allow comments</b></div>'+sw(o.comments)+'</div>'
+    +'<div class="po-it" data-k="reuse"><div><b>🎬 Allow reuse of content</b><small>Others can reuse your video in their own posts</small></div>'+sw(o.reuse)+'</div></div>'
+    +'<div class="po-t">Advanced settings</div><div class="po-box">'
+    +'<div class="po-it" data-k="ai"><div><b>🤖 AI-generated content</b><small>Adds an AI label to your post</small></div>'+sw(o.ai)+'</div>'
+    +'<div class="po-it" data-k="save"><div><b>⬇️ Save to device</b><small>Your post is also saved to your phone when you publish</small></div>'+sw(o.save)+'</div></div>'
+    +'<div class="po-t">Disclosure</div><div class="po-box">'
+    +'<div class="po-it" data-k="disc"><div><b>Disclose commercial content</b><small>Let others know this post promotes a brand or business.</small></div>'+sw(disc)+'</div>'
+    +(disc?'<div class="po-it" data-k="brand"><div><b>Your brand</b><small>You are promoting yourself or your own business.</small></div><button type="button" class="po-ck'+((cm==="brand"||cm==="both")?' on':'')+'">'+((cm==="brand"||cm==="both")?'✓':'')+'</button></div>'
+      +'<div class="po-it" data-k="branded"><div><b>Branded content</b><small>You are promoting another brand or third-party.</small></div><button type="button" class="po-ck'+((cm==="branded"||cm==="both")?' on':'')+'">'+((cm==="branded"||cm==="both")?'✓':'')+'</button></div>':'')
+    +'</div><button type="button" class="po-ok">Save</button></div>';
+  }
+  draw();document.body.appendChild(ov);
+  ov.addEventListener("click",function(e){
+    if(e.target===ov||e.target.closest(".po-x")){ov.remove();return}
+    if(e.target.closest(".po-ok")){
+      if(o.commercial==="pending"){say("Choose Your brand or Branded content");return}
+      ov.remove();upd();return}
+    var it=e.target.closest(".po-it");if(!it)return;var k=it.dataset.k;
+    if(k==="disc"){o.commercial=o.commercial?null:"pending"}
+    else if(k==="brand"||k==="branded"){
+      var b=(o.commercial==="brand"||o.commercial==="both"),d=(o.commercial==="branded"||o.commercial==="both");
+      if(k==="brand")b=!b;else d=!d;
+      o.commercial=b&&d?"both":b?"brand":d?"branded":"pending";
+    } else o[k]=!o[k];
+    draw();
+  });
+}
+function upd(){
+  var b=document.querySelector(".po-row small");if(!b)return;var o=LSx.postOpts,n=[];
+  if(!o.comments)n.push("comments off");if(!o.reuse)n.push("reuse off");if(o.ai)n.push("AI");if(o.commercial&&o.commercial!=="pending")n.push("ad disclosure");if(o.save)n.push("save");
+  b.textContent=n.join(" · ");
+}
+function addRow(ov){
+  var p=ov.querySelector(".cr-pub");if(!p||ov.querySelector(".po-row"))return;
+  var b=document.createElement("button");b.type="button";b.className="po-row";
+  b.innerHTML='<span>⚙️ More options</span><small style="color:#9a9aa3;flex:1;text-align:right;margin:0 8px"></small><span>›</span>';
+  p.insertAdjacentElement("beforebegin",b);b.onclick=openSheet;upd();
+}
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){
+  if(n.nodeType===1&&n.classList&&n.classList.contains("cr-ov")){LSx.postOpts=fresh();setTimeout(function(){addRow(n)},60)}
+})})}).observe(document.body,{childList:true});
 })();
 </script>
 </body>
