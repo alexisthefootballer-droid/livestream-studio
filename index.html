@@ -16367,5 +16367,48 @@ setInterval(function(){
 },400);
 })();
 </script>
+
+<style id="tt-hosttop1">
+.preview.pin #badge,.preview.pin #pv{display:none !important}
+#hostTop{position:absolute;left:10px;right:10px;top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:31;pointer-events:none}
+#hostTop > *{pointer-events:auto}
+.ht-l{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.45);border-radius:999px;padding:4px 14px 4px 4px;min-width:0;max-width:62%}
+.ht-av{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#c13fd0,#e0307a);color:#fff;font-weight:800}
+.ht-av img{width:100%;height:100%;object-fit:cover;display:block}
+.ht-t{min-width:0;color:#fff;line-height:1.15}
+.ht-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.ht-t small{display:block;font-size:12px;color:#ffd0d8}
+.ht-t small i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fe2c55;margin-right:5px}
+.ht-r{display:flex;align-items:center;gap:8px}
+.ht-v{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:999px;padding:0 14px;height:40px;font-size:16px;font-weight:600}
+.ht-v svg{width:16px;height:16px;fill:#fff}
+.ht-x{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#fff;display:grid;place-items:center;padding:0}
+.ht-x svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+</style>
+<script id="tt-hosttop1js">
+(function(){
+var USER='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7z"/></svg>';
+var POWER='<svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.300 6.800a8 8 0 1 0 11.400 0"/></svg>';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+setInterval(function(){
+  var pv=document.querySelector(".preview.pin"),bar=document.getElementById("hostTop");
+  if(!pv){if(bar)bar.remove();return}
+  if(!bar){
+    var p=(window.LS&&LS.myProfile)||{},nm=p.display_name||p.username||"You",av="";
+    try{av=LS.photo?LS.photo(p,40):""}catch(e){}
+    if(!av)av=esc(nm.charAt(0).toUpperCase());
+    bar=document.createElement("div");bar.id="hostTop";
+    bar.innerHTML='<div class="ht-l"><span class="ht-av">'+av+'</span><div class="ht-t"><b>'+esc(nm)+'</b><small><i></i>LIVE <span class="ht-c">00:00</span></small></div></div>'
+     +'<div class="ht-r"><button type="button" class="ht-v" aria-label="Viewers">'+USER+'<span class="ht-n">0</span></button><button type="button" class="ht-x" aria-label="End LIVE">'+POWER+'</button></div>';
+    pv.appendChild(bar);
+    bar.querySelector(".ht-v").onclick=function(){var o=document.getElementById("pv");if(o)o.click()};
+    bar.querySelector(".ht-x").onclick=function(){if(confirm("End your LIVE?")){var g=document.getElementById("go");if(g)g.click()}};
+  }
+  var c=document.getElementById("clock"),o=document.getElementById("pv");
+  if(c)bar.querySelector(".ht-c").textContent=c.textContent;
+  if(o){var m=/(\d+)/.exec(o.textContent||"");bar.querySelector(".ht-n").textContent=m?m[1]:"0"}
+},700);
+})();
+</script>
 </body>
 </html>
