@@ -15076,7 +15076,13 @@ LS.openCreateHub=function(){
   ov.querySelector(".hub-bar").onclick=function(e){var b=e.target.closest("[data-g]");if(!b)return;
     if(b.dataset.g==="live"){close();location.hash="#/golive"}
     else if(b.dataset.g==="cam"){close();if(LS.openCamera)LS.openCamera()}};
-  ov.querySelector("#hubNew").onclick=function(){close();if(LS.openCamera)LS.openCamera();else if(LS.openCreateSheet)LS.openCreateSheet()};
+  (function(){
+    var nb=ov.querySelector("#hubNew");nb.style.position="relative";nb.onclick=null;
+    var i=document.createElement("input");i.type="file";i.accept="video/*,image/*,.mp4,.mov,.webm,.m4v,.3gp,.mkv,.jpg,.jpeg,.png,.webp,.heic,.heif";i.setAttribute("aria-label","New video");
+    i.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;border-radius:14px;font-size:0";
+    i.onchange=function(){var f=i.files&&i.files[0];try{i.value=""}catch(e){}if(f){close();if(LS.openCreateEditor)LS.openCreateEditor(f)}};
+    nb.appendChild(i);
+  })();
   ov.querySelector("#hubDr").onclick=openDrafts;
   var tl=ov.querySelector(".hub-tools");
   if(tl)tl.onclick=function(e){var b=e.target.closest("[data-tool]");if(!b)return;var t=tools[+b.dataset.tool];close();try{t.open()}catch(x){toast("Could not open "+t.label)}};
