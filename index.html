@@ -14483,8 +14483,15 @@ LS.openCamera=function(){
   };
   $("#cmTimer").onclick=function(){timerSec=timerSec===0?3:timerSec===3?10:0;$("#cmTl").textContent=timerSec?timerSec+"s":"Off"};
   $("#cmModes").onclick=function(e){var b=e.target.closest("button");if(!b)return;mode=b.dataset.m;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});$("#cmText").style.display=mode==="text"?"flex":"none"};
-  $("#cmGal").onclick=function(){pickFile("video/*,image/*")};
-  $("#cmUp").onclick=function(){pickFile("video/*,image/*")};
+  function nativeInput(btn,accept){
+    btn.style.position="relative";btn.onclick=null;
+    var i=document.createElement("input");i.type="file";i.accept=accept;i.setAttribute("aria-label",btn.getAttribute("aria-label")||"Upload");
+    i.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;border-radius:50%;font-size:0";
+    i.onchange=function(){var f=i.files&&i.files[0];try{i.value=""}catch(e){}if(f){close();if(LS.openCreateEditor)LS.openCreateEditor(f)}};
+    btn.appendChild(i);
+  }
+  nativeInput($("#cmGal"),"video/*,image/*");
+  nativeInput($("#cmUp"),"video/*,image/*,.mp4,.mov,.webm,.m4v,.3gp,.mkv,.jpg,.jpeg,.png,.webp,.heic,.heif");
   $("#cmTabs").onclick=function(e){
     var b=e.target.closest("button");if(!b)return;
     if(b.dataset.t==="live"){close();location.hash="#/golive";return}
