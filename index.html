@@ -16410,5 +16410,66 @@ setInterval(function(){
 },700);
 })();
 </script>
+
+<style id="tt-rank1">
+#hostRank{position:absolute;left:10px;top:60px;z-index:31;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:999px;padding:0 14px 0 10px;height:36px;font-size:15px;font-weight:600}
+#hostRank b{color:#ffd86b}
+.rk-ov{position:fixed;inset:0;background:#0007;z-index:100000;display:flex;align-items:flex-end}
+.rk-sh{width:100%;max-width:520px;margin:0 auto;background:#16161c;color:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));height:68%;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.rk-top{display:flex;justify-content:space-between;align-items:center}.rk-top b{font-size:18px}.rk-top button{border:0;background:#ffffff22;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px}
+.rk-sub{color:#9a9aa3;font-size:13px}
+.rk-list{overflow-y:auto;flex:1;min-height:0}
+.rk-row{display:flex;align-items:center;gap:12px;padding:9px 6px;border-radius:12px}
+.rk-row.me{background:#fe2c5526}
+.rk-row .n{flex:none;width:26px;text-align:center;font-weight:800;font-size:16px;color:#cfcfd6}
+.rk-row:nth-child(1) .n{color:#ffd86b}.rk-row:nth-child(2) .n{color:#d9dde3}.rk-row:nth-child(3) .n{color:#e0a070}
+.rk-row .av{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#c13fd0,#e0307a);display:grid;place-items:center;font-weight:800;overflow:hidden}
+.rk-row .av img{width:100%;height:100%;object-fit:cover}
+.rk-row .t{flex:1;min-width:0}.rk-row .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-row .t small{color:#9a9aa3;font-size:12px}.rk-row .c{flex:none;color:#ffd86b;font-weight:700}
+.rk-live{display:inline-block;background:#fe2c55;color:#fff;border-radius:4px;font-size:10px;font-weight:700;padding:1px 5px;margin-left:6px}
+.rk-empty{color:#9a9aa3;text-align:center;padding:36px 10px}
+</style>
+<script id="tt-rank1js">
+(function(){
+var SB=(typeof sb!=="undefined"&&sb)||window.sb;if(!SB)return;
+var data=[],last=0;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(n){return Number(n).toLocaleString()}
+async function load(){
+  try{var r=await SB.rpc("hourly_ranking");if(!r.error&&Array.isArray(r.data)){data=r.data;last=Date.now()}}catch(e){}
+}
+function myRank(){var me=window.LS&&LS.user&&LS.user.id;for(var i=0;i<data.length;i++)if(data[i].uid===me)return i+1;return 0}
+function leftSecs(){var d=new Date();return 3600-(d.getMinutes()*60+d.getSeconds())}
+function mmss(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+async function openSheet(){
+  await load();
+  var me=window.LS&&LS.user&&LS.user.id;
+  var ov=document.createElement("div");ov.className="rk-ov";
+  ov.innerHTML='<div class="rk-sh"><div class="rk-top"><b>🔥 Hourly Ranking</b><button type="button" class="rk-x">✕</button></div><div class="rk-sub"></div><div class="rk-list"></div></div>';
+  document.body.appendChild(ov);
+  var sub=ov.querySelector(".rk-sub"),list=ov.querySelector(".rk-list");
+  function sec(){sub.textContent="Ranked by coins from gifts received this hour · resets in "+mmss(leftSecs())}
+  sec();var iv=setInterval(function(){if(!document.body.contains(ov)){clearInterval(iv);return}sec()},1000);
+  ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest(".rk-x")){clearInterval(iv);ov.remove()}});
+  if(!data.length){list.innerHTML='<div class="rk-empty">No gifts yet this hour. Be the first to receive one!</div>';return}
+  list.innerHTML=data.map(function(p,i){
+    var nm=p.display_name||p.username||"user";
+    var av=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(nm.charAt(0).toUpperCase());
+    return '<div class="rk-row'+(p.uid===me?' me':'')+'"><span class="n">'+(i+1)+'</span><span class="av">'+av+'</span><div class="t"><b>'+esc(nm)+(p.live?'<span class="rk-live">LIVE</span>':'')+'</b><small>'+(p.username?"@"+esc(p.username):"")+'</small></div><span class="c">🪙 '+fmt(p.coins)+'</span></div>';
+  }).join("");
+}
+function label(){var r=myRank();return r?'Hourly Ranking · <b>#'+r+'</b>':'Hourly Ranking'}
+setInterval(function(){
+  var pv=document.querySelector(".preview.pin"),b=document.getElementById("hostRank");
+  if(!pv){if(b)b.remove();return}
+  if(!b){
+    b=document.createElement("button");b.type="button";b.id="hostRank";b.onclick=openSheet;pv.appendChild(b);
+    b.innerHTML='<span>🔥</span><span class="rl">'+label()+'</span>';
+  }
+  if(Date.now()-last>20000){load().then(function(){var l=b.querySelector(".rl");if(l)l.innerHTML=label()})}
+},1500);
+})();
+</script>
 </body>
 </html>
