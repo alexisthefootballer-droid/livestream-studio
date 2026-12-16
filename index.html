@@ -4227,6 +4227,15 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         box.appendChild(el);
         while (box.children.length > 40) box.removeChild(box.firstChild);
         box.scrollTop = box.scrollHeight;
+        if (m.kind === "gift" && live && who !== "You") {
+          try {
+            let fxh = document.getElementById("hostFxLayer");
+            if (!fxh) { fxh = document.createElement("div"); fxh.id = "hostFxLayer"; fxh.style.cssText = "position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden"; document.body.appendChild(fxh); }
+            LS._tint = LS.tintOf(String(m.body || "").split("|")[1] || "");
+            const g = LS.GIFTS.find((x) => x.name === (m.gift || String(m.body || "").split("|")[0]));
+            if (g && !(LS.vset && LS.vset.get("gfx") === false)) LS.giftFx(fxh, g, who);
+          } catch (e) { /* ignore */ }
+        }
       }, (id) => { const x = box.querySelector(`[data-mid="${id}"]`); if (x) x.remove(); });
       box.onclick = async (e) => {
         const el = e.target.closest("[data-del]");
