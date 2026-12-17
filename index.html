@@ -16159,16 +16159,28 @@ function say(t){var d=document.createElement("div");d.textContent=t;d.style.cssT
 async function guests(){
   var q=await SB.from("seat_requests").select("user_id").eq("stream_id",LSx.hostStreamId).eq("status","accepted");
   var ids=(q.data||[]).map(function(r){return r.user_id}).filter(function(u){return u!==(LSx.user&&LSx.user.id)});
-  if(!ids.length)return[];
-  var p=await SB.from("profiles").select("id,username,display_name").in("id",ids);
-  return (p.data||[]).map(function(x){return{id:x.id,name:x.display_name||x.username||"guest"}});
+  var out=[];
+  if(ids.length){
+    var p=await SB.from("profiles").select("id,username,display_name").in("id",ids);
+    out=(p.data||[]).map(function(x){return{id:x.id,name:"🫂 "+(x.display_name||x.username||"guest"),stream:LSx.hostStreamId,giftTo:x.id}});
+  }
+  try{
+    var s=await SB.from("streams").select("id,host_id").eq("is_live",true).neq("id",LSx.hostStreamId).limit(12);
+    var hs=(s.data||[]).filter(function(r){return r.host_id!==(LSx.user&&LSx.user.id)});
+    if(hs.length){
+      var p2=await SB.from("profiles").select("id,username,display_name").in("id",hs.map(function(r){return r.host_id}));
+      var nm={};(p2.data||[]).forEach(function(x){nm[x.id]=x.display_name||x.username||"host"});
+      hs.forEach(function(r){out.push({id:r.id,name:"🔴 "+(nm[r.host_id]||"host"),stream:r.id,giftTo:null})});
+    }
+  }catch(e){}
+  return out;
 }
 async function openSheet(){
   var G=await guests();
-  if(!G.length){say("No guests on your seats yet. Accept a join request first.");return}
+  if(!G.length){say("Nobody to send a gift to yet. Guests on your seats or other live hosts will show here.");return}
   var to=G[0].id,grp=null,ov=document.createElement("div");ov.className="hg-ov";
   var groups=(LSx.GIFT_GROUPS||[]).map(function(g){return g.name});grp=groups[0];
-  ov.innerHTML='<div class="hg-sh"><div class="hg-top"><b>Send a gift to a guest</b><button type="button" class="hg-x">✕</button></div><div class="hg-to"></div><div class="hg-tabs"></div><div class="hg-msg"></div><div class="hg-grid"></div></div>';
+  ov.innerHTML='<div class="hg-sh"><div class="hg-top"><b>Send a gift</b><button type="button" class="hg-x">✕</button></div><div class="hg-to"></div><div class="hg-tabs"></div><div class="hg-msg"></div><div class="hg-grid"></div></div>';
   document.body.appendChild(ov);
   var toEl=ov.querySelector(".hg-to"),tabs=ov.querySelector(".hg-tabs"),grid=ov.querySelector(".hg-grid"),msg=ov.querySelector(".hg-msg");
   function drawTo(){toEl.innerHTML="";G.forEach(function(g){var b=document.createElement("button");b.type="button";b.textContent=g.name;b.className=g.id===to?"on":"";b.onclick=function(){to=g.id;drawTo()};toEl.appendChild(b)})}
@@ -16178,8 +16190,9 @@ async function openSheet(){
     b.querySelector("span").textContent=g.icon;b.querySelector("small").textContent=g.name;b.querySelector("i").textContent="🪙 "+g.cost;
     b.onclick=async function(){
       if(b.dataset.busy)return;b.dataset.busy="1";msg.textContent="";
-      LSx.giftTo=to;
-      var res=await LSx.spendGift(g,null,LSx.hostStreamId,{qty:1});
+      var tg=G.filter(function(x){return x.id===to})[0]||G[0];
+      LSx.giftTo=tg.giftTo;
+      var res=await LSx.spendGift(g,null,tg.stream,{qty:1});
       LSx.giftTo=null;delete b.dataset.busy;
       if(!res.ok){msg.textContent=res.reason==="not_enough_coins"?"Not enough coins for "+g.name+".":res.reason==="locked"?"This gift is locked.":res.reason==="ended"?"Your live has ended.":"Could not send. Try again.";return}
       msg.textContent="Sent "+g.name+" ✓";
