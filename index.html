@@ -16650,5 +16650,58 @@ function open(){
 setInterval(mk,1500);
 })();
 </script>
+
+<style id="tt-daily1">
+#dlyOv{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+#dlyBox{background:#1b1b1f;color:#fff;border-radius:20px;padding:22px 18px;width:100%;max-width:340px;text-align:center}
+#dlyBox h3{margin:0 0 4px;font-size:20px}
+#dlyBox p{margin:0 0 14px;opacity:.75;font-size:14px}
+#dlyDays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:16px}
+#dlyDays div{border-radius:10px;background:#2c2c32;padding:8px 0;font-size:11px}
+#dlyDays div b{display:block;font-size:14px;color:#ffd86b}
+#dlyDays div.on{background:#fe2c55}
+#dlyDays div.on b{color:#fff}
+#dlyDays div.dn{opacity:.45}
+#dlyBox button{width:100%;height:46px;border:0;border-radius:12px;font-size:16px;font-weight:700;background:#fe2c55;color:#fff}
+#dlyBox button.l{background:transparent;color:#aaa;height:36px;font-size:14px;font-weight:500;margin-top:4px}
+</style>
+<script id="tt-daily1js">
+(function(){
+var COINS=[2,2,3,3,5,5,10],busy=false;
+function key(){var d=new Date(Date.now()+4*3600*1000);return "dlyskip_"+d.toISOString().slice(0,10)}
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function S(){return (typeof sb!=="undefined"&&sb)||window.sb}
+async function check(){
+  var SB=S();if(!SB||busy||document.getElementById("dlyOv")||get(key()))return;
+  busy=true;
+  try{
+    var r=await SB.rpc("daily_reward_status");var d=r&&r.data;
+    if(!d||!d.ok||d.claimed){if(d&&d.claimed)set(key(),"1");return}
+    show(d.streak,d.coins);
+  }catch(e){}finally{busy=false}
+}
+function show(streak,coins){
+  var ov=document.createElement("div");ov.id="dlyOv";
+  var days="";for(var i=1;i<=7;i++)days+='<div class="'+(i<streak?"dn":i===streak?"on":"")+'">Day '+i+'<b>🪙'+COINS[i-1]+'</b></div>';
+  ov.innerHTML='<div id="dlyBox"><h3>🎁 Daily reward</h3><p>Come back every day for more coins. Miss a day and it starts again.</p><div id="dlyDays">'+days+'</div><button type="button" id="dlyGo">Claim 🪙 '+coins+' coins</button><button type="button" class="l" id="dlyLater">Later</button></div>';
+  document.body.appendChild(ov);
+  ov.querySelector("#dlyLater").onclick=function(){set(key(),"1");ov.remove()};
+  ov.querySelector("#dlyGo").onclick=async function(){
+    var b=this;b.disabled=true;
+    try{
+      var r=await S().rpc("claim_daily_reward");var d=r&&r.data;
+      if(d&&d.ok){
+        if(window.LS&&typeof LS.coins==="number")LS.coins+=d.coins;
+        set(key(),"1");
+        ov.querySelector("#dlyBox").innerHTML='<h3>🎉 +'+d.coins+' coins</h3><p>Day '+d.streak+' of 7. See you tomorrow!</p><button type="button" id="dlyOk">Great</button>';
+        ov.querySelector("#dlyOk").onclick=function(){ov.remove()};
+      }else{set(key(),"1");ov.remove()}
+    }catch(e){b.disabled=false}
+  };
+}
+setTimeout(check,5000);setInterval(check,60000);
+})();
+</script>
 </body>
 </html>
