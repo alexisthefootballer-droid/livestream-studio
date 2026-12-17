@@ -116,7 +116,7 @@
   "img": "gift-img-ruby-nebula.png"
  },
  "Amusement Park": {
-  "src": "Amusement%20Park.mp4",
+  "src": "gift-sm-amusement-park.mp4",
   "img": "Amusement%20Park.png"
  },
  "Joy's Heartland": {
@@ -184,7 +184,7 @@
   "img": "gift-img-surprise-love-heart-new.png"
  },
  "Golden Money Gun": {
-  "src": "Gold%20Money%20Gun.mp4",
+  "src": "gift-sm-gold-money-gun.mp4",
   "img": "Gold%20Money%20Gun.png"
  },
  "Diamond Money Gun": {
@@ -192,11 +192,11 @@
   "img": "Premium%20Money%20Gun.png"
  },
  "Royal Blue Money Gun": {
-  "src": "Blue%20Money%20Gun.mp4",
+  "src": "gift-sm-blue-money-gun.mp4",
   "img": "Blue%20Money%20Gun.png"
  },
  "Red Fire Money Gun": {
-  "src": "Red%20Money%20Gun.mp4",
+  "src": "gift-sm-red-money-gun.mp4",
   "img": "Red%20Money%20Gun.png"
  },
  "Luna the Leopard": {
@@ -204,7 +204,7 @@
   "img": "Luna%20the%20Leopard.png"
  },
  "Party On&On": {
-  "src": "Party%20On%26On.mp4",
+  "src": "gift-sm-party-on-on.mp4",
   "img": "Party%20On%26On.png"
  },
  "Phoenix Rising": {
@@ -592,136 +592,136 @@
   "img": "gift-img-mingledeck-skyrail.webp"
  },
  "Train": {
-  "src": "Train.mp4",
+  "src": "gift-sm-train.mp4",
   "img": "Train.png"
  },
  "Lost in Your Music": {
-  "src": "Lost%20in%20Your%20Music.mp4",
+  "src": "gift-sm-lost-in-your-music.mp4",
   "img": "Lost%20in%20Your%20Music.png"
  },
  "Purple Planet": {
-  "src": "Purple%20Planet.mp4"
+  "src": "gift-sm-purple-planet.mp4"
  },
  "Spooky Rock": {
-  "src": "Spooky%20Rock.mp4",
+  "src": "gift-sm-spooky-rock.mp4",
   "img": "Spooky%20Rock.png"
  },
  "Coral": {
-  "src": "Coral.mp4",
+  "src": "gift-sm-coral.mp4",
   "img": "Coral.png"
  },
  "DJ Glasses Neon": {
-  "src": "DJ%20Glasses%20Neon.mp4",
+  "src": "gift-sm-dj-glasses-neon.mp4",
   "img": "DJ%20Glasses%20Neon.png"
  },
  "Drum Pop": {
-  "src": "Drum%20Pop.mp4",
+  "src": "gift-sm-drum-pop.mp4",
   "img": "Drum%20Pop.png"
  },
  "Forever Ruby": {
-  "src": "Forever%20Ruby.mp4",
+  "src": "gift-sm-forever-ruby.mp4",
   "img": "Forever%20Ruby.png"
  },
  "Good Auspices": {
-  "src": "Good%20Auspices.mp4",
+  "src": "gift-sm-good-auspices.mp4",
   "img": "Good%20Auspices.png"
  },
  "Greeting Card": {
-  "src": "Greeting%20Card.mp4",
+  "src": "gift-sm-greeting-card.mp4",
   "img": "Greeting%20Card.png"
  },
  "Travel with You": {
-  "src": "Travel%20With%20You.mp4",
+  "src": "gift-sm-travel-with-you.mp4",
   "img": "Travel%20With%20You.png"
  },
  "Infinity Celestial": {
-  "src": "Infinity%20Celestial.mp4",
+  "src": "gift-sm-infinity-celestial.mp4",
   "img": "lnfinity%20Celestial.png"
  },
  "Phoenix Rebirth": {
-  "src": "Phoenix%20Rebirth.mp4",
+  "src": "gift-sm-phoenix-rebirth.mp4",
   "img": "Phoenix%20Rebirth.png"
  },
  "Pink Money Gun": {
-  "src": "Pink%20Money%20Gun.mp4",
+  "src": "gift-sm-pink-money-gun.mp4",
   "img": "Pink%20Money%20Gun.png"
  },
  "Savanna Lion": {
-  "src": "Savanna%20Lion.mp4",
+  "src": "gift-sm-savanna-lion.mp4",
   "img": "Savanna%20Lion.png"
  },
  "Blue Money Gun": {
-  "src": "Blue%20Money%20Gun.mp4",
+  "src": "gift-sm-blue-money-gun.mp4",
   "img": "Blue%20Money%20Gun.png"
  },
  "You Are Wanted": {
-  "src": "You%20Are%20Wanted.mp4",
+  "src": "gift-sm-you-are-wanted.mp4",
   "img": "You%20Are%20Wanted.png"
  },
  "Gold Money Gun": {
-  "src": "Gold%20Money%20Gun.mp4",
+  "src": "gift-sm-gold-money-gun.mp4",
   "img": "Gold%20Money%20Gun.png"
  },
  "Lucky the Kitten": {
-  "src": "Lucky%20the%20Kitten.mp4",
+  "src": "gift-sm-lucky-the-kitten.mp4",
   "img": "Lucky%20the%20Kitten.png"
  },
  "Which Bro?": {
-  "src": "Which%20Bro.mp4",
+  "src": "gift-sm-which-bro.mp4",
   "img": "Which%20Bro.png"
  },
  "You're Amazing": {
-  "src": "You%20Are%20Amazing.mp4",
+  "src": "gift-sm-you-are-amazing.mp4",
   "img": "You%20Are%20Amazing.png"
  },
  "A Fun House": {
-  "src": "A%20Fun%20House.mp4",
+  "src": "gift-sm-a-fun-house.mp4",
   "img": "A%20Fun%20House.png"
  },
  "Golden Gift Podium": {
-  "src": "Golden%20Gift%20Pod.mp4",
+  "src": "gift-sm-golden-gift-pod.mp4",
   "img": "Golden%20Gift%20Pod.png"
  },
  "Thunder Money Gun": {
-  "src": "Thunder%20Money%20Bolt.mp4",
+  "src": "gift-sm-thunder-money-bolt.mp4",
   "img": "Thunder%20Money%20Bolt.png"
  },
  "Studio Galaxy Concert": {
-  "src": "Studio%20Galaxy%20Castle.mp4",
+  "src": "gift-sm-studio-galaxy-castle.mp4",
   "img": "Studio%20Galaxy%20Castle.png"
  },
  "Adam's Dream": {
-  "src": "Adam%27s%20Dream.mp4",
+  "src": "gift-sm-adam-s-dream.mp4",
   "img": "Adam%27s%20Dream.png"
  },
  "Cosmic Shuttle": {
-  "src": "Cosmic%20Shuttle.mp4",
+  "src": "gift-sm-cosmic-shuttle.mp4",
   "img": "Cosmic%20Shuttle.png"
  },
  "Merry Mix Moose": {
-  "src": "Merry%20Mix%20Moose.mp4",
+  "src": "gift-sm-merry-mix-moose.mp4",
   "img": "Merry%20Mix%20Moose.png"
  },
  "Surprise Studio Box": {
-  "src": "Surprise%20Studio%20Gift.mp4",
+  "src": "gift-sm-surprise-studio-gift.mp4",
   "img": "Surprise%20Studio%20Gift.png"
  },
  "Celestial Dragon": {
-  "src": "Celestial%20Dragon.mp4",
+  "src": "gift-sm-celestial-dragon.mp4",
   "img": "Celestial%20Dragon.png"
  },
  "Leon": {
-  "src": "Leon.mp4",
+  "src": "gift-sm-leon.mp4",
   "img": "Leon.png"
  },
  "Love You Bebe": {
-  "src": "Love%20You%20Bebe.mp4",
+  "src": "gift-sm-love-you-bebe.mp4",
   "img": "Love%20You%20Bebe.png"
  },
  "Fabulous Money Gun": {
-  "src": "Fabulous%20Money%20Gun.mp4"
+  "src": "gift-sm-fabulous-money-gun.mp4"
  },
  "Glowing Pink Money Gun": {
-  "src": "Glowing%20Pink%20Money%20Gun.mp4"
+  "src": "gift-sm-glowing-pink-money-gun.mp4"
  }
 }
