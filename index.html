@@ -9792,7 +9792,6 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
       async stop() {
         if (stopping) return; stopping = true;
         await new Promise((res) => { const m = mr; const f = m.onstop; m.onstop = () => { try { f(); } catch (e) { /* ignore */ } res(); }; try { m.stop(); } catch (e) { res(); } });
-        toast("Saving your recording…");
         queue.then(() => toast(failed && !saved ? "Could not save the recording." : "Recording saved. Find it in LIVE recordings."));
       }
     };
@@ -16140,7 +16139,7 @@ setInterval(function(){
 <script id="tt-hostgift1js">
 (function(){
 var LSx=window.LS,SB=(typeof sb!=="undefined"&&sb)||window.sb;if(!LSx||!SB)return;
-function say(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000e;color:#fff;padding:10px 16px;border-radius:20px;z-index:100002;font-size:14px;max-width:86%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function say(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:38%;transform:translateX(-50%);background:#000e;color:#fff;padding:14px 20px;border-radius:16px;z-index:100002;font-size:16px;max-width:86%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 async function guests(){
   var q=await SB.from("seat_requests").select("user_id").eq("stream_id",LSx.hostStreamId).eq("status","accepted");
   var ids=(q.data||[]).map(function(r){return r.user_id}).filter(function(u){return u!==(LSx.user&&LSx.user.id)});
@@ -16174,6 +16173,7 @@ async function openSheet(){
   drawTo();drawTabs();drawGrid();
   ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest(".hg-x"))ov.remove()});
 }
+LSx.openHostGift=openSheet;
 setInterval(function(){
   var bar=document.getElementById("hostmsgbar");if(!bar)return;
   if(document.getElementById("hostGiftBtn"))return;
@@ -16402,18 +16402,7 @@ setInterval(function(){
      +'<div class="ht-r"><button type="button" class="ht-v" aria-label="Viewers">'+USER+'<span class="ht-n">0</span></button><button type="button" class="ht-x" aria-label="End LIVE">'+POWER+'</button></div>';
     pv.appendChild(bar);
     bar.querySelector(".ht-v").onclick=function(){var o=document.getElementById("pv");if(o)o.click()};
-    bar.querySelector(".ht-x").onclick=function(){
-      if(document.getElementById("endAsk"))return;
-      var o=document.createElement("div");o.id="endAsk";o.className="vw-ov";
-      o.innerHTML='<div class="vw-sh" style="height:auto;gap:14px"><div style="text-align:center;font-size:18px;font-weight:700;padding-top:6px">End your LIVE?</div><div style="text-align:center;color:#9a9aa3;font-size:14px">Your viewers will be disconnected.</div><button type="button" data-y="1" style="border:0;border-radius:12px;background:#fe2c55;color:#fff;font-size:17px;font-weight:700;padding:14px">End LIVE</button><button type="button" data-y="0" style="border:0;border-radius:12px;background:#2a2a32;color:#fff;font-size:17px;padding:14px">Keep going</button></div>';
-      document.body.appendChild(o);
-      o.addEventListener("click",function(e){
-        var b=e.target.closest("button[data-y]");
-        if(!b){if(e.target===o)o.remove();return}
-        o.remove();
-        if(b.dataset.y==="1"){var g=document.getElementById("go");if(g)g.click()}
-      });
-    };
+    bar.querySelector(".ht-x").onclick=function(){if(confirm("End your LIVE?")){var g=document.getElementById("go");if(g)g.click()}};
   }
   var c=document.getElementById("clock"),o=document.getElementById("pv");
   if(c)bar.querySelector(".ht-c").textContent=c.textContent;
@@ -16535,10 +16524,20 @@ setInterval(function(){
   if(!bar){
     bar=document.createElement("div");bar.id="hostBar";
     bar.appendChild(mk("hbTools",I.tools,"Live tools",function(){click("toolsbtn")}));
-    bar.appendChild(mk("hbPeople",I.people,"Guests and join requests",function(){click("hostSeatBtn")}));
-    bar.appendChild(mk("hbGift",I.gift,"Send a gift to a guest",function(){click("hostGiftBtn")}));
+    bar.appendChild(mk("hbPeople",I.people,"Guests and join requests",function(){if(window.LS&&LS.inviteSheet)LS.inviteSheet()}));
+    bar.appendChild(mk("hbGift",I.gift,"Send a gift to a guest",function(){if(window.LS&&LS.openHostGift)LS.openHostGift()}));
     var sp=document.createElement("span");sp.className="hb-sp";bar.appendChild(sp);
-    bar.appendChild(mk("hbChat",I.chat,"Show or hide chat",function(){var c=document.getElementById("hostChatOv");if(c)c.style.display=(c.style.display==="none"?"":"none")}));
+    bar.appendChild(mk("hbChat",I.chat,"Show or hide chat",function(){
+      if(document.getElementById("hcSheet"))return;
+      var o=document.createElement("div");o.id="hcSheet";o.className="vw-ov";
+      o.innerHTML='<div class="vw-sh" style="height:auto;gap:10px"><div style="display:flex;gap:8px"><input id="hcIn" maxlength="150" placeholder="Say something…" autocomplete="off" style="flex:1;min-width:0;border:0;border-radius:999px;background:#2a2a32;color:#fff;padding:13px 16px;font-size:16px"><button type="button" id="hcGo" style="flex:none;border:0;border-radius:999px;background:#fe2c55;color:#fff;font-weight:700;padding:0 20px;font-size:16px">Send</button></div></div>';
+      document.body.appendChild(o);
+      var inp=o.querySelector("#hcIn");setTimeout(function(){inp.focus()},80);
+      function go(){var v=inp.value.trim();if(!v)return;var src=document.getElementById("hostmsgin"),sb2=src&&src.parentNode&&src.parentNode.querySelector("button");
+        if(src&&sb2){src.value=v;src.dispatchEvent(new Event("input",{bubbles:true}));sb2.click()}o.remove()}
+      o.querySelector("#hcGo").onclick=go;inp.addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+      o.addEventListener("click",function(e){if(e.target===o)o.remove()});
+    }));
     bar.appendChild(mk("hbShare",I.share,"Share",function(){
       if(window.LS&&LS.shareSheet&&LS.hostStreamId)LS.shareSheet({url:location.origin+"/#/live/"+LS.hostStreamId,text:"Watch my LIVE on MingleDeck",live:true});
     }));
@@ -16551,6 +16550,28 @@ setInterval(function(){
   if(src&&p){if(!dst){dst=document.createElement("i");dst.className="fb-bd";p.appendChild(dst)}dst.textContent=src.textContent}
   else if(dst)dst.remove();
 },700);
+})();
+</script>
+
+<style id="tt-hostfix2">
+.preview.pin #seatfab{top:84px !important}
+</style>
+<script id="tt-hostfix2js">
+(function(){
+var off=false;
+document.addEventListener("click",function(e){
+  var c=e.target.closest&&e.target.closest("#cam");if(!c)return;
+  var room=window.LS&&LS.hostRoom;
+  if(!room||!LS.hostStreamId||room.state==="disconnected")return;
+  e.preventDefault();e.stopImmediatePropagation();
+  var lp=room.localParticipant,pubs=[];
+  try{var m=lp.videoTrackPublications||lp.trackPublications;m.forEach(function(p){if(p.kind==="video"&&p.track)pubs.push(p)})}catch(x){}
+  if(!pubs.length){var d=document.createElement("div");d.textContent="Camera is not on air yet.";d.style.cssText="position:fixed;left:50%;top:38%;transform:translateX(-50%);background:#000e;color:#fff;padding:14px 20px;border-radius:16px;z-index:100002";document.body.appendChild(d);setTimeout(function(){d.remove()},2200);return}
+  off=!off;
+  pubs.forEach(function(p){try{off?p.track.mute():p.track.unmute()}catch(x){}});
+  c.textContent=off?"Turn on camera":"Turn off camera";
+},true);
+setInterval(function(){if(!(window.LS&&LS.hostStreamId))off=false},1500);
 })();
 </script>
 </body>
