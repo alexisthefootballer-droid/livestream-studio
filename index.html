@@ -614,6 +614,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
   LS.GIFT_GROUPS.push({ name: "New 2", big: true, gifts: [["🌌","Adam's Dream"],["🚀","Cosmic Shuttle"],["🫎","Merry Mix Moose"]] });
   Object.assign(LS.GIFT_PRICE, {"Celestial Dragon": 100000});
   LS.GIFT_GROUPS.push({ name: "New 3", big: true, gifts: [["🐉","Celestial Dragon"]] });
+  Object.assign(LS.GIFT_PRICE, {"You're Amazing": 3000});
   LS.GIFTS = [];
   LS.GIFT_GROUPS.forEach((grp) => grp.gifts.forEach(([icon, name]) => LS.GIFTS.push({ icon, name, big: !!grp.big, group: grp.name, cost: LS.GIFT_PRICE[name] || 1 })));
 
