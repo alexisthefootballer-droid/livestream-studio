@@ -16703,5 +16703,65 @@ function show(streak,coins){
 setTimeout(check,5000);setInterval(check,60000);
 })();
 </script>
+
+<style id="tt-wheel1">
+#whFab{position:fixed;right:10px;top:34%;z-index:60;width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#ff7a18,#fe2c55);color:#fff;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.4);display:none;align-items:center;justify-content:center}
+#whFab.on{display:flex}
+#whOv{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+#whBox{background:#1b1b1f;color:#fff;border-radius:20px;padding:18px 16px 16px;width:100%;max-width:340px;text-align:center;position:relative}
+#whBox h3{margin:0 0 2px;font-size:19px}
+#whBox p{margin:0 0 12px;font-size:13px;opacity:.75}
+#whX{position:absolute;right:10px;top:8px;background:none;border:0;color:#fff;font-size:20px;width:36px;height:36px}
+#whWrap{position:relative;width:250px;height:250px;margin:6px auto 14px}
+#whWheel{position:absolute;inset:0;border-radius:50%;border:4px solid #ffd86b;transition:transform 4.2s cubic-bezier(.12,.7,.1,1);background:conic-gradient(#fe2c55 0 36deg,#ff7a18 36deg 72deg,#fe2c55 72deg 108deg,#ff7a18 108deg 144deg,#fe2c55 144deg 180deg,#ff7a18 180deg 216deg,#fe2c55 216deg 252deg,#ff7a18 252deg 288deg,#fe2c55 288deg 324deg,#ff7a18 324deg 360deg)}
+#whWheel span{position:absolute;left:50%;top:50%;width:0;height:0;font-weight:800;font-size:15px}
+#whWheel span i{position:absolute;left:-20px;top:-108px;width:40px;text-align:center;font-style:normal;color:#fff;text-shadow:0 1px 2px #0008}
+#whPin{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:22px solid #fff;z-index:2}
+#whHub{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#1b1b1f;border:3px solid #ffd86b;z-index:1;display:flex;align-items:center;justify-content:center;font-size:20px}
+#whGo{width:100%;height:46px;border:0;border-radius:12px;font-size:16px;font-weight:700;background:#fe2c55;color:#fff}
+#whGo:disabled{opacity:.5}
+#whRes{min-height:22px;font-weight:700;color:#ffd86b;margin-bottom:8px}
+</style>
+<script id="tt-wheel1js">
+(function(){
+var SEG=[1,2,3,5,10,20,50,1,2,3],rot=0,spinning=false,fab,left=null;
+function S(){return (typeof sb!=="undefined"&&sb)||window.sb}
+function inLive(){return /^#\/live\/[0-9a-f-]{20,}/i.test(location.hash)}
+function mk(){
+  if(!fab){fab=document.createElement("button");fab.id="whFab";fab.type="button";fab.textContent="\uD83C\uDFA1";fab.setAttribute("aria-label","Lucky wheel");document.body.appendChild(fab);fab.onclick=open}
+  fab.classList.toggle("on",inLive());
+}
+async function status(){try{var r=await S().rpc("wheel_status");var d=r&&r.data;return d&&d.ok?d.left:null}catch(e){return null}}
+async function open(){
+  if(document.getElementById("whOv"))return;
+  var ov=document.createElement("div");ov.id="whOv";
+  var labs="";SEG.forEach(function(v,i){labs+='<span style="transform:rotate('+(i*36+18)+'deg)"><i>'+v+'</i></span>'});
+  ov.innerHTML='<div id="whBox"><button id="whX" type="button">\u2715</button><h3>\uD83C\uDFA1 Lucky wheel</h3><p id="whSub">Free spins. Win coins.</p><div id="whWrap"><div id="whPin"></div><div id="whWheel">'+labs+'</div><div id="whHub">\uD83E\uDE99</div></div><div id="whRes"></div><button id="whGo" type="button">Spin</button></div>';
+  document.body.appendChild(ov);
+  var go=ov.querySelector("#whGo"),res=ov.querySelector("#whRes"),sub=ov.querySelector("#whSub"),wh=ov.querySelector("#whWheel");
+  ov.querySelector("#whX").onclick=function(){if(!spinning)ov.remove()};
+  function setLeft(n){left=n;sub.textContent=n==null?"Log in to spin.":n+" free spin"+(n===1?"":"s")+" left today";go.disabled=!(n>0)}
+  setLeft(await status());
+  go.onclick=async function(){
+    if(spinning)return;spinning=true;go.disabled=true;res.textContent="";
+    var d=null;
+    try{var r=await S().rpc("spin_wheel");d=r&&r.data}catch(e){}
+    if(!d||!d.ok){spinning=false;res.textContent=d&&d.reason==="limit"?"No spins left today. Come back tomorrow!":"Could not spin. Try again.";setLeft(d&&d.reason==="limit"?0:left);return}
+    var idx=[];SEG.forEach(function(v,i){if(v===d.coins)idx.push(i)});
+    var i=idx[Math.floor(Math.random()*idx.length)];
+    var target=360-(i*36+18);
+    rot=Math.ceil(rot/360)*360+360*5+target;
+    wh.style.transform="rotate("+rot+"deg)";
+    setTimeout(function(){
+      spinning=false;
+      res.textContent="\uD83C\uDF89 You won "+d.coins+" coin"+(d.coins===1?"":"s")+"!";
+      if(window.LS&&typeof LS.coins==="number")LS.coins+=d.coins;
+      setLeft(d.left);
+    },4400);
+  };
+}
+setInterval(mk,800);window.addEventListener("hashchange",mk);
+})();
+</script>
 </body>
 </html>
