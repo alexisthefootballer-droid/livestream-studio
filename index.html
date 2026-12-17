@@ -4142,7 +4142,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     if (error || !row) throw new Error("Could not start the live (" + ((error && error.message) || "no row") + ").");
     try { sb.rpc("event_mark_live", { p_stream: row.id }).then(() => {}, () => {}); } catch (e) { /* ignore */ }
     const room = new LK.Room({ adaptiveStream: true, dynacast: true });
-    let actx = null, mixDest = null, micNode = null, loopNode = null, loopVol = null;
+    let actx = null, mixDest = null, micNode = null, loopNode = null, loopVol = null, musDest = null;
     const fail = async (e) => { try { await sb.from("streams").update({ is_live: false }).eq("id", row.id); } catch (x) { /* ignore */ } try { room.disconnect(); } catch (x) { /* ignore */ } throw e; };
     try {
       const token = await getToken(roomName, true);
@@ -4163,7 +4163,11 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
             loopNode.connect(loopVol); loopVol.connect(mixDest);
             o.loopVid.muted = false;
           }
-          if (LS.mus) LS.mus.tap(mixDest);
+          if (LS.mus) {
+            // music goes out as its own audio track so viewers always hear it, at full quality
+            try { musDest = actx.createMediaStreamDestination(); LS.mus.tap(musDest); } catch (e) { musDest = null; }
+            if (!musDest) LS.mus.tap(mixDest);
+          }
           audioOut = mixDest.stream.getAudioTracks()[0] || null;
         } catch (e) { audioOut = null; mixDest = null; }
       }
@@ -4172,6 +4176,18 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         await room.localParticipant.publishTrack(t, t.kind === "video" ? { source: LK.Track.Source.Camera, videoEncoding: LS.videoEncoding(o.tools || LS.TOOLS_DEFAULT) } : { source: LK.Track.Source.Microphone });
       }
       if (audioOut) await room.localParticipant.publishTrack(audioOut, { source: LK.Track.Source.Microphone });
+      if (musDest) {
+        const mtk = musDest.stream.getAudioTracks()[0];
+        let okm = false;
+        if (mtk) {
+          const tries = [
+            { source: LK.Track.Source.ScreenShareAudio, name: "music", dtx: false, red: false },
+            { name: "music", dtx: false },
+          ];
+          for (const op of tries) { try { await room.localParticipant.publishTrack(mtk, op); okm = true; break; } catch (e) { /* try next */ } }
+        }
+        if (!okm) { try { LS.mus.untap(musDest); LS.mus.tap(mixDest); } catch (e) { /* ignore */ } musDest = null; }
+      }
     } catch (e) { await fail(new Error(/timeout/.test(e.message) ? "Connection timed out. Check your internet." : e.message || "Could not connect.")); }
 
     let fx = Object.assign({}, o.fx);
@@ -4307,7 +4323,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         gaudio.remove();
         try { await sb.rpc("host_set_seats", { p_stream: row.id, p_count: 0 }); } catch (e) { /* ignore */ }
         try { room.disconnect(); } catch (e) { /* ignore */ }
-        try { if (loopNode) loopNode.disconnect(); if (o.loopVid) o.loopVid.muted = true; if (LS.mus && mixDest) LS.mus.untap(mixDest); else if (actx) actx.close(); } catch (e) { /* ignore */ }
+        try { if (loopNode) loopNode.disconnect(); if (o.loopVid) o.loopVid.muted = true; if (LS.mus && mixDest) { LS.mus.untap(mixDest); if (musDest) LS.mus.untap(musDest); } else if (actx) actx.close(); } catch (e) { /* ignore */ }
         try { await sb.from("streams").update({ is_live: false }).eq("id", row.id); } catch (e) { /* ignore */ }
       },
     };
