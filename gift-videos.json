@@ -642,14 +642,6 @@
   "src": "Phoenix%20Rebirth.mp4",
   "img": "Phoenix%20Rebirth.png"
  },
- "Thunder Money Bolt": {
-  "src": "Thunder%20Money%20Bolt.mp4",
-  "img": "Thunder%20Money%20Bolt.png"
- },
- "Which Bro": {
-  "src": "Which%20Bro.mp4",
-  "img": "Which%20Bro.png"
- },
  "Pink Money Gun": {
   "src": "Pink%20Money%20Gun.mp4",
   "img": "Pink%20Money%20Gun.png"
@@ -658,24 +650,44 @@
   "src": "Savanna%20Lion.mp4",
   "img": "Savanna%20Lion.png"
  },
- "Studio Galaxy Castle": {
-  "src": "Studio%20Galaxy%20Castle.mp4",
-  "img": "Studio%20Galaxy%20Castle.png"
- },
  "Blue Money Gun": {
   "src": "Blue%20Money%20Gun.mp4",
   "img": "Blue%20Money%20Gun.png"
- },
- "Golden Gift Pod": {
-  "src": "Golden%20Gift%20Pod.mp4",
-  "img": "Golden%20Gift%20Pod.png"
  },
  "You Are Wanted": {
   "src": "gift-you-are-wanted.mp4",
   "img": "gift-img-you-are-wanted-new.png"
  },
- "Fun House": {
+ "Gold Money Gun": {
+  "src": "Gold%20Money%20Gun.mp4",
+  "img": "Gold%20Money%20Gun.png"
+ },
+ "Lucky the Kitten": {
+  "src": "Lucky%20the%20Kitten.mp4",
+  "img": "Lucky%20the%20Kitten.png"
+ },
+ "Which Bro?": {
+  "src": "Which%20Bro.mp4",
+  "img": "Which%20Bro.png"
+ },
+ "You're Amazing": {
+  "src": "You%20Are%20Amazing.mp4",
+  "img": "You%20Are%20Amazing.png"
+ },
+ "A Fun House": {
   "src": "A%20Fun%20House.mp4",
   "img": "A%20Fun%20House.png"
+ },
+ "Golden Gift Podium": {
+  "src": "Golden%20Gift%20Pod.mp4",
+  "img": "Golden%20Gift%20Pod.png"
+ },
+ "Thunder Money Gun": {
+  "src": "Thunder%20Money%20Bolt.mp4",
+  "img": "Thunder%20Money%20Bolt.png"
+ },
+ "Studio Galaxy Concert": {
+  "src": "Studio%20Galaxy%20Castle.mp4",
+  "img": "Studio%20Galaxy%20Castle.png"
  }
 }
