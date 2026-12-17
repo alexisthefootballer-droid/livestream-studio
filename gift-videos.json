@@ -279,7 +279,7 @@
   "src": "gift-royal-castle-with-couple.mp4",
   "img": "gift-img-royal-castle-with-couple-new.png"
  },
- "Royal White Castle – Gold Edition": {
+ "Royal White Castle \u2013 Gold Edition": {
   "src": "gift-royal-white-castle-gold-edition.mp4",
   "img": "gift-img-royal-white-castle-gold-edition-new.png"
  },
@@ -291,7 +291,7 @@
   "src": "gift-red-love-heart.mp4",
   "img": "gift-img-red-love-heart-new.png"
  },
- "Golden Present – Premium Edition": {
+ "Golden Present \u2013 Premium Edition": {
   "src": "gift-golden-present-premium-edition.mp4",
   "img": "gift-img-golden-present-premium-edition-new.png"
  },
@@ -590,5 +590,92 @@
  "MingleDeck SkyRail": {
   "src": "gift-mingledeck-skyrail.mp4",
   "img": "gift-img-mingledeck-skyrail.webp"
+ },
+ "Train": {
+  "src": "Train.mp4",
+  "img": "Train.png"
+ },
+ "Lost in Your Music": {
+  "src": "Lost%20in%20Your%20Music.mp4",
+  "img": "Lost%20in%20Your%20Music.png"
+ },
+ "Purple Planet": {
+  "src": "Purple%20Planet.mp4"
+ },
+ "Spooky Rock": {
+  "src": "Spooky%20Rock.mp4",
+  "img": "Spooky%20Rock.png"
+ },
+ "Coral": {
+  "src": "Coral.mp4",
+  "img": "Coral.png"
+ },
+ "DJ Glasses Neon": {
+  "src": "DJ%20Glasses%20Neon.mp4",
+  "img": "DJ%20Glasses%20Neon.png"
+ },
+ "Drum Pop": {
+  "src": "Drum%20Pop.mp4",
+  "img": "Drum%20Pop.png"
+ },
+ "Forever Ruby": {
+  "src": "Forever%20Ruby.mp4",
+  "img": "Forever%20Ruby.png"
+ },
+ "Good Auspices": {
+  "src": "Good%20Auspices.mp4",
+  "img": "Good%20Auspices.png"
+ },
+ "Greeting Card": {
+  "src": "Greeting%20Card.mp4",
+  "img": "Greeting%20Card.png"
+ },
+ "Travel with You": {
+  "src": "Travel%20With%20You.mp4",
+  "img": "Travel%20With%20You.png"
+ },
+ "Infinity Celestial": {
+  "src": "Infinity%20Celestial.mp4",
+  "img": "lnfinity%20Celestial.png"
+ },
+ "Phoenix Rebirth": {
+  "src": "Phoenix%20Rebirth.mp4",
+  "img": "Phoenix%20Rebirth.png"
+ },
+ "Thunder Money Bolt": {
+  "src": "Thunder%20Money%20Bolt.mp4",
+  "img": "Thunder%20Money%20Bolt.png"
+ },
+ "Which Bro": {
+  "src": "Which%20Bro.mp4",
+  "img": "Which%20Bro.png"
+ },
+ "Pink Money Gun": {
+  "src": "Pink%20Money%20Gun.mp4",
+  "img": "Pink%20Money%20Gun.png"
+ },
+ "Savanna Lion": {
+  "src": "Savanna%20Lion.mp4",
+  "img": "Savanna%20Lion.png"
+ },
+ "Studio Galaxy Castle": {
+  "src": "Studio%20Galaxy%20Castle.mp4",
+  "img": "Studio%20Galaxy%20Castle.png"
+ },
+ "Blue Money Gun": {
+  "src": "Blue%20Money%20Gun.mp4",
+  "img": "Blue%20Money%20Gun.png"
+ },
+ "Golden Gift Pod": {
+  "src": "Golden%20Gift%20Pod.mp4",
+  "img": "Golden%20Gift%20Pod.png"
+ },
+ "You Are Wanted": {
+  "src": "gift-you-are-wanted.mp4",
+  "img": "gift-img-you-are-wanted-new.png"
+ },
+ "Fun House": {
+  "src": "A%20Fun%20House.mp4",
+  "img": "A%20Fun%20House.png"
  }
 }
