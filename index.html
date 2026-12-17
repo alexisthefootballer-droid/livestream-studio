@@ -16590,5 +16590,52 @@ document.addEventListener("click",function(e){
 setInterval(function(){if(!(window.LS&&LS.hostStreamId))off=false},1500);
 })();
 </script>
+
+<style id="tt-musq1">
+#musFab{position:absolute;right:10px;top:136px;z-index:31;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;display:none;align-items:center;justify-content:center}
+.preview.pin #musFab{display:flex}
+#musQ{position:fixed;left:0;right:0;bottom:0;z-index:9500;background:#1b1b1f;color:#fff;border-radius:18px 18px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+#musQ.hidden{display:none}
+#musQ h4{margin:0 0 4px;font-size:16px}
+#musQ .mq-n{font-size:13px;opacity:.7;margin-bottom:12px;min-height:16px}
+#musQ input[type=range]{width:100%}
+#musQ .mq-r{display:flex;gap:10px;align-items:center}
+#musQ .mq-r span{width:44px;text-align:right;font-weight:600}
+#musQ .mq-b{display:flex;gap:8px;margin-top:14px}
+#musQ .mq-b button{flex:1;height:42px;border:0;border-radius:10px;background:#2c2c32;color:#fff;font-size:15px}
+</style>
+<script id="tt-musq1js">
+(function(){
+var fab,sh;
+function mk(){
+  var pv=document.querySelector(".preview");
+  if(!pv)return;
+  if(!document.getElementById("musFab")){
+    fab=document.createElement("button");fab.id="musFab";fab.type="button";fab.textContent="\uD83C\uDFB5";fab.setAttribute("aria-label","Music volume");
+    pv.appendChild(fab);
+    fab.addEventListener("click",function(e){e.stopPropagation();open()});
+  }
+  if(!document.getElementById("musQ")){
+    sh=document.createElement("div");sh.id="musQ";sh.className="hidden";
+    sh.innerHTML='<h4>Music volume</h4><div class="mq-n" id="mqN"></div><div class="mq-r"><span>\uD83D\uDD08</span><input id="mqR" type="range" min="0" max="100" step="1"><span id="mqV"></span></div><div class="mq-b"><button type="button" id="mqP">Pause / play</button><button type="button" id="mqX">Done</button></div>';
+    document.body.appendChild(sh);
+    var r=sh.querySelector("#mqR"),v=sh.querySelector("#mqV");
+    r.addEventListener("input",function(){var n=+r.value;v.textContent=n+"%";if(LS.mus)LS.mus.setVol(n)});
+    sh.querySelector("#mqX").addEventListener("click",function(){sh.classList.add("hidden")});
+    sh.querySelector("#mqP").addEventListener("click",function(){if(LS.mus)LS.mus.toggle();info()});
+  }
+}
+function info(){
+  var n=document.getElementById("mqN");if(!n||!LS.mus)return;
+  var nm=LS.mus.currentName();n.textContent=LS.mus.currentId()==="none"?"No music is playing. Pick one in LIVE tools.":("Playing: "+nm+(LS.mus.isPaused()?" (paused)":""));
+}
+function open(){
+  mk();if(!LS.mus)return;
+  var r=sh.querySelector("#mqR");r.value=LS.mus.vol();sh.querySelector("#mqV").textContent=r.value+"%";
+  info();sh.classList.remove("hidden");
+}
+setInterval(mk,1500);
+})();
+</script>
 </body>
 </html>
