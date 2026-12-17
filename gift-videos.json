@@ -705,5 +705,9 @@
  "Surprise Studio Box": {
   "src": "Surprise%20Studio%20Gift.mp4",
   "img": "Surprise%20Studio%20Gift.png"
+ },
+ "Celestial Dragon": {
+  "src": "Celestial%20Dragon.mp4",
+  "img": "Celestial%20Dragon.png"
  }
 }

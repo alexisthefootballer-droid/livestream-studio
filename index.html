@@ -612,6 +612,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
   LS.SILENT_VIDS = ["gift-animal-band.mp4", "gift-anybody-home.mp4", "gift-dragon-flame-v3.mp4", "gift-fiery-dragon.mp4", "gift-fireworks.mp4", "gift-flying-jets.mp4", "gift-god-of-thunder-v3.mp4", "gift-last-riff-roar.mp4", "gift-lover-s-lock.mp4", "gift-lucky-the-kitten-v3.mp4", "gift-meteor-shower.mp4", "gift-mingledeck-galaxy-v3.mp4", "gift-mingledeck-shadow-jet.mp4", "gift-mingledeck-skyrail.mp4", "gift-mingledeck-universe-v3.mp4", "gift-mystery-firework.mp4", "gift-phoenix.mp4", "gift-private-jet.mp4", "gift-racing-debut.mp4", "gift-rhythmic-bear.mp4", "gift-studio-gift-box.mp4", "gift-your-concert.mp4"];
   Object.assign(LS.GIFT_PRICE, {"Adam's Dream": 25999, "Cosmic Shuttle": 20000, "Merry Mix Moose": 4999});
   LS.GIFT_GROUPS.push({ name: "New 2", big: true, gifts: [["🌌","Adam's Dream"],["🚀","Cosmic Shuttle"],["🫎","Merry Mix Moose"]] });
+  Object.assign(LS.GIFT_PRICE, {"Celestial Dragon": 100000});
+  LS.GIFT_GROUPS.push({ name: "New 3", big: true, gifts: [["🐉","Celestial Dragon"]] });
   LS.GIFTS = [];
   LS.GIFT_GROUPS.forEach((grp) => grp.gifts.forEach(([icon, name]) => LS.GIFTS.push({ icon, name, big: !!grp.big, group: grp.name, cost: LS.GIFT_PRICE[name] || 1 })));
 
