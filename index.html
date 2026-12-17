@@ -16402,7 +16402,18 @@ setInterval(function(){
      +'<div class="ht-r"><button type="button" class="ht-v" aria-label="Viewers">'+USER+'<span class="ht-n">0</span></button><button type="button" class="ht-x" aria-label="End LIVE">'+POWER+'</button></div>';
     pv.appendChild(bar);
     bar.querySelector(".ht-v").onclick=function(){var o=document.getElementById("pv");if(o)o.click()};
-    bar.querySelector(".ht-x").onclick=function(){if(confirm("End your LIVE?")){var g=document.getElementById("go");if(g)g.click()}};
+    bar.querySelector(".ht-x").onclick=function(){
+      if(document.getElementById("endAsk"))return;
+      var o=document.createElement("div");o.id="endAsk";o.className="vw-ov";
+      o.innerHTML='<div class="vw-sh" style="height:auto;gap:14px"><div style="text-align:center;font-size:18px;font-weight:700;padding-top:6px">End your LIVE?</div><div style="text-align:center;color:#9a9aa3;font-size:14px">Your viewers will be disconnected.</div><button type="button" data-y="1" style="border:0;border-radius:12px;background:#fe2c55;color:#fff;font-size:17px;font-weight:700;padding:14px">End LIVE</button><button type="button" data-y="0" style="border:0;border-radius:12px;background:#2a2a32;color:#fff;font-size:17px;padding:14px">Keep going</button></div>';
+      document.body.appendChild(o);
+      o.addEventListener("click",function(e){
+        var b=e.target.closest("button[data-y]");
+        if(!b){if(e.target===o)o.remove();return}
+        o.remove();
+        if(b.dataset.y==="1"){var g=document.getElementById("go");if(g)g.click()}
+      });
+    };
   }
   var c=document.getElementById("clock"),o=document.getElementById("pv");
   if(c)bar.querySelector(".ht-c").textContent=c.textContent;
