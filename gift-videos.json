@@ -116,7 +116,7 @@
   "img": "gift-img-ruby-nebula.png"
  },
  "Amusement Park": {
-  "src": "gift-amusement-park.mp4",
+  "src": "Amusement%20Park.mp4",
   "img": "Amusement%20Park.png"
  },
  "Joy's Heartland": {
@@ -655,8 +655,8 @@
   "img": "Blue%20Money%20Gun.png"
  },
  "You Are Wanted": {
-  "src": "gift-you-are-wanted.mp4",
-  "img": "gift-img-you-are-wanted-new.png"
+  "src": "You%20Are%20Wanted.mp4",
+  "img": "You%20Are%20Wanted.png"
  },
  "Gold Money Gun": {
   "src": "Gold%20Money%20Gun.mp4",
@@ -689,5 +689,21 @@
  "Studio Galaxy Concert": {
   "src": "Studio%20Galaxy%20Castle.mp4",
   "img": "Studio%20Galaxy%20Castle.png"
+ },
+ "Adam's Dream": {
+  "src": "Adam%27s%20Dream.mp4",
+  "img": "Adam%27s%20Dream.png"
+ },
+ "Cosmic Shuttle": {
+  "src": "Cosmic%20Shuttle.mp4",
+  "img": "Cosmic%20Shuttle.png"
+ },
+ "Merry Mix Moose": {
+  "src": "Merry%20Mix%20Moose.mp4",
+  "img": "Merry%20Mix%20Moose.png"
+ },
+ "Surprise Studio Box": {
+  "src": "Surprise%20Studio%20Gift.mp4",
+  "img": "Surprise%20Studio%20Gift.png"
  }
 }
