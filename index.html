@@ -16787,5 +16787,298 @@ async function open(){
 setInterval(mk,800);window.addEventListener("hashchange",mk);
 })();
 </script>
+
+<style id="tt-mk1">
+#mkOv{position:fixed;inset:0;z-index:99990;background:#0b0b10;color:#fff;display:flex;flex-direction:column;font-family:inherit}
+#mkOv *{box-sizing:border-box}
+.mk-top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #22222c}
+.mk-top b{font-size:17px;flex:1}
+.mk-top button{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px}
+.mk-tabs{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid #22222c}
+.mk-tabs button{flex:0 0 auto;background:#1b1b24;color:#ccc;border:0;border-radius:999px;padding:8px 14px;font-size:14px}
+.mk-tabs button.on{background:#fe2c55;color:#fff}
+.mk-body{flex:1;overflow-y:auto;padding:12px 14px 40px}
+.mk-card{background:#15151d;border:1px solid #23232e;border-radius:14px;padding:12px;margin-bottom:10px}
+.mk-card h4{margin:0 0 4px;font-size:16px}
+.mk-card small,.mk-muted{color:#9a9aa8;font-size:13px}
+.mk-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.mk-chip{background:#23232e;border-radius:999px;padding:3px 9px;font-size:12px;color:#ddd}
+.mk-chip.g{background:#0f3d2a;color:#6df0a8}.mk-chip.r{background:#4a1620;color:#ff8a9c}.mk-chip.y{background:#463a10;color:#ffd35c}
+.mk-btn{background:#fe2c55;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.mk-btn.s{background:#2a2a36}.mk-btn.sm{padding:6px 10px;font-size:13px}
+.mk-btn[disabled]{opacity:.5}
+.mk-f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.mk-f label{font-size:13px;color:#aaa}
+.mk-f input,.mk-f select,.mk-f textarea{background:#1b1b24;border:1px solid #2c2c3a;color:#fff;border-radius:10px;padding:10px;font-size:15px;width:100%}
+.mk-f textarea{min-height:90px}
+.mk-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mk-filters input,.mk-filters select{background:#1b1b24;border:1px solid #2c2c3a;color:#fff;border-radius:10px;padding:9px;font-size:14px;width:100%}
+.mk-filters .full{grid-column:1/3}
+.mk-empty{text-align:center;color:#9a9aa8;padding:30px 10px}
+.mk-sheet{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.mk-sheet>div{background:#12121a;width:100%;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px 30px;color:#fff}
+.mk-sheet h3{margin:0 0 8px}
+.mk-av{width:36px;height:36px;border-radius:50%;background:#2a2a36;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.mk-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:999px;z-index:99999;font-size:14px;max-width:86%}
+</style>
+
+<script id="tt-mk1js">
+(function(){
+"use strict";
+try{var q=new URLSearchParams(location.search).get("mkt");if(q==="1")localStorage.setItem("mkt_on","1");if(q==="0")localStorage.removeItem("mkt_on")}catch(e){}
+function on(){try{return localStorage.getItem("mkt_on")==="1"}catch(e){return false}}
+function SB(){return (typeof sb!=="undefined"&&sb)||window.sb}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(t){var d=document.createElement("div");d.className="mk-toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
+async function rpc(fn,args){
+  var s=SB();if(!s)return{err:"offline"};
+  try{var r=await s.rpc(fn,args||{});if(r.error)return{err:r.error.message||"error"};return{data:r.data}}catch(e){return{err:"offline"}}
+}
+var CATS=["Fashion","Beauty","Food","Tech","Gaming","Sports","Travel","Fitness","Music","Education","Other"];
+var REASON={login:"Please log in first.",closed:"This campaign is closed.",own:"This is your own campaign.",invite_only:"This campaign is invite-only.",deadline:"The deadline has passed.",age:"You do not meet the age requirement.",country:"This campaign is not available in your country.",followers:"You do not have enough followers yet.",already:"You already applied.",invalid:"Please check the fields and try again."};
+var COUNTRIES=["","United Arab Emirates","Saudi Arabia","Egypt","Nigeria","Cameroon","Ghana","Kenya","South Africa","United Kingdom","United States","Canada","India","Pakistan","Philippines","Indonesia","France","Germany","Brazil"];
+var tab="opp",ov=null,isAdmin=false,biz=null;
+function usd(n){n=Number(n||0);return "$"+(n%1?n.toFixed(2):n)}
+function dt(d){return d?String(d).slice(0,10):""}
+function statusChip(s){var c={pending:"y",accepted:"g",declined:"r",withdrawn:"",open:"g",closed:"",verified:"g",rejected:"r"}[s]||"";return '<span class="mk-chip '+c+'">'+esc(s)+'</span>'}
+
+function open(){
+  if(ov)return;
+  ov=document.createElement("div");ov.id="mkOv";
+  ov.innerHTML='<div class="mk-top"><button type="button" id="mkBack" aria-label="Back">←</button><b>Creator marketplace</b></div><div class="mk-tabs" id="mkTabs"></div><div class="mk-body" id="mkBody"></div>';
+  document.body.appendChild(ov);
+  ov.querySelector("#mkBack").addEventListener("click",close);
+  tabsRender();show();
+  rpc("mk_admin_list_businesses").then(function(r){isAdmin=!r.err;tabsRender()});
+}
+function close(){if(ov){ov.remove();ov=null}}
+function tabsRender(){
+  if(!ov)return;
+  var t=[["opp","Opportunities"],["app","My applications"],["inv","Invitations"],["biz","Business"]];
+  if(isAdmin)t.push(["adm","Admin review"]);
+  var el=ov.querySelector("#mkTabs");
+  el.innerHTML=t.map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
+  el.onclick=function(e){var b=e.target.closest("button");if(!b)return;tab=b.dataset.t;tabsRender();show()};
+}
+function body(){return ov&&ov.querySelector("#mkBody")}
+function show(){
+  var b=body();if(!b)return;
+  b.onclick=null;
+  b.innerHTML='<div class="mk-empty">Loading…</div>';
+  ({opp:vOpp,app:vApp,inv:vInv,biz:vBiz,adm:vAdm})[tab]();
+}
+function sheet(html){
+  var s=document.createElement("div");s.className="mk-sheet";
+  s.innerHTML='<div>'+html+'</div>';
+  document.body.appendChild(s);
+  s.addEventListener("click",function(e){if(e.target===s)s.remove()});
+  return s;
+}
+
+var filt={q:"",country:"",category:"",min:""};
+async function vOpp(){
+  var b=body();
+  b.innerHTML='<div class="mk-filters"><input class="full" id="fq" placeholder="Search campaigns or brands" value="'+esc(filt.q)+'">'+
+   '<select id="fc"><option value="">All categories</option>'+CATS.map(function(c){return '<option'+(filt.category===c?" selected":"")+'>'+c+'</option>'}).join("")+'</select>'+
+   '<select id="fk">'+COUNTRIES.map(function(c){return '<option value="'+esc(c)+'"'+(filt.country===c?" selected":"")+'>'+(c||"Any country")+'</option>'}).join("")+'</select>'+
+   '<input class="full" id="fm" type="number" min="0" placeholder="Minimum budget (USD)" value="'+esc(filt.min)+'"></div><div id="mkList"><div class="mk-empty">Loading…</div></div>';
+  var t;function go(){filt.q=b.querySelector("#fq").value.trim();filt.category=b.querySelector("#fc").value;filt.country=b.querySelector("#fk").value;filt.min=b.querySelector("#fm").value;load()}
+  ["#fq","#fm"].forEach(function(s){b.querySelector(s).addEventListener("input",function(){clearTimeout(t);t=setTimeout(go,400)})});
+  ["#fc","#fk"].forEach(function(s){b.querySelector(s).addEventListener("change",go)});
+  load();
+  async function load(){
+    var r=await rpc("mk_market_list",{p_q:filt.q||null,p_country:filt.country||null,p_category:filt.category||null,p_min_budget:filt.min?Number(filt.min):null});
+    var l=b.querySelector("#mkList");if(!l)return;
+    if(r.err){l.innerHTML='<div class="mk-empty">Could not load. Check your connection.</div>';return}
+    var rows=r.data||[];
+    if(!rows.length){l.innerHTML='<div class="mk-empty">No campaigns yet. Verified businesses will post them here.</div>';return}
+    l.innerHTML=rows.map(function(c,i){return card(c,i)}).join("");
+    l.onclick=function(e){var x=e.target.closest("[data-i]");if(x)detail(rows[+x.dataset.i])};
+  }
+}
+function card(c,i){
+  return '<div class="mk-card" data-i="'+i+'"><h4>'+esc(c.title)+'</h4><small>'+esc(c.business_name)+' · '+esc(c.product||"")+'</small>'+
+   '<div class="mk-row"><span class="mk-chip g">'+usd(c.budget_usd)+' budget</span><span class="mk-chip">'+esc(c.videos_required)+' video'+(c.videos_required==1?"":"s")+'</span>'+
+   (c.category?'<span class="mk-chip">'+esc(c.category)+'</span>':'')+(c.deadline?'<span class="mk-chip">Due '+dt(c.deadline)+'</span>':'')+
+   (c.invite_only?'<span class="mk-chip y">Invite only</span>':'')+(c.applied?'<span class="mk-chip g">Applied</span>':'')+
+   (c.blocked&&!c.mine?'<span class="mk-chip r">Not eligible</span>':'')+'</div></div>';
+}
+function detail(c){
+  if(!c)return;
+  var req=[];if(c.min_followers)req.push(c.min_followers+"+ followers");if(c.min_age)req.push("Age "+c.min_age+"+");
+  if(c.countries&&c.countries.length)req.push("Countries: "+c.countries.join(", "));
+  var s=sheet('<h3>'+esc(c.title)+'</h3><div class="mk-muted">'+esc(c.business_name)+' · '+esc(c.product||"")+'</div>'+
+   '<div class="mk-row"><span class="mk-chip g">'+usd(c.budget_usd)+' budget</span><span class="mk-chip">'+esc(c.videos_required)+' video(s)</span>'+(c.category?'<span class="mk-chip">'+esc(c.category)+'</span>':'')+(c.deadline?'<span class="mk-chip">Due '+dt(c.deadline)+'</span>':'')+'</div>'+
+   '<p style="white-space:pre-wrap">'+esc(c.description)+'</p>'+
+   (c.audience?'<div class="mk-muted">Target audience: '+esc(c.audience)+'</div>':'')+
+   '<div class="mk-muted" style="margin:6px 0 12px">Requirements: '+(req.length?esc(req.join(" · ")):"None. Small creators welcome.")+'</div>'+
+   '<div id="mkAct"></div>');
+  var a=s.querySelector("#mkAct");
+  if(c.applied){a.innerHTML='<span class="mk-chip g">You already applied</span>';return}
+  if(c.blocked){a.innerHTML='<div class="mk-chip r" style="padding:8px 12px">'+esc(c.blocked)+'</div>';return}
+  a.innerHTML='<div class="mk-f"><label>Your proposal (why you are a good fit)</label><textarea id="ap" maxlength="1500" placeholder="Tell the business about your audience and your idea"></textarea></div>'+
+   '<div class="mk-f"><label>Your fee (USD)</label><input id="af" type="number" min="0" step="1" placeholder="e.g. 100"></div>'+
+   '<div class="mk-f"><label>Links to your best videos (one per line, up to 5)</label><textarea id="al" placeholder="https://..."></textarea></div>'+
+   '<button type="button" class="mk-btn" id="ago">Send application</button>';
+  a.querySelector("#ago").onclick=async function(){
+    var btn=this,p=a.querySelector("#ap").value.trim(),f=Number(a.querySelector("#af").value||0);
+    var links=a.querySelector("#al").value.split(/\s+/).filter(function(x){return /^https?:\/\//i.test(x)}).slice(0,5);
+    if(p.length<10){toast("Write at least 10 characters.");return}
+    btn.disabled=true;
+    var r=await rpc("mk_apply",{p_campaign:c.id,p_proposal:p,p_fee:f,p_links:links});
+    btn.disabled=false;
+    if(r.err){toast("Could not send. Try again.");return}
+    if(!r.data.ok){toast(REASON[r.data.reason]||"Could not apply.");return}
+    toast("Application sent");s.remove();c.applied=true;if(tab==="opp")show();
+  };
+}
+
+async function vApp(){
+  var r=await rpc("mk_my_applications"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){b.innerHTML='<div class="mk-empty">You have not applied to any campaign yet.</div>';return}
+  b.innerHTML=rows.map(function(a){return '<div class="mk-card"><h4>'+esc(a.title)+'</h4><small>'+esc(a.business_name)+'</small><div class="mk-row">'+statusChip(a.status)+
+   '<span class="mk-chip">Your fee '+usd(a.proposed_fee)+'</span><span class="mk-chip">Budget '+usd(a.budget_usd)+'</span><span class="mk-chip">'+dt(a.created_at)+'</span>'+
+   (a.status==="pending"?'<button type="button" class="mk-btn s sm" data-w="'+a.id+'">Withdraw</button>':'')+'</div></div>'}).join("");
+  b.onclick=async function(e){var w=e.target.closest("[data-w]");if(!w)return;if(!confirm("Withdraw this application?"))return;
+    var x=await rpc("mk_withdraw",{p_id:w.dataset.w});if(x.err||!x.data||x.data.ok===false){toast("Could not withdraw.");return}toast("Withdrawn");show()};
+}
+
+async function vInv(){
+  var r=await rpc("mk_my_invites"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){b.innerHTML='<div class="mk-empty">No invitations yet. Businesses can invite you to their campaigns.</div>';return}
+  b.innerHTML=rows.map(function(a,i){return '<div class="mk-card" data-i="'+i+'"><h4>'+esc(a.title)+'</h4><small>Invited by '+esc(a.business_name)+'</small><div class="mk-row">'+statusChip(a.status)+'<span class="mk-chip g">'+usd(a.budget_usd)+'</span><span class="mk-chip">'+dt(a.created_at)+'</span></div></div>'}).join("");
+  b.onclick=async function(e){var x=e.target.closest("[data-i]");if(!x)return;var inv=rows[+x.dataset.i];
+    var m=await rpc("mk_market_list",{});var c=(m.data||[]).filter(function(k){return k.id===inv.id})[0];
+    if(c)detail(c);else toast("This campaign is no longer open.")};
+}
+
+async function vBiz(){
+  var r=await rpc("mk_my_business"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  biz=r.data;
+  if(!biz){bizForm(false);return}
+  if(biz.status==="pending"){b.innerHTML='<div class="mk-card"><h4>'+esc(biz.name)+'</h4><div class="mk-row">'+statusChip("pending")+'</div><p class="mk-muted">Your business is waiting for review. You will get a notification when it is approved.</p><button type="button" class="mk-btn s" id="bedit">Edit details</button></div>';
+    b.querySelector("#bedit").onclick=function(){bizForm(true)};return}
+  if(biz.status==="rejected"){b.innerHTML='<div class="mk-card"><h4>'+esc(biz.name)+'</h4><div class="mk-row">'+statusChip("rejected")+'</div><p class="mk-muted">Your business was not approved. You can fix the details and send it again.</p><button type="button" class="mk-btn" id="bedit">Edit and resubmit</button></div>';
+    b.querySelector("#bedit").onclick=function(){bizForm(true)};return}
+  bizHome();
+}
+function bizForm(edit){
+  var b=body(),v=edit&&biz?biz:{};
+  b.innerHTML='<div class="mk-card"><h4>Register your business</h4><p class="mk-muted">Businesses are reviewed before they can post campaigns. You must be 18 or older.</p>'+
+   '<div class="mk-f"><label>Business name</label><input id="bn" maxlength="80" value="'+esc(v.name)+'"></div>'+
+   '<div class="mk-f"><label>Website or social page</label><input id="bw" placeholder="https://" value="'+esc(v.website)+'"></div>'+
+   '<div class="mk-f"><label>Country</label><select id="bc">'+COUNTRIES.map(function(c){return '<option value="'+esc(c)+'"'+(v.country===c?" selected":"")+'>'+(c||"Select country")+'</option>'}).join("")+'</select></div>'+
+   '<div class="mk-f"><label>Category</label><select id="bt">'+CATS.map(function(c){return '<option'+(v.category===c?" selected":"")+'>'+c+'</option>'}).join("")+'</select></div>'+
+   '<div class="mk-f"><label>About your business</label><textarea id="ba" maxlength="600">'+esc(v.about)+'</textarea></div>'+
+   '<button type="button" class="mk-btn" id="bgo">Send for review</button></div>';
+  b.querySelector("#bgo").onclick=async function(){
+    var btn=this,n=b.querySelector("#bn").value.trim(),w=b.querySelector("#bw").value.trim(),c=b.querySelector("#bc").value,t=b.querySelector("#bt").value,a=b.querySelector("#ba").value.trim();
+    if(n.length<2||!c||a.length<10){toast("Fill in name, country and a short description.");return}
+    btn.disabled=true;
+    var r=await rpc("mk_business_apply",{p_name:n,p_website:w,p_country:c,p_category:t,p_about:a});
+    btn.disabled=false;
+    if(r.err){toast("Could not send. Try again.");return}
+    if(!r.data.ok){toast(r.data.reason==="age"?"You must be 18 or older.":REASON[r.data.reason]||"Check the fields.");return}
+    toast("Sent for review");show();
+  };
+}
+async function bizHome(){
+  var b=body();
+  var r=await rpc("mk_my_campaigns");
+  var rows=r.data||[];
+  b.innerHTML='<div class="mk-card"><h4>'+esc(biz.name)+'</h4><div class="mk-row">'+statusChip("verified")+'</div></div>'+
+   '<button type="button" class="mk-btn" id="bnew" style="width:100%;margin-bottom:12px">+ New campaign</button>'+
+   (rows.length?rows.map(function(c,i){return '<div class="mk-card" data-i="'+i+'"><h4>'+esc(c.title)+'</h4><div class="mk-row">'+statusChip(c.status)+'<span class="mk-chip g">'+usd(c.budget_usd)+'</span><span class="mk-chip">'+c.applicants+' applicant'+(c.applicants==1?"":"s")+'</span>'+(c.deadline?'<span class="mk-chip">Due '+dt(c.deadline)+'</span>':'')+'</div></div>'}).join(""):'<div class="mk-empty">No campaigns yet.</div>');
+  b.querySelector("#bnew").onclick=campForm;
+  b.onclick=function(e){var x=e.target.closest("[data-i]");if(x)campManage(rows[+x.dataset.i])};
+}
+function campForm(){
+  var s=sheet('<h3>New campaign</h3>'+
+   '<div class="mk-f"><label>Campaign title</label><input id="ct" maxlength="100"></div>'+
+   '<div class="mk-f"><label>Product or service</label><input id="cp" maxlength="100"></div>'+
+   '<div class="mk-f"><label>What should creators make?</label><textarea id="cd" maxlength="2000"></textarea></div>'+
+   '<div class="mk-f"><label>Category</label><select id="cc">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select></div>'+
+   '<div class="mk-f"><label>Budget per creator (USD)</label><input id="cb" type="number" min="1"></div>'+
+   '<div class="mk-f"><label>Videos required</label><input id="cv" type="number" min="1" value="1"></div>'+
+   '<div class="mk-f"><label>Deadline</label><input id="cx" type="date"></div>'+
+   '<div class="mk-f"><label>Minimum followers (0 = anyone)</label><input id="cf" type="number" min="0" value="0"></div>'+
+   '<div class="mk-f"><label>Country (leave empty for all)</label><select id="cn">'+COUNTRIES.map(function(c){return '<option value="'+esc(c)+'">'+(c||"All countries")+'</option>'}).join("")+'</select></div>'+
+   '<div class="mk-f"><label>Target audience</label><input id="ca" maxlength="200"></div>'+
+   '<div class="mk-f"><label>Minimum creator age</label><input id="cg" type="number" min="13" max="30" value="18"></div>'+
+   '<div class="mk-f"><label><input type="checkbox" id="ci"> Invite only (only creators you invite can apply)</label></div>'+
+   '<button type="button" class="mk-btn" id="cgo" style="width:100%">Publish campaign</button>');
+  s.querySelector("#cgo").onclick=async function(){
+    var btn=this,g=function(i){return s.querySelector(i).value.trim()};
+    if(g("#ct").length<3||g("#cd").length<10||!(Number(g("#cb"))>0)){toast("Add a title, description and budget.");return}
+    var co=g("#cn");btn.disabled=true;
+    var r=await rpc("mk_create_campaign",{p_title:g("#ct"),p_product:g("#cp"),p_description:g("#cd"),p_category:g("#cc"),p_budget:Number(g("#cb")),p_videos:Number(g("#cv")||1),p_deadline:g("#cx")||null,p_min_followers:Number(g("#cf")||0),p_countries:co?[co]:[],p_audience:g("#ca"),p_min_age:Number(g("#cg")||18),p_invite_only:s.querySelector("#ci").checked});
+    btn.disabled=false;
+    if(r.err||!r.data||r.data.ok===false){toast("Could not publish. Check the fields.");return}
+    toast("Campaign published");s.remove();show();
+  };
+}
+async function campManage(c){
+  if(!c)return;
+  var s=sheet('<h3>'+esc(c.title)+'</h3><div class="mk-row">'+statusChip(c.status)+'<span class="mk-chip g">'+usd(c.budget_usd)+'</span></div>'+
+   '<div class="mk-row" style="margin:10px 0"><button type="button" class="mk-btn s sm" id="minv">Invite creators</button>'+(c.status==="open"?'<button type="button" class="mk-btn s sm" id="mcl">Close campaign</button>':'')+'</div><h4>Applicants</h4><div id="mal"><div class="mk-empty">Loading…</div></div>');
+  var r=await rpc("mk_applicants",{p_campaign:c.id}),rows=r.data||[],l=s.querySelector("#mal");
+  l.innerHTML=rows.length?rows.map(function(a){return '<div class="mk-card"><div class="mk-row" style="margin:0"><span class="mk-av">'+(a.avatar_url?'<img class="mk-av" src="'+esc(a.avatar_url)+'" alt="">':esc((a.display_name||a.username||"?").charAt(0).toUpperCase()))+'</span><div><b>'+esc(a.display_name||a.username)+'</b><br><small>@'+esc(a.username)+' · '+a.followers+' followers'+(a.country?' · '+esc(a.country):'')+'</small></div></div>'+
+    '<p style="white-space:pre-wrap;margin:8px 0">'+esc(a.proposal)+'</p><div class="mk-row"><span class="mk-chip g">Fee '+usd(a.proposed_fee)+'</span>'+statusChip(a.status)+'</div>'+
+    ((a.sample_links||[]).length?'<div class="mk-muted" style="margin-top:6px;word-break:break-all">'+a.sample_links.map(function(u){return '<a style="color:#6cb8ff" target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(u)+'</a>'}).join("<br>")+'</div>':'')+
+    (a.status==="pending"?'<div class="mk-row"><button type="button" class="mk-btn sm" data-r="1" data-id="'+a.id+'">Accept</button><button type="button" class="mk-btn s sm" data-r="0" data-id="'+a.id+'">Decline</button></div>':'')+'</div>'}).join(""):'<div class="mk-empty">No applicants yet.</div>';
+  l.onclick=async function(e){var x=e.target.closest("[data-r]");if(!x)return;x.disabled=true;
+    var z=await rpc("mk_respond",{p_id:x.dataset.id,p_accept:x.dataset.r==="1"});
+    if(z.err||(z.data&&z.data.ok===false)){toast("Could not update.");x.disabled=false;return}
+    toast(x.dataset.r==="1"?"Accepted":"Declined");s.remove();campManage(c)};
+  var cl=s.querySelector("#mcl");if(cl)cl.onclick=async function(){if(!confirm("Close this campaign?"))return;var z=await rpc("mk_close_campaign",{p_id:c.id});if(z.err){toast("Could not close.");return}toast("Closed");s.remove();show()};
+  s.querySelector("#minv").onclick=function(){inviteSheet(c)};
+}
+function inviteSheet(c){
+  var s=sheet('<h3>Invite creators</h3><div class="mk-f"><input id="iq" placeholder="Search by name or username"></div><div id="il" class="mk-muted">Type to search.</div>');
+  var t;s.querySelector("#iq").addEventListener("input",function(){var v=this.value.trim();clearTimeout(t);t=setTimeout(async function(){
+    if(v.length<2){s.querySelector("#il").innerHTML="Type to search.";return}
+    var r=await rpc("mk_find_creators",{p_q:v,p_country:null}),rows=r.data||[],l=s.querySelector("#il");
+    l.innerHTML=rows.length?rows.map(function(p){return '<div class="mk-card"><div class="mk-row" style="margin:0"><span class="mk-av">'+(p.avatar_url?'<img class="mk-av" src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||p.username||"?").charAt(0).toUpperCase()))+'</span><div style="flex:1"><b>'+esc(p.display_name||p.username)+'</b><br><small>@'+esc(p.username)+' · '+p.followers+' followers</small></div><button type="button" class="mk-btn sm" data-u="'+p.id+'">Invite</button></div></div>'}).join(""):"Nobody found.";
+  },350)});
+  s.querySelector("#il").onclick=async function(e){var x=e.target.closest("[data-u]");if(!x)return;x.disabled=true;
+    var r=await rpc("mk_invite",{p_campaign:c.id,p_creator:x.dataset.u});
+    if(r.err||(r.data&&r.data.ok===false)){toast("Could not invite.");x.disabled=false;return}
+    x.textContent="Invited"};
+}
+
+async function vAdm(){
+  var r=await rpc("mk_admin_list_businesses"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Admins only.</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){b.innerHTML='<div class="mk-empty">No businesses waiting for review.</div>';return}
+  b.innerHTML=rows.map(function(x){return '<div class="mk-card"><h4>'+esc(x.name)+'</h4><small>@'+esc(x.username||"")+' · '+esc(x.country||"")+' · '+esc(x.category||"")+'</small>'+
+   '<p style="white-space:pre-wrap">'+esc(x.about)+'</p>'+(x.website?'<div class="mk-muted" style="word-break:break-all">'+esc(x.website)+'</div>':'')+
+   '<div class="mk-row"><button type="button" class="mk-btn sm" data-s="verified" data-u="'+x.user_id+'">Approve</button><button type="button" class="mk-btn s sm" data-s="rejected" data-u="'+x.user_id+'">Reject</button></div></div>'}).join("");
+  b.onclick=async function(e){var x=e.target.closest("[data-s]");if(!x)return;x.disabled=true;
+    var z=await rpc("mk_admin_set_business",{p_user:x.dataset.u,p_status:x.dataset.s});
+    if(z.err){toast("Could not update.");x.disabled=false;return}toast("Done");show()};
+}
+
+window.MK={open:open,close:close};
+
+setInterval(function(){
+  if(!on())return;
+  var sp=document.querySelector(".sp");
+  if(!sp||sp.querySelector(".sp-mk"))return;
+  var rows=[].slice.call(sp.querySelectorAll(".sp-r")).filter(function(b){var x=b.querySelector("b");return x&&x.textContent.trim()==="LIVE"});
+  var live=rows[0];if(!live)return;
+  var btn=document.createElement("button");btn.type="button";btn.className="sp-r sp-mk";
+  btn.innerHTML='<span class="ic">🤝</span><b>Creator marketplace</b><i>›</i>';
+  btn.addEventListener("click",function(e){e.stopPropagation();e.preventDefault();open()},true);
+  live.insertAdjacentElement("afterend",btn);
+},500);
+})();
+</script>
+
 </body>
 </html>
