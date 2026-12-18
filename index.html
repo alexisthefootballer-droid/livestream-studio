@@ -16854,7 +16854,7 @@ function open(){
 function close(){if(ov){ov.remove();ov=null}}
 function tabsRender(){
   if(!ov)return;
-  var t=[["opp","Opportunities"],["app","My applications"],["inv","Invitations"],["job","My jobs"],["biz","Business"]];
+  var t=[["opp","Opportunities"],["app","My applications"],["dash","Dashboard"],["inv","Invitations"],["job","My jobs"],["biz","Business"]];
   if(isAdmin)t.push(["adm","Admin review"]);
   var el=ov.querySelector("#mkTabs");
   el.innerHTML=t.map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
@@ -16865,7 +16865,7 @@ function show(){
   var b=body();if(!b)return;
   b.onclick=null;
   b.innerHTML='<div class="mk-empty">Loading…</div>';
-  ({opp:vOpp,app:vApp,inv:vInv,job:vJob,biz:vBiz,adm:vAdm})[tab]();
+  ({opp:vOpp,app:vApp,inv:vInv,job:vJob,dash:vDash,biz:vBiz,adm:vAdm})[tab]();
 }
 function sheet(html){
   var s=document.createElement("div");s.className="mk-sheet";
@@ -17114,6 +17114,29 @@ async function jobOpen(id){
       if(z.err||!z.data||z.data.ok===false){toast("Could not save.");return}toast(ok?"Approved":"Changes requested");s.remove();if(tab==="job")show()};
     act.querySelector("#rok").onclick=function(){go(true)};act.querySelector("#rno").onclick=function(){go(false)};
   }
+}
+
+
+function tile(n,l,cls){return '<div class="mk-card" style="flex:1 1 44%;margin:0;text-align:center"><div style="font-size:24px;font-weight:700" class="'+(cls||"")+'">'+n+'</div><small>'+l+'</small></div>'}
+async function vDash(){
+  var b=body();if(!b)return;
+  var rs=await Promise.all([rpc("mk_creator_stats"),rpc("mk_business_stats"),rpc("mk_my_business")]);
+  if(!body())return;
+  var c=rs[0].data,bz=rs[1].data,my=rs[2].data;
+  var html='<h4 style="margin:0 0 8px">As a creator</h4>';
+  if(!c){html+='<div class="mk-empty">Could not load.</div>'}
+  else{
+    html+='<div class="mk-row" style="margin:0 0 10px;align-items:stretch">'+tile(c.jobs_active,"Active jobs")+tile(c.jobs_review,"Waiting for review")+tile(c.jobs_approved,"Approved jobs")+tile(c.jobs_overdue,"Overdue")+'</div>'+
+      '<div class="mk-row" style="margin:0 0 10px;align-items:stretch">'+tile(c.apps_pending,"Applications pending")+tile(c.apps_accepted,"Accepted")+tile(c.apps_declined,"Not selected")+tile(c.invites,"Open invitations")+'</div>'+
+      '<div class="mk-card"><small>Agreed fees in progress</small><div style="font-size:20px;font-weight:700">'+usd(c.fees_active)+'</div><small>Agreed fees on approved work</small><div style="font-size:20px;font-weight:700">'+usd(c.fees_approved)+'</div><div class="mk-muted" style="margin-top:6px">These are the fees you and the business agreed. Payments are not active yet, so nothing has been paid through the app.</div></div>';
+  }
+  if(my&&my.status==="verified"&&bz){
+    html+='<h4 style="margin:18px 0 8px">As a business</h4><div class="mk-row" style="margin:0 0 10px;align-items:stretch">'+tile(bz.camps_open,"Open campaigns")+tile(bz.camps_closed,"Closed campaigns")+tile(bz.applicants,"Applicants")+tile(bz.applicants_pending,"To answer")+'</div>'+
+      '<div class="mk-row" style="margin:0 0 10px;align-items:stretch">'+tile(bz.jobs_active,"Active jobs")+tile(bz.jobs_review,"To review")+tile(bz.jobs_approved,"Approved jobs")+tile(bz.jobs_overdue,"Overdue")+'</div>'+
+      '<div class="mk-card"><small>Fees committed (in progress)</small><div style="font-size:20px;font-weight:700">'+usd(bz.fees_committed)+'</div><small>Fees on approved work</small><div style="font-size:20px;font-weight:700">'+usd(bz.fees_approved)+'</div><div class="mk-muted" style="margin-top:6px">Agreed fees only. Payments are not active yet.</div></div>';
+  }else if(my&&my.status==="pending"){html+='<h4 style="margin:18px 0 8px">As a business</h4><div class="mk-empty">Your business is waiting for review.</div>'}
+  else{html+='<h4 style="margin:18px 0 8px">As a business</h4><div class="mk-empty">Register your business in the Business tab to post campaigns.</div>'}
+  b.innerHTML=html;
 }
 
 window.MK={open:open,close:close};
