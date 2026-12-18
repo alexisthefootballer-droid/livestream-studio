@@ -16854,7 +16854,7 @@ function open(){
 function close(){if(ov){ov.remove();ov=null}}
 function tabsRender(){
   if(!ov)return;
-  var t=[["opp","Opportunities"],["app","My applications"],["inv","Invitations"],["biz","Business"]];
+  var t=[["opp","Opportunities"],["app","My applications"],["inv","Invitations"],["job","My jobs"],["biz","Business"]];
   if(isAdmin)t.push(["adm","Admin review"]);
   var el=ov.querySelector("#mkTabs");
   el.innerHTML=t.map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
@@ -16865,7 +16865,7 @@ function show(){
   var b=body();if(!b)return;
   b.onclick=null;
   b.innerHTML='<div class="mk-empty">Loading…</div>';
-  ({opp:vOpp,app:vApp,inv:vInv,biz:vBiz,adm:vAdm})[tab]();
+  ({opp:vOpp,app:vApp,inv:vInv,job:vJob,biz:vBiz,adm:vAdm})[tab]();
 }
 function sheet(html){
   var s=document.createElement("div");s.className="mk-sheet";
@@ -17062,6 +17062,58 @@ async function vAdm(){
   b.onclick=async function(e){var x=e.target.closest("[data-s]");if(!x)return;x.disabled=true;
     var z=await rpc("mk_admin_set_business",{p_user:x.dataset.u,p_status:x.dataset.s});
     if(z.err){toast("Could not update.");x.disabled=false;return}toast("Done");show()};
+}
+
+
+var JSTAT={accepted:["Accepted","y"],in_progress:["In progress","y"],submitted:["Submitted","y"],revision:["Changes requested","r"],approved:["Approved","g"],cancelled:["Cancelled",""]};
+function jobChip(j){
+  var s=JSTAT[j.status]||[j.status,""];
+  var late=j.deadline&&String(j.deadline).slice(0,10)<new Date().toISOString().slice(0,10)&&["accepted","in_progress","revision"].indexOf(j.status)>-1;
+  return '<span class="mk-chip '+s[1]+'">'+s[0]+'</span>'+(late?'<span class="mk-chip r">Overdue</span>':'');
+}
+async function vJob(){
+  var r=await rpc("mk_my_collabs"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){b.innerHTML='<div class="mk-empty">No jobs yet. When a business accepts your application, or you accept a creator, the job appears here.</div>';return}
+  b.innerHTML=rows.map(function(j,i){return '<div class="mk-card" data-i="'+i+'"><h4>'+esc(j.title)+'</h4><small>'+(j.role==="creator"?"Business: ":"Creator: ")+esc(j.other_name)+'</small><div class="mk-row">'+jobChip(j)+'<span class="mk-chip g">Fee '+usd(j.agreed_fee)+'</span>'+(j.deadline?'<span class="mk-chip">Due '+dt(j.deadline)+'</span>':'')+'<span class="mk-chip">'+(j.role==="creator"?"You are the creator":"You are the business")+'</span></div></div>'}).join("");
+  b.onclick=function(e){var x=e.target.closest("[data-i]");if(x)jobOpen(rows[+x.dataset.i].id)};
+}
+async function jobOpen(id){
+  var r=await rpc("mk_collab_get",{p_id:id});
+  if(r.err||!r.data){toast("Could not open this job.");return}
+  var j=r.data,isC=j.role==="creator";
+  var subs=(j.subs||[]).map(function(s){return '<div class="mk-card"><div class="mk-row" style="margin:0"><span class="mk-chip '+(s.status==="approved"?"g":s.status==="revision"?"r":"y")+'">'+esc(s.status)+'</span><span class="mk-chip">'+dt(s.created_at)+'</span></div><div style="word-break:break-all;margin-top:6px"><a style="color:#6cb8ff" target="_blank" rel="noopener noreferrer" href="'+esc(s.link)+'">'+esc(s.link)+'</a></div>'+(s.note?'<div class="mk-muted" style="margin-top:4px">'+esc(s.note)+'</div>':'')+(s.feedback?'<div style="margin-top:6px"><b>Feedback:</b> '+esc(s.feedback)+'</div>':'')+'</div>'}).join("");
+  var s=sheet('<h3>'+esc(j.title)+'</h3><div class="mk-muted">'+(isC?"Business: ":"Creator: ")+esc(j.other_name)+'</div><div class="mk-row">'+jobChip(j)+'<span class="mk-chip g">Agreed fee '+usd(j.agreed_fee)+'</span>'+(j.deadline?'<span class="mk-chip">Due '+dt(j.deadline)+'</span>':'')+'</div>'+
+   '<div class="mk-row" style="margin:10px 0"><button type="button" class="mk-btn s sm" id="jmsg">💬 Message</button></div>'+
+   '<h4>Brief</h4><div id="jbrief"></div><h4 style="margin-top:14px">Submissions</h4>'+(subs||'<div class="mk-muted">Nothing submitted yet.</div>')+'<div id="jact" style="margin-top:12px"></div>');
+  s.querySelector("#jmsg").onclick=function(){s.remove();close();location.hash="#/chat/"+encodeURIComponent(j.username)};
+  var bf=s.querySelector("#jbrief"),act=s.querySelector("#jact");
+  var locked=j.status==="approved"||j.status==="cancelled";
+  if(!isC&&!locked){
+    bf.innerHTML='<div class="mk-f"><label>What the video must show</label><textarea id="jb" maxlength="2000">'+esc(j.brief)+'</textarea></div><div class="mk-f"><label>Do</label><textarea id="jd" maxlength="800">'+esc(j.dos)+'</textarea></div><div class="mk-f"><label>Do not</label><textarea id="jn" maxlength="800">'+esc(j.donts)+'</textarea></div><div class="mk-f"><label>Deadline</label><input id="jx" type="date" value="'+esc(dt(j.deadline))+'"></div><button type="button" class="mk-btn s" id="jsave">Save brief</button>';
+    bf.querySelector("#jsave").onclick=async function(){var btn=this;btn.disabled=true;
+      var z=await rpc("mk_collab_brief",{p_id:j.id,p_brief:bf.querySelector("#jb").value,p_dos:bf.querySelector("#jd").value,p_donts:bf.querySelector("#jn").value,p_deadline:bf.querySelector("#jx").value||null});
+      btn.disabled=false;if(z.err||!z.data||z.data.ok===false){toast("Could not save.");return}toast("Brief saved")};
+  }else{
+    bf.innerHTML=(j.brief||j.dos||j.donts)?('<p style="white-space:pre-wrap">'+esc(j.brief)+'</p>'+(j.dos?'<div><b>Do:</b> <span style="white-space:pre-wrap">'+esc(j.dos)+'</span></div>':'')+(j.donts?'<div><b>Do not:</b> <span style="white-space:pre-wrap">'+esc(j.donts)+'</span></div>':'')):'<div class="mk-muted">The business has not written a brief yet. Send them a message.</div>';
+  }
+  if(isC&&j.status==="accepted"){act.innerHTML='<button type="button" class="mk-btn s" id="jstart" style="margin-right:8px">Start work</button>';
+    act.querySelector("#jstart").onclick=async function(){var z=await rpc("mk_collab_start",{p_id:j.id});if(z.err||!z.data||z.data.ok===false){toast("Could not update.");return}toast("Marked as in progress");s.remove();jobOpen(j.id);if(tab==="job")show()}}
+  if(isC&&["accepted","in_progress","revision"].indexOf(j.status)>-1){
+    act.insertAdjacentHTML("beforeend",'<div class="mk-f" style="margin-top:8px"><label>Link to your finished video</label><input id="sl" placeholder="https://..."></div><div class="mk-f"><label>Note (optional)</label><textarea id="sn" maxlength="600"></textarea></div><button type="button" class="mk-btn" id="ssub">Submit for review</button>');
+    act.querySelector("#ssub").onclick=async function(){var btn=this,l=act.querySelector("#sl").value.trim();
+      if(!/^https?:\/\//i.test(l)){toast("Add a link starting with https://");return}
+      btn.disabled=true;var z=await rpc("mk_collab_submit",{p_id:j.id,p_link:l,p_note:act.querySelector("#sn").value.trim()});btn.disabled=false;
+      if(z.err||!z.data||z.data.ok===false){toast("Could not submit.");return}toast("Submitted");s.remove();if(tab==="job")show()};
+  }
+  if(!isC&&j.status==="submitted"){
+    act.innerHTML='<div class="mk-f"><label>Feedback (needed if you ask for changes)</label><textarea id="rf" maxlength="600"></textarea></div><div class="mk-row"><button type="button" class="mk-btn" id="rok">Approve</button><button type="button" class="mk-btn s" id="rno">Ask for changes</button></div>';
+    var go=async function(ok){var f=act.querySelector("#rf").value.trim();if(!ok&&f.length<3){toast("Tell the creator what to change.");return}
+      var z=await rpc("mk_collab_review",{p_id:j.id,p_approve:ok,p_feedback:f});
+      if(z.err||!z.data||z.data.ok===false){toast("Could not save.");return}toast(ok?"Approved":"Changes requested");s.remove();if(tab==="job")show()};
+    act.querySelector("#rok").onclick=function(){go(true)};act.querySelector("#rno").onclick=function(){go(false)};
+  }
 }
 
 window.MK={open:open,close:close};
