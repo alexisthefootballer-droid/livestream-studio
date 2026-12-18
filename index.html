@@ -17171,7 +17171,7 @@ async function vOrd(){
   if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
   var rows=r.data||[];
   if(!rows.length){b.innerHTML='<div class="mk-empty">No orders with problems.</div>';return}
-  b.innerHTML=rows.map(function(x){return '<div class="mk-card"><h4>'+esc(x.title)+'</h4><small>Buyer @'+esc(x.buyer_username||"?")+' · Seller @'+esc(x.seller_username||"?")+'</small><div class="mk-row"><span class="mk-chip g">'+usd(x.amount)+'</span><span class="mk-chip">'+esc(x.method)+'</span><span class="mk-chip">'+esc(x.status)+'</span></div><p style="white-space:pre-wrap">'+esc(x.problem)+'</p><div class="mk-row"><button type="button" class="mk-btn sm" data-o="refund" data-id="'+x.id+'">Refund buyer</button><button type="button" class="mk-btn s sm" data-o="release" data-id="'+x.id+'">Release to seller</button></div></div>'}).join("");
+  b.innerHTML=rows.map(function(x){return '<div class="mk-card"><h4>'+esc(x.title)+'</h4><small>Buyer @'+esc(x.buyer_username||"?")+' · Seller @'+esc(x.seller_username||"?")+'</small><div class="mk-row"><span class="mk-chip g">'+usd(x.amount)+'</span><span class="mk-chip">'+esc(x.method)+'</span><span class="mk-chip">'+esc(x.status)+'</span></div><p style="white-space:pre-wrap">'+esc(x.problem)+'</p>'+(x.problem_reply?'<p style="white-space:pre-wrap"><b>Seller reply:</b> '+esc(x.problem_reply)+'</p>':'')+'<div class="mk-row"><button type="button" class="mk-btn sm" data-o="refund" data-id="'+x.id+'">Refund buyer</button><button type="button" class="mk-btn s sm" data-o="release" data-id="'+x.id+'">Release to seller</button></div></div>'}).join("");
   b.onclick=async function(e){var x=e.target.closest("[data-o]");if(!x)return;if(!confirm(x.dataset.o==="refund"?"Refund the buyer?":"Pay the seller?"))return;x.disabled=true;var ok;
     if(x.dataset.o==="refund"){var q=await SB().functions.invoke("shop-pay",{body:{action:"refund",orderId:x.dataset.id}});ok=!(q.error||!q.data||!q.data.ok)}
     else{var z=await rpc("shop_admin_release",{p_id:x.dataset.id});ok=!z.err&&z.data&&z.data.ok}
@@ -17333,7 +17333,7 @@ async function vBrowse(){
     if(r.err){l.innerHTML='<div class="mk-empty">Could not load. Check your connection.</div>';return}
     var rows=r.data||[];
     if(!rows.length){l.innerHTML='<div class="mk-empty">No products yet.</div>';return}
-    l.innerHTML='<div class="sh-grid">'+rows.map(function(p,i){return '<div class="sh-p" data-i="'+i+'"><img loading="lazy" src="'+esc(p.image)+'" alt=""><div class="in"><b>'+esc(p.title)+'</b><div class="sh-price">'+usd(p.price_usd)+'</div><small class="mk-muted">'+esc(p.shop_name)+'</small>'+(p.kind==="digital"?' <span class="mk-chip">Digital</span>':(p.stock===0?' <span class="mk-chip r">Sold out</span>':''))+'</div></div>'}).join("")+'</div>';
+    l.innerHTML='<div class="sh-grid">'+rows.map(function(p,i){return '<div class="sh-p" data-i="'+i+'"><img loading="lazy" src="'+esc(p.image)+'" alt=""><div class="in"><b>'+esc(p.title)+'</b><div class="sh-price">'+usd(p.price_usd)+'</div><small class="mk-muted">'+esc(p.shop_name)+(p.reviews>0?' · ★ '+p.rating:'')+'</small>'+(p.kind==="digital"?' <span class="mk-chip">Digital</span>':(p.stock===0?' <span class="mk-chip r">Sold out</span>':''))+'</div></div>'}).join("")+'</div>';
     l.onclick=function(e){var x=e.target.closest("[data-i]");if(x)detail(rows[+x.dataset.i].id)};
   }
 }
@@ -17350,7 +17350,7 @@ async function detail(id){
    '<p style="white-space:pre-wrap">'+esc(p.description)+'</p>'+
    '<div class="mk-card"><b>'+esc(p.shop_name)+'</b>'+(p.shop_country?' <small>· '+esc(p.shop_country)+'</small>':'')+(p.shop_about?'<div class="mk-muted" style="margin-top:4px">'+esc(p.shop_about)+'</div>':'')+'</div>'+
    '<div class="mk-row" id="sact"></div>');
-  var a=s.querySelector("#sact");
+  var a=s.querySelector("#sact");s.querySelector("h3").insertAdjacentHTML("afterend",'<div class="mk-row" style="margin:2px 0 6px"><span class="mk-chip y">'+(p.reviews>0?"★ "+p.rating+" ("+p.reviews+")":"No reviews yet")+'</span>'+(p.sold>0?'<span class="mk-chip">'+p.sold+' sold</span>':"")+(p.reviews>0?'<button type="button" class="mk-btn s sm" id="srv">Read reviews</button>':"")+'</div>');var rvb=s.querySelector("#srv");if(rvb)rvb.onclick=function(){reviewsSheet(p)};
   if(p.mine){a.innerHTML='<span class="mk-chip g">This is your product</span>';return}
   a.innerHTML=((p.status==="active"&&(p.kind==="digital"||p.stock>0))?'<button type="button" class="mk-btn" id="sbuy" style="width:100%;margin-bottom:8px">Buy now</button>':'')+(p.seller_username?'<button type="button" class="mk-btn s sm" id="smsg">💬 Message seller</button>':'')+'<button type="button" class="mk-btn s sm" id="srep">🚩 Report</button>';
   var m=a.querySelector("#smsg");if(m)m.onclick=function(){s.remove();close();location.hash="#/chat/"+encodeURIComponent(p.seller_username)};
@@ -17376,6 +17376,13 @@ async function vMine(){
    '<button type="button" class="mk-btn" id="sadd" style="width:100%;margin-bottom:12px">+ Add product</button>'+
    (rows.length?rows.map(function(p,i){return '<div class="mk-card"><div class="mk-row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><img src="'+esc(p.images[0])+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><b>'+esc(p.title)+'</b><div class="sh-price">'+usd(p.price_usd)+'</div><div class="mk-row"><span class="mk-chip">'+(p.kind==="digital"?"Digital":"Physical")+'</span>'+(p.kind==="physical"?'<span class="mk-chip">Stock '+p.stock+'</span>':'')+'<span class="mk-chip '+(p.status==="active"?"g":"y")+'">'+esc(p.status)+'</span></div></div></div><div class="mk-row"><button type="button" class="mk-btn s sm" data-e="'+i+'">Edit</button><button type="button" class="mk-btn s sm" data-h="'+i+'">'+(p.status==="active"?"Hide":"Show")+'</button><button type="button" class="mk-btn s sm" data-d="'+i+'">Delete</button></div></div>'}).join(""):'<div class="mk-empty">No products yet. Add your first one.</div>');
   b.querySelector("#sedit").onclick=function(){shopForm(true)};
+  rpc("shop_seller_stats").then(function(z){var st=z.data;var bb=body();if(!st||!bb||tab!=="mine")return;
+    var tl=function(n,l){return '<div class="mk-card" style="flex:1 1 44%;margin:0;text-align:center"><div style="font-size:22px;font-weight:700">'+n+'</div><small>'+l+'</small></div>'};
+    var html='<div class="mk-row" style="margin:0 0 10px;align-items:stretch">'+tl(st.to_ship,"To ship")+tl(st.in_progress,"Orders in progress")+tl(st.completed,"Completed")+tl(st.refunded,"Refunded")+'</div>'+
+     '<div class="mk-card"><small>Earnings waiting for release</small><div style="font-size:20px;font-weight:700">'+usd(st.pending_release)+'</div><small>Earned from completed orders (after 20% fee)</small><div style="font-size:20px;font-weight:700">'+usd(st.net_released)+'</div><small>Available to withdraw (all earnings)</small><div style="font-size:20px;font-weight:700">'+usd(st.balance)+'</div><div class="mk-muted" style="margin-top:6px">Withdraw from your Wallet. Minimum $100.</div></div>'+
+     '<div class="mk-card"><small>Products live</small> <b>'+st.products_active+'</b> of '+st.products_total+' · <small>Rating</small> <b>'+(st.reviews>0?'★ '+st.rating+' ('+st.reviews+')':'no reviews yet')+'</b>'+
+     ((st.top||[]).length?'<div style="margin-top:8px"><small>Best sellers</small>'+st.top.map(function(t){return '<div>'+esc(t.title)+' <span class="mk-muted">· '+t.sold+' sold · '+usd(t.revenue)+'</span></div>'}).join("")+'</div>':'')+'</div>';
+    var first=bb.querySelector(".mk-card");if(first)first.insertAdjacentHTML("afterend",html)});
   b.querySelector("#sadd").onclick=function(){productForm(null)};
   b.onclick=async function(e){
     var x=e.target.closest("[data-e],[data-h],[data-d]");if(!x)return;
@@ -17536,7 +17543,7 @@ async function orderOpen(id){
    (ad?'<div class="mk-card"><b>Deliver to</b><div style="white-space:pre-wrap;margin-top:4px">'+esc(ad.name)+'\n'+esc(ad.line1)+'\n'+esc(ad.city)+(ad.postal?' '+esc(ad.postal):'')+'\n'+esc(ad.country)+'\n'+esc(ad.phone)+'</div></div>':'')+
    (o.tracking?'<div class="mk-card"><b>Tracking</b><div style="margin-top:4px;word-break:break-all">'+esc(o.tracking)+'</div></div>':'')+
    (o.delivery?'<div class="mk-card"><b>Your digital file</b><div style="margin-top:4px;word-break:break-all"><a style="color:#6cb8ff" target="_blank" rel="noopener noreferrer" href="'+esc(o.delivery)+'">'+esc(o.delivery)+'</a></div></div>':'')+
-   (o.problem?'<div class="mk-card"><b>Problem reported</b><div class="mk-muted" style="margin-top:4px;white-space:pre-wrap">'+esc(o.problem)+'</div></div>':'')+
+   (o.problem?'<div class="mk-card"><b>Problem reported</b><div class="mk-muted" style="margin-top:4px;white-space:pre-wrap">'+esc(o.problem)+'</div>'+(o.problem_reply?'<div style="margin-top:8px;white-space:pre-wrap"><b>Seller reply:</b> '+esc(o.problem_reply)+'</div>':'')+'</div>':'')+
    '<div id="oact" class="mk-row"></div>');
   var a=s.querySelector("#oact");function reload(){s.remove();if(tab==="ord")vOrders()}
   var h2='';
@@ -17545,7 +17552,7 @@ async function orderOpen(id){
   if(isB&&((o.kind==="physical"&&o.status==="shipped")||(o.kind==="digital"&&o.status==="paid")))h2+='<button type="button" class="mk-btn" id="orec">'+(o.kind==="digital"?"Everything is fine":"I received it")+'</button>';
   if(isB&&(o.status==="paid"||o.status==="shipped")&&!o.problem)h2+='<button type="button" class="mk-btn s" id="oprob">Report a problem</button>';
   if(isB&&o.can_cancel_late)h2+='<button type="button" class="mk-btn s" id="olate">Cancel and refund (not shipped in 7 days)</button>';
-  h2+='<button type="button" class="mk-btn s" id="omsg">💬 Message</button>';
+  if(!isB&&o.problem&&!o.problem_reply&&(o.status==="paid"||o.status==="shipped"))h2+='<div class="mk-f" style="width:100%"><label>Your reply to the problem</label><textarea id="orp" maxlength="600"></textarea></div><button type="button" class="mk-btn" id="orep">Send reply</button>';if(isB&&o.status==="completed"&&!o.reviewed)h2+='<button type="button" class="mk-btn" id="orev">⭐ Leave a review</button>';h2+='<button type="button" class="mk-btn s" id="omsg">💬 Message</button>';
   a.innerHTML=h2;
   var g=function(i){return a.querySelector(i)};
   if(g("#oship"))g("#oship").onclick=async function(){var t=g("#otr").value.trim();if(t.length<2){toast("Add a tracking number or link.");return}this.disabled=true;var z=await rpc("shop_mark_shipped",{p_id:o.id,p_tracking:t});if(z.err||!z.data||!z.data.ok){toast("Could not update.");this.disabled=false;return}toast("Marked as shipped");reload()};
@@ -17554,9 +17561,24 @@ async function orderOpen(id){
   if(g("#orec"))g("#orec").onclick=async function(){if(!confirm("Confirm? The seller will be paid."))return;this.disabled=true;var z=await rpc("shop_confirm_received",{p_id:o.id});if(z.err||!z.data||!z.data.ok){toast("Could not confirm.");this.disabled=false;return}toast("Thank you");reload()};
   if(g("#oprob"))g("#oprob").onclick=function(){var p=sheet('<h3>Report a problem</h3><div class="mk-muted" style="margin-bottom:8px">The seller will not be paid until our team reviews this.</div><div class="mk-f"><textarea id="pr" maxlength="600" placeholder="What went wrong?"></textarea></div><button type="button" class="mk-btn" id="pgo2">Send</button>');
     p.querySelector("#pgo2").onclick=async function(){var t=p.querySelector("#pr").value.trim();if(t.length<5){toast("Explain the problem.");return}this.disabled=true;var z=await rpc("shop_report_problem",{p_id:o.id,p_reason:t});if(z.err||!z.data||!z.data.ok){toast("Could not send.");this.disabled=false;return}toast("Reported");p.remove();reload()}};
-  g("#omsg").onclick=function(){s.remove();close();location.hash="#/chat/"+encodeURIComponent(o.other_username)};
+  g("#omsg").onclick=function(){s.remove();close();location.hash="#/chat/"+encodeURIComponent(o.other_username)};if(g("#orev"))g("#orev").onclick=function(){reviewForm(o,function(){s.remove();if(tab==="ord")vOrders()})};if(g("#orep"))g("#orep").onclick=async function(){var t=g("#orp").value.trim();if(t.length<3){toast("Write your reply.");return}this.disabled=true;var z=await rpc("shop_problem_reply",{p_id:o.id,p_text:t});if(z.err||!z.data||!z.data.ok){toast("Could not send.");this.disabled=false;return}toast("Reply sent");s.remove();orderOpen(o.id)};
 }
 
+
+function reviewsSheet(p){
+  rpc("shop_product_reviews",{p_product:p.id}).then(function(z){var rows=z.data||[];
+    sheet('<h3>Reviews</h3>'+(rows.length?rows.map(function(r){return '<div class="mk-card"><b>'+"★".repeat(r.rating)+"☆".repeat(5-r.rating)+'</b> <small class="mk-muted">@'+esc(r.username||"buyer")+'</small>'+(r.comment?'<div style="margin-top:4px;white-space:pre-wrap">'+esc(r.comment)+'</div>':'')+'</div>'}).join(""):'<div class="mk-empty">No reviews yet.</div>'))});
+}
+function reviewForm(o,done){
+  var star=5;
+  var s=sheet('<h3>Rate this order</h3><div class="mk-row" id="rst" style="font-size:30px;gap:4px"></div><div class="mk-f"><label>Comment (optional)</label><textarea id="rcm" maxlength="500"></textarea></div><button type="button" class="mk-btn" id="rgo3">Send review</button>');
+  var st=s.querySelector("#rst");
+  function draw(){st.innerHTML=[1,2,3,4,5].map(function(i){return '<span data-s="'+i+'" style="cursor:pointer;color:'+(i<=star?"#ffd35c":"#555")+'">★</span>'}).join("")}
+  draw();st.onclick=function(e){var x=e.target.closest("[data-s]");if(x){star=+x.dataset.s;draw()}};
+  s.querySelector("#rgo3").onclick=async function(){this.disabled=true;var z=await rpc("shop_review",{p_order:o.id,p_rating:star,p_comment:s.querySelector("#rcm").value.trim()});
+    if(z.err||!z.data||!z.data.ok){toast(z.data&&z.data.reason==="already"?"You already reviewed this.":"Could not send.");this.disabled=false;return}
+    toast("Thank you for your review");s.remove();done()};
+}
 window.SHOP={open:open,close:close};
 
 setInterval(function(){
