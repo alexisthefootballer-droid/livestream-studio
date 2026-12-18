@@ -17178,9 +17178,9 @@ async function vRep(){
   if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
   var rows=r.data||[];
   if(!rows.length){b.innerHTML='<div class="mk-empty">No open reports.</div>';return}
-  b.innerHTML=rows.map(function(x){return '<div class="mk-card"><h4>'+esc(x.category)+' · '+esc(x.kind)+'</h4><small>Reported @'+esc(x.target_username||"?")+' by @'+esc(x.reporter_username||"?")+' · '+dt(x.created_at)+'</small><p style="white-space:pre-wrap">'+esc(x.reason)+'</p><div class="mk-row"><button type="button" class="mk-btn s sm" data-a="dismiss" data-id="'+x.id+'">Dismiss</button><button type="button" class="mk-btn sm" data-a="resolve" data-id="'+x.id+'">Mark resolved</button>'+(x.business_status==="verified"?'<button type="button" class="mk-btn sm" data-a="suspend" data-id="'+x.id+'">Suspend business</button>':'')+'</div></div>'}).join("");
+  b.innerHTML=rows.map(function(x){return '<div class="mk-card"><h4>'+esc(x.category)+' · '+esc(x.kind)+'</h4><small>Reported @'+esc(x.target_username||"?")+' by @'+esc(x.reporter_username||"?")+' · '+dt(x.created_at)+'</small><p style="white-space:pre-wrap">'+esc(x.reason)+'</p><div class="mk-row"><button type="button" class="mk-btn s sm" data-a="dismiss" data-id="'+x.id+'">Dismiss</button><button type="button" class="mk-btn sm" data-a="resolve" data-id="'+x.id+'">Mark resolved</button>'+(x.shop_status==="active"?'<button type="button" class="mk-btn sm" data-a="suspend_shop" data-id="'+x.id+'">Suspend shop</button>':'')+(x.business_status==="verified"?'<button type="button" class="mk-btn sm" data-a="suspend" data-id="'+x.id+'">Suspend business</button>':'')+'</div></div>'}).join("");
   b.onclick=async function(e){var x=e.target.closest("[data-a]");if(!x)return;
-    if(x.dataset.a==="suspend"&&!confirm("Suspend this business and close its campaigns?"))return;
+    if(/^suspend/.test(x.dataset.a)&&!confirm("Suspend this "+(x.dataset.a==="suspend_shop"?"shop":"business")+"?"))return;
     x.disabled=true;var z=await rpc("mk_admin_resolve_report",{p_id:x.dataset.id,p_action:x.dataset.a,p_note:""});
     if(z.err||!z.data||z.data.ok===false){toast(z.data&&z.data.reason==="admin"?"Cannot suspend an admin.":"Could not update.");x.disabled=false;return}toast("Done");vRep()};
 }
@@ -17251,6 +17251,206 @@ setInterval(function(){
   var live=rows[0];if(!live)return;
   var btn=document.createElement("button");btn.type="button";btn.className="sp-r sp-mk";
   btn.innerHTML='<span class="ic">🤝</span><b>Creator marketplace</b><i>›</i>';
+  btn.addEventListener("click",function(e){e.stopPropagation();e.preventDefault();open()},true);
+  live.insertAdjacentElement("afterend",btn);
+},500);
+})();
+</script>
+
+
+<style id="tt-shop1">
+#shOv{position:fixed;inset:0;z-index:99990;background:#0b0b10;color:#fff;display:flex;flex-direction:column;font-family:inherit}
+#shOv *{box-sizing:border-box}
+.sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sh-p{background:#15151d;border:1px solid #23232e;border-radius:14px;overflow:hidden}
+.sh-p img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#222}
+.sh-p .in{padding:8px 10px 10px}
+.sh-p b{display:block;font-size:14px;line-height:1.25;max-height:2.5em;overflow:hidden}
+.sh-price{color:#fe2c55;font-weight:700;font-size:16px;margin-top:4px}
+.sh-car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin-bottom:10px}
+.sh-car img{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#222}
+.sh-th{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sh-th div{position:relative}
+.sh-th img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.sh-th button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#fe2c55;color:#fff;font-size:12px}
+</style>
+<script id="tt-shop1js">
+(function(){
+"use strict";
+function on(){try{return localStorage.getItem("mkt_on")==="1"}catch(e){return false}}
+function SB(){return (typeof sb!=="undefined"&&sb)||window.sb}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(t){var d=document.createElement("div");d.className="mk-toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
+async function rpc(fn,args){var s=SB();if(!s)return{err:"offline"};try{var r=await s.rpc(fn,args||{});if(r.error)return{err:r.error.message||"error"};return{data:r.data}}catch(e){return{err:"offline"}}}
+function sheet(html){var s=document.createElement("div");s.className="mk-sheet";s.style.zIndex=99996;s.innerHTML='<div>'+html+'</div>';document.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s)s.remove()});return s}
+function usd(n){n=Number(n||0);return "$"+n.toFixed(2)}
+var CATS=["Fashion","Beauty","Electronics","Home","Food","Sports","Toys","Books","Art","Digital goods","Other"];
+var COUNTRIES=["","United Arab Emirates","Saudi Arabia","Egypt","Nigeria","Cameroon","Ghana","Kenya","South Africa","United Kingdom","United States","Canada","India","Pakistan","Philippines","Indonesia","France","Germany","Brazil"];
+var ERR={login:"Please log in first.",age:"You must be 18 or older to sell.",suspended:"Your shop is suspended.",invalid:"Please check the fields.",no_shop:"Open your shop first.",images:"Photo problem. Add the photos again.",delivery:"Add the link to your digital file.",limit:"You reached the product limit.",not_owner:"This is not your product."};
+var ov=null,tab="browse",filt={q:"",category:"",kind:"",min:"",max:""},myShop=null;
+
+function open(){
+  if(ov)return;
+  ov=document.createElement("div");ov.id="shOv";
+  ov.innerHTML='<div class="mk-top"><button type="button" id="shBack" aria-label="Back">←</button><b>MingleDeck Shop</b></div><div class="mk-tabs" id="shTabs"></div><div class="mk-body" id="shBody"></div>';
+  document.body.appendChild(ov);
+  ov.querySelector("#shBack").addEventListener("click",close);
+  tabs();show();
+}
+function close(){if(ov){ov.remove();ov=null}}
+function tabs(){
+  var el=ov.querySelector("#shTabs");
+  el.innerHTML=[["browse","Browse"],["mine","My shop"]].map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
+  el.onclick=function(e){var b=e.target.closest("button");if(!b)return;tab=b.dataset.t;tabs();show()};
+}
+function body(){return ov&&ov.querySelector("#shBody")}
+function show(){var b=body();if(!b)return;b.onclick=null;b.innerHTML='<div class="mk-empty">Loading…</div>';(tab==="browse"?vBrowse:vMine)()}
+
+async function vBrowse(){
+  var b=body();
+  b.innerHTML='<div class="mk-filters"><input class="full" id="sq" placeholder="Search products or shops" value="'+esc(filt.q)+'">'+
+   '<select id="sc"><option value="">All categories</option>'+CATS.map(function(c){return '<option'+(filt.category===c?" selected":"")+'>'+c+'</option>'}).join("")+'</select>'+
+   '<select id="sk"><option value="">Physical and digital</option><option value="physical"'+(filt.kind==="physical"?" selected":"")+'>Physical</option><option value="digital"'+(filt.kind==="digital"?" selected":"")+'>Digital</option></select>'+
+   '<input id="smin" type="number" min="0" placeholder="Min price $" value="'+esc(filt.min)+'"><input id="smax" type="number" min="0" placeholder="Max price $" value="'+esc(filt.max)+'"></div><div id="sl"><div class="mk-empty">Loading…</div></div>';
+  var t;function go(){filt.q=b.querySelector("#sq").value.trim();filt.category=b.querySelector("#sc").value;filt.kind=b.querySelector("#sk").value;filt.min=b.querySelector("#smin").value;filt.max=b.querySelector("#smax").value;load()}
+  ["#sq","#smin","#smax"].forEach(function(s){b.querySelector(s).addEventListener("input",function(){clearTimeout(t);t=setTimeout(go,400)})});
+  ["#sc","#sk"].forEach(function(s){b.querySelector(s).addEventListener("change",go)});
+  load();
+  async function load(){
+    var r=await rpc("shop_list",{p_q:filt.q||null,p_category:filt.category||null,p_kind:filt.kind||null,p_min:filt.min?Number(filt.min):null,p_max:filt.max?Number(filt.max):null});
+    var l=b.querySelector("#sl");if(!l)return;
+    if(r.err){l.innerHTML='<div class="mk-empty">Could not load. Check your connection.</div>';return}
+    var rows=r.data||[];
+    if(!rows.length){l.innerHTML='<div class="mk-empty">No products yet.</div>';return}
+    l.innerHTML='<div class="sh-grid">'+rows.map(function(p,i){return '<div class="sh-p" data-i="'+i+'"><img loading="lazy" src="'+esc(p.image)+'" alt=""><div class="in"><b>'+esc(p.title)+'</b><div class="sh-price">'+usd(p.price_usd)+'</div><small class="mk-muted">'+esc(p.shop_name)+'</small>'+(p.kind==="digital"?' <span class="mk-chip">Digital</span>':(p.stock===0?' <span class="mk-chip r">Sold out</span>':''))+'</div></div>'}).join("")+'</div>';
+    l.onclick=function(e){var x=e.target.closest("[data-i]");if(x)detail(rows[+x.dataset.i].id)};
+  }
+}
+
+async function detail(id){
+  var r=await rpc("shop_product_get",{p_id:id});
+  if(r.err||!r.data){toast("This product is not available.");return}
+  var p=r.data;
+  var s=sheet('<div class="sh-car">'+(p.images||[]).map(function(u){return '<img src="'+esc(u)+'" alt="">'}).join("")+'</div>'+
+   '<h3>'+esc(p.title)+'</h3><div class="sh-price" style="font-size:20px">'+usd(p.price_usd)+'</div>'+
+   '<div class="mk-row"><span class="mk-chip">'+(p.kind==="digital"?"Digital product":"Physical product")+'</span><span class="mk-chip">'+esc(p.category)+'</span>'+
+   (p.kind==="physical"?(p.stock>0?'<span class="mk-chip g">In stock: '+p.stock+'</span>':'<span class="mk-chip r">Sold out</span>'):'')+
+   (p.ships_from?'<span class="mk-chip">Ships from '+esc(p.ships_from)+'</span>':'')+(p.status!=="active"?'<span class="mk-chip y">'+esc(p.status)+'</span>':'')+'</div>'+
+   '<p style="white-space:pre-wrap">'+esc(p.description)+'</p>'+
+   '<div class="mk-card"><b>'+esc(p.shop_name)+'</b>'+(p.shop_country?' <small>· '+esc(p.shop_country)+'</small>':'')+(p.shop_about?'<div class="mk-muted" style="margin-top:4px">'+esc(p.shop_about)+'</div>':'')+'</div>'+
+   '<div class="mk-row" id="sact"></div>');
+  var a=s.querySelector("#sact");
+  if(p.mine){a.innerHTML='<span class="mk-chip g">This is your product</span>';return}
+  a.innerHTML=(p.seller_username?'<button type="button" class="mk-btn s sm" id="smsg">💬 Message seller</button>':'')+'<button type="button" class="mk-btn s sm" id="srep">🚩 Report</button>';
+  var m=a.querySelector("#smsg");if(m)m.onclick=function(){s.remove();close();location.hash="#/chat/"+encodeURIComponent(p.seller_username)};
+  a.querySelector("#srep").onclick=function(){report(p)};
+}
+function report(p){
+  var s=sheet('<h3>Report this product</h3><div class="mk-f"><label>What is wrong?</label><select id="rc"><option value="scam">Scam or fraud</option><option value="fake_content">Fake or stolen item</option><option value="harassment">Harassment</option><option value="other">Other</option></select></div><div class="mk-f"><label>Details</label><textarea id="rr" maxlength="600"></textarea></div><button type="button" class="mk-btn" id="rgo">Send report</button>');
+  s.querySelector("#rgo").onclick=async function(){var btn=this,t=s.querySelector("#rr").value.trim();if(t.length<3){toast("Add a few details.");return}
+    btn.disabled=true;var z=await rpc("mk_report",{p_kind:"product",p_target_user:p.seller_id,p_target_id:p.id,p_category:s.querySelector("#rc").value,p_reason:t});btn.disabled=false;
+    if(z.err||!z.data){toast("Could not send.");return}
+    if(!z.data.ok){toast(z.data.reason==="already"?"You already reported this.":"Could not send.");return}
+    toast("Report sent. Thank you.");s.remove()};
+}
+
+async function vMine(){
+  var r=await rpc("shop_my_shop"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  myShop=r.data;
+  if(!myShop){shopForm(false);return}
+  if(myShop.status==="suspended"){b.innerHTML='<div class="mk-card"><h4>'+esc(myShop.name)+'</h4><span class="mk-chip r">Suspended</span><p class="mk-muted">Your shop was suspended after a review. Your products are hidden.</p></div>';return}
+  var pr=await rpc("shop_my_products"),rows=pr.data||[];
+  b.innerHTML='<div class="mk-card"><h4>'+esc(myShop.name)+'</h4><div class="mk-muted">'+esc(myShop.about||"")+'</div><div class="mk-row"><button type="button" class="mk-btn s sm" id="sedit">Edit shop</button></div></div>'+
+   '<button type="button" class="mk-btn" id="sadd" style="width:100%;margin-bottom:12px">+ Add product</button>'+
+   (rows.length?rows.map(function(p,i){return '<div class="mk-card"><div class="mk-row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><img src="'+esc(p.images[0])+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><b>'+esc(p.title)+'</b><div class="sh-price">'+usd(p.price_usd)+'</div><div class="mk-row"><span class="mk-chip">'+(p.kind==="digital"?"Digital":"Physical")+'</span>'+(p.kind==="physical"?'<span class="mk-chip">Stock '+p.stock+'</span>':'')+'<span class="mk-chip '+(p.status==="active"?"g":"y")+'">'+esc(p.status)+'</span></div></div></div><div class="mk-row"><button type="button" class="mk-btn s sm" data-e="'+i+'">Edit</button><button type="button" class="mk-btn s sm" data-h="'+i+'">'+(p.status==="active"?"Hide":"Show")+'</button><button type="button" class="mk-btn s sm" data-d="'+i+'">Delete</button></div></div>'}).join(""):'<div class="mk-empty">No products yet. Add your first one.</div>');
+  b.querySelector("#sedit").onclick=function(){shopForm(true)};
+  b.querySelector("#sadd").onclick=function(){productForm(null)};
+  b.onclick=async function(e){
+    var x=e.target.closest("[data-e],[data-h],[data-d]");if(!x)return;
+    if(x.dataset.e!=null)return productForm(rows[+x.dataset.e]);
+    if(x.dataset.h!=null){var p=rows[+x.dataset.h];var z=await rpc("shop_product_status",{p_id:p.id,p_status:p.status==="active"?"hidden":"active"});if(z.err||!z.data||!z.data.ok){toast("Could not update.");return}return show()}
+    if(x.dataset.d!=null){if(!confirm("Delete this product?"))return;var q=rows[+x.dataset.d];var y=await rpc("shop_product_status",{p_id:q.id,p_status:"removed"});if(y.err||!y.data||!y.data.ok){toast("Could not delete.");return}show()}
+  };
+}
+function shopForm(edit){
+  var b=body(),v=edit&&myShop?myShop:{};
+  b.innerHTML='<div class="mk-card"><h4>'+(edit?"Edit your shop":"Open your shop")+'</h4><p class="mk-muted">Anyone 18 or older can sell. Do not sell illegal or fake items.</p>'+
+   '<div class="mk-f"><label>Shop name</label><input id="shn" maxlength="60" value="'+esc(v.name)+'"></div>'+
+   '<div class="mk-f"><label>About your shop</label><textarea id="sha" maxlength="500">'+esc(v.about)+'</textarea></div>'+
+   '<div class="mk-f"><label>Country</label><select id="shc">'+COUNTRIES.map(function(c){return '<option value="'+esc(c)+'"'+(v.country===c?" selected":"")+'>'+(c||"Select country")+'</option>'}).join("")+'</select></div>'+
+   '<button type="button" class="mk-btn" id="shgo">'+(edit?"Save":"Open shop")+'</button></div>';
+  b.querySelector("#shgo").onclick=async function(){var btn=this,n=b.querySelector("#shn").value.trim(),c=b.querySelector("#shc").value;
+    if(n.length<2||!c){toast("Add a shop name and country.");return}
+    btn.disabled=true;var z=await rpc("shop_open",{p_name:n,p_about:b.querySelector("#sha").value.trim(),p_country:c});btn.disabled=false;
+    if(z.err||!z.data||!z.data.ok){toast(ERR[z.data&&z.data.reason]||"Could not save.");return}
+    toast(edit?"Saved":"Shop opened");show()};
+}
+
+function shrink(file,max){return new Promise(function(ok,no){var img=new Image(),u=URL.createObjectURL(file);img.onload=function(){var r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(bl){bl?ok(bl):no()},"image/jpeg",0.82)};img.onerror=function(){no()};img.src=u})}
+async function uid(){try{var r=await SB().auth.getUser();return r.data&&r.data.user&&r.data.user.id}catch(e){return null}}
+
+async function productForm(p){
+  var imgs=p?p.images.slice():[],secret="";
+  if(p&&p.kind==="digital"){var sr=await rpc("shop_product_secret",{p_id:p.id});secret=(sr.data&&sr.data.delivery)||""}
+  var v=p||{kind:"physical",category:"Other",stock:1};
+  var s=sheet('<h3>'+(p?"Edit product":"New product")+'</h3>'+
+   '<div class="mk-f"><label>Photos (1 to 5)</label><div class="sh-th" id="pth"></div><input type="file" id="pfile" accept="image/*" multiple></div>'+
+   '<div class="mk-f"><label>Title</label><input id="pt" maxlength="100" value="'+esc(v.title)+'"></div>'+
+   '<div class="mk-f"><label>Description</label><textarea id="pd" maxlength="2000">'+esc(v.description)+'</textarea></div>'+
+   '<div class="mk-f"><label>Price (USD, at least $0.50)</label><input id="pp" type="number" min="0.5" step="0.01" value="'+esc(v.price_usd)+'"></div>'+
+   '<div class="mk-f"><label>Category</label><select id="pc">'+CATS.map(function(c){return '<option'+(v.category===c?" selected":"")+'>'+c+'</option>'}).join("")+'</select></div>'+
+   '<div class="mk-f"><label>Type</label><select id="pk"><option value="physical"'+(v.kind==="physical"?" selected":"")+'>Physical (you ship it)</option><option value="digital"'+(v.kind==="digital"?" selected":"")+'>Digital (a file or link)</option></select></div>'+
+   '<div id="pphys"><div class="mk-f"><label>Items in stock</label><input id="ps" type="number" min="0" value="'+esc(v.stock==null?1:v.stock)+'"></div><div class="mk-f"><label>Ships from</label><select id="pf">'+COUNTRIES.map(function(c){return '<option value="'+esc(c)+'"'+(v.ships_from===c?" selected":"")+'>'+(c||"Select country")+'</option>'}).join("")+'</select></div></div>'+
+   '<div id="pdig" class="mk-f"><label>Link to your digital file</label><input id="pl" placeholder="https://..." value="'+esc(secret)+'"><small class="mk-muted">Only buyers who paid will see this link.</small></div>'+
+   '<button type="button" class="mk-btn" id="pgo" style="width:100%">'+(p?"Save product":"Publish product")+'</button>');
+  var th=s.querySelector("#pth");
+  function drawTh(){th.innerHTML=imgs.map(function(u,i){return '<div><img src="'+esc(u)+'" alt=""><button type="button" data-x="'+i+'">✕</button></div>'}).join("")}
+  drawTh();
+  th.onclick=function(e){var x=e.target.closest("[data-x]");if(!x)return;imgs.splice(+x.dataset.x,1);drawTh()};
+  function kindUi(){var d=s.querySelector("#pk").value==="digital";s.querySelector("#pphys").style.display=d?"none":"";s.querySelector("#pdig").style.display=d?"":"none"}
+  s.querySelector("#pk").onchange=kindUi;kindUi();
+  s.querySelector("#pfile").onchange=async function(){
+    var files=[].slice.call(this.files||[]);if(!files.length)return;
+    var id=await uid();if(!id){toast("Please log in again.");return}
+    toast("Uploading photos…");
+    for(var f of files){
+      if(imgs.length>=5){toast("Maximum 5 photos.");break}
+      try{
+        var bl=await shrink(f,1000);
+        var path=id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+".jpg";
+        var up=await SB().storage.from("shop").upload(path,bl,{contentType:"image/jpeg"});
+        if(up.error){toast("Upload failed.");continue}
+        imgs.push(SB().storage.from("shop").getPublicUrl(path).data.publicUrl);drawTh();
+      }catch(e){toast("That photo could not be used.")}
+    }
+    this.value="";
+  };
+  s.querySelector("#pgo").onclick=async function(){
+    var btn=this,g=function(i){return s.querySelector(i).value.trim()},kind=g("#pk"),price=Number(g("#pp"));
+    if(!imgs.length){toast("Add at least one photo.");return}
+    if(g("#pt").length<3||g("#pd").length<10){toast("Add a title and a longer description.");return}
+    if(!(price>=0.5)){toast("Price must be at least $0.50.");return}
+    if(kind==="digital"&&!p&&!/^https?:\/\//i.test(g("#pl"))){toast("Add the link to your file.");return}
+    if(kind==="physical"&&!g("#pf")){toast("Choose where it ships from.");return}
+    btn.disabled=true;
+    var z=await rpc("shop_product_save",{p_id:p?p.id:null,p_title:g("#pt"),p_description:g("#pd"),p_price:price,p_category:g("#pc"),p_kind:kind,p_stock:kind==="physical"?Math.max(0,Math.floor(Number(g("#ps")||0))):null,p_ships_from:kind==="physical"?g("#pf"):null,p_images:imgs,p_delivery:kind==="digital"?g("#pl"):null});
+    btn.disabled=false;
+    if(z.err||!z.data||!z.data.ok){toast(ERR[z.data&&z.data.reason]||"Could not save.");return}
+    toast(p?"Saved":"Product published");s.remove();if(tab==="mine")show();
+  };
+}
+
+window.SHOP={open:open,close:close};
+
+setInterval(function(){
+  if(!on())return;
+  var sp=document.querySelector(".sp");
+  if(!sp||sp.querySelector(".sp-shop"))return;
+  var rows=[].slice.call(sp.querySelectorAll(".sp-r")).filter(function(b){var x=b.querySelector("b");return x&&x.textContent.trim()==="LIVE"});
+  var live=rows[0];if(!live)return;
+  var btn=document.createElement("button");btn.type="button";btn.className="sp-r sp-shop";
+  btn.innerHTML='<span class="ic">🛍️</span><b>MingleDeck Shop</b><i>›</i>';
   btn.addEventListener("click",function(e){e.stopPropagation();e.preventDefault();open()},true);
   live.insertAdjacentElement("afterend",btn);
 },500);
