@@ -17089,11 +17089,11 @@ async function jobOpen(id){
    '<h4>Terms</h4><div id="jterms"></div><h4 style="margin-top:14px">Brief</h4><div id="jbrief"></div><h4 style="margin-top:14px">Submissions</h4>'+(subs||'<div class="mk-muted">Nothing submitted yet.</div>')+'<div id="jact" style="margin-top:12px"></div><div id="jextra" style="margin-top:16px"></div>');
   s.querySelector("#jmsg").onclick=function(){s.remove();close();location.hash="#/chat/"+encodeURIComponent(j.username)};
   var tm=s.querySelector("#jterms"),ex=s.querySelector("#jextra"),lockedJ=j.status==="approved"||j.status==="cancelled";
-  tm.innerHTML='<div class="mk-muted" style="line-height:1.55">• Agreed fee: <b>'+usd(j.agreed_fee)+'</b><br>• Work: the video(s) described in the brief'+(j.deadline?', due '+dt(j.deadline):'')+'<br>• The creator must label the video as sponsored (for example #ad or the paid-partnership label).<br>• The business can ask for changes until the work matches the brief.<br>• Keep your talks in the app. MingleDeck does not handle payments yet.</div>'+(j.creator_agreed_at?'<div class="mk-chip g" style="margin-top:6px">Creator accepted the terms</div>':(isC&&!j.disputed&&!lockedJ?'<button type="button" class="mk-btn" id="jagree" style="margin-top:8px">I accept these terms</button>':'<div class="mk-chip y" style="margin-top:6px">Waiting for the creator to accept</div>'));
+  tm.innerHTML='<div class="mk-muted" style="line-height:1.55">• Agreed fee: <b>'+usd(j.agreed_fee)+'</b><br>• Work: the video(s) described in the brief'+(j.deadline?', due '+dt(j.deadline):'')+'<br>• The creator must label the video as sponsored (for example #ad or the paid-partnership label).<br>• The business can ask for changes until the work matches the brief.<br>• Payment: after the business approves the work, it pays through PayPal in the app. MingleDeck keeps a 20% platform fee and the creator receives the other 80% in their PayPal.</div>'+(j.creator_agreed_at?'<div class="mk-chip g" style="margin-top:6px">Creator accepted the terms</div>':(isC&&!j.disputed&&!lockedJ?'<button type="button" class="mk-btn" id="jagree" style="margin-top:8px">I accept these terms</button>':'<div class="mk-chip y" style="margin-top:6px">Waiting for the creator to accept</div>'));
   var ag=tm.querySelector("#jagree");if(ag)ag.onclick=async function(){this.disabled=true;var z=await rpc("mk_collab_agree",{p_id:j.id});if(z.err||!z.data||z.data.ok===false){toast("Could not save.");this.disabled=false;return}toast("Terms accepted");s.remove();jobOpen(j.id);if(tab==="job")show()};
   ex.innerHTML=(j.disputed?'<div class="mk-card"><b>A dispute is open.</b><div class="mk-muted">Our team is reviewing it. Submissions and reviews are paused.</div></div>':'')+'<div class="mk-row">'+(!lockedJ&&!j.disputed?'<button type="button" class="mk-btn s sm" id="jdis">⚠️ Open a dispute</button>':'')+'<button type="button" class="mk-btn s sm" id="jrep">🚩 Report</button></div>';
   var dbt=ex.querySelector("#jdis");if(dbt)dbt.onclick=function(){disputeSheet(j,s)};
-  ex.querySelector("#jrep").onclick=function(){reportSheet({kind:"job",user:j.other_id,id:j.id})};
+  ex.querySelector("#jrep").onclick=function(){reportSheet({kind:"job",user:j.other_id,id:j.id})};ex.insertAdjacentHTML("afterbegin",'<div id="jpay" style="margin-bottom:12px"></div>');renderPay(j,ex.querySelector("#jpay"),s);
 
   var bf=s.querySelector("#jbrief"),act=s.querySelector("#jact");
   var locked=j.status==="approved"||j.status==="cancelled";
@@ -17135,15 +17135,16 @@ async function vDash(){
   else{
     html+='<div class="mk-row" style="margin:0 0 10px;align-items:stretch">'+tile(c.jobs_active,"Active jobs")+tile(c.jobs_review,"Waiting for review")+tile(c.jobs_approved,"Approved jobs")+tile(c.jobs_overdue,"Overdue")+'</div>'+
       '<div class="mk-row" style="margin:0 0 10px;align-items:stretch">'+tile(c.apps_pending,"Applications pending")+tile(c.apps_accepted,"Accepted")+tile(c.apps_declined,"Not selected")+tile(c.invites,"Open invitations")+'</div>'+
-      '<div class="mk-card"><small>Agreed fees in progress</small><div style="font-size:20px;font-weight:700">'+usd(c.fees_active)+'</div><small>Agreed fees on approved work</small><div style="font-size:20px;font-weight:700">'+usd(c.fees_approved)+'</div><div class="mk-muted" style="margin-top:6px">These are the fees you and the business agreed. Payments are not active yet, so nothing has been paid through the app.</div></div>';
+      '<div class="mk-card"><small>Agreed fees in progress</small><div style="font-size:20px;font-weight:700">'+usd(c.fees_active)+'</div><small>Agreed fees on approved work</small><div style="font-size:20px;font-weight:700">'+usd(c.fees_approved)+'</div><div class="mk-muted" style="margin-top:6px">These are the fees you and the business agreed. After the business pays, you receive 80% in your PayPal.</div></div>';
   }
   if(my&&my.status==="verified"&&bz){
     html+='<h4 style="margin:18px 0 8px">As a business</h4><div class="mk-row" style="margin:0 0 10px;align-items:stretch">'+tile(bz.camps_open,"Open campaigns")+tile(bz.camps_closed,"Closed campaigns")+tile(bz.applicants,"Applicants")+tile(bz.applicants_pending,"To answer")+'</div>'+
       '<div class="mk-row" style="margin:0 0 10px;align-items:stretch">'+tile(bz.jobs_active,"Active jobs")+tile(bz.jobs_review,"To review")+tile(bz.jobs_approved,"Approved jobs")+tile(bz.jobs_overdue,"Overdue")+'</div>'+
-      '<div class="mk-card"><small>Fees committed (in progress)</small><div style="font-size:20px;font-weight:700">'+usd(bz.fees_committed)+'</div><small>Fees on approved work</small><div style="font-size:20px;font-weight:700">'+usd(bz.fees_approved)+'</div><div class="mk-muted" style="margin-top:6px">Agreed fees only. Payments are not active yet.</div></div>';
+      '<div class="mk-card"><small>Fees committed (in progress)</small><div style="font-size:20px;font-weight:700">'+usd(bz.fees_committed)+'</div><small>Fees on approved work</small><div style="font-size:20px;font-weight:700">'+usd(bz.fees_approved)+'</div><div class="mk-muted" style="margin-top:6px">Agreed fees only. Pay each approved job from My jobs.</div></div>';
   }else if(my&&my.status==="pending"){html+='<h4 style="margin:18px 0 8px">As a business</h4><div class="mk-empty">Your business is waiting for review.</div>'}
   else{html+='<h4 style="margin:18px 0 8px">As a business</h4><div class="mk-empty">Register your business in the Business tab to post campaigns.</div>'}
   b.innerHTML=html;
+  rpc("mk_get_paypal").then(function(g){var bb=body();if(!bb||tab!=="dash")return;var em=(g.data&&g.data.email)||"";bb.insertAdjacentHTML("afterbegin",'<div class="mk-card"><h4>Your payout PayPal email</h4><div class="mk-muted" style="margin-bottom:6px">Creators are paid here after a business pays for an approved job.</div><div class="mk-f"><input id="dpe" type="email" placeholder="you@example.com" value="'+esc(em)+'"></div><button type="button" class="mk-btn s sm" id="dps">Save email</button></div>');var sv=bb.querySelector("#dps");sv.onclick=async function(){var z=await rpc("mk_set_paypal",{p_email:bb.querySelector("#dpe").value.trim()});toast(z.data&&z.data.ok?"Saved":"Enter a valid email.")}});
 }
 
 
@@ -17194,6 +17195,52 @@ async function vDis(){
     if(z.err||!z.data||z.data.ok===false){toast("Could not update.");x.disabled=false;return}toast("Done");vDis()};
 }
 
+
+function ppSdk(){return new Promise(function(ok,no){
+  if(window.paypal)return ok();
+  var sc=document.createElement("script");
+  sc.src="https://www.paypal.com/sdk/js?client-id=BAALQ1Txntk_AgEtScdsITe4I1WiCFhJiJ6CtPfZrO0QRiov34kR1P_cHQ9bTIAxA5-A63jistBliCNyr4&currency=USD&intent=capture&components=buttons";
+  sc.onload=ok;sc.onerror=function(){no(new Error("sdk"))};document.head.appendChild(sc)})}
+async function renderPay(j,box,sheetEl){
+  var r=await rpc("mk_pay_info",{p_collab:j.id});if(!box.isConnected)return;
+  var d=r.data||{},p=d.payment,isC=j.role==="creator";
+  function reload(){sheetEl.remove();jobOpen(j.id);if(tab==="job")show()}
+  if(p){
+    if(p.status==="paid"){box.innerHTML='<div class="mk-card"><span class="mk-chip g">Paid</span><div style="margin-top:6px">'+(isC?'You received <b>'+usd(p.creator_amount)+'</b> in your PayPal (after the '+p.commission_pct+'% platform fee).':'You paid <b>'+usd(p.amount)+'</b>. The creator received '+usd(p.creator_amount)+'.')+'</div></div>';return}
+    if(p.status==="paying"){box.innerHTML='<div class="mk-card"><span class="mk-chip y">Sending payment…</span></div>';return}
+    var needMail=p.status==="awaiting_email"||!d.has_email;
+    var h2='<div class="mk-card"><span class="mk-chip y">'+(p.status==="payout_failed"?"Payout problem":"Payment received")+'</span><div style="margin-top:6px">'+(isC?'The business paid. You will receive <b>'+usd(p.creator_amount)+'</b>.':'You paid <b>'+usd(p.amount)+'</b>. The creator is paid out to their PayPal.')+'</div>';
+    if(p.status==="payout_failed")h2+='<div class="mk-muted" style="margin-top:6px">The payout did not go through'+(isAdmin&&p.detail?': '+esc(p.detail):'')+'. Tap Try again.</div>';
+    if(isC&&needMail)h2+='<div class="mk-f" style="margin-top:8px"><label>Your PayPal email</label><input id="pem" type="email" placeholder="you@example.com"></div>';
+    if(!isC&&needMail)h2+='<div class="mk-muted" style="margin-top:6px">Waiting for the creator to add their PayPal email.</div>';
+    if(isC||isAdmin)h2+='<button type="button" class="mk-btn" id="ppay" style="margin-top:8px">'+(p.status==="payout_failed"?"Try again":"Send my payment")+'</button>';
+    box.innerHTML=h2+'</div>';
+    var bt=box.querySelector("#ppay");
+    if(bt)bt.onclick=async function(){var b=this;b.disabled=true;
+      var em=box.querySelector("#pem");
+      if(em){var v=em.value.trim();var z=await rpc("mk_set_paypal",{p_email:v});if(z.err||!z.data||!z.data.ok){toast("Enter a valid PayPal email.");b.disabled=false;return}}
+      var q=await SB().functions.invoke("mk-pay",{body:{action:"payout",paymentId:p.id}});b.disabled=false;
+      if(q.error||!q.data){toast("Could not send. Try again.");return}
+      toast(q.data.status==="paid"?"Payment sent":q.data.status==="awaiting_email"?"Add your PayPal email":"Could not send yet");reload()};
+    return;
+  }
+  if(j.status!=="approved"){box.innerHTML="";return}
+  if(isC){box.innerHTML='<div class="mk-card"><span class="mk-chip y">Waiting for the business to pay</span><div class="mk-muted" style="margin-top:6px">You will receive 80% of '+usd(j.agreed_fee)+', which is '+usd(Math.floor(j.agreed_fee*80)/100)+'.</div></div>';return}
+  if(!(Number(j.agreed_fee)>=1)){box.innerHTML='<div class="mk-card"><div class="mk-muted">The agreed fee is under $1, so it cannot be paid in the app.</div></div>';return}
+  box.innerHTML='<div class="mk-card"><h4>Pay '+esc(j.other_name)+'</h4><div class="mk-muted">You pay <b>'+usd(j.agreed_fee)+'</b>. The creator receives '+usd(Math.floor(j.agreed_fee*80)/100)+' and MingleDeck keeps the 20% platform fee.</div><div id="ppbox2" style="margin-top:10px;min-height:48px"></div><div class="mk-muted" id="ppmsg"></div></div>';
+  var msg=function(t){var m=box.querySelector("#ppmsg");if(m)m.textContent=t||""};
+  try{await ppSdk()}catch(e){msg("PayPal could not load. Check your internet.");return}
+  window.paypal.Buttons({
+    style:{layout:"vertical",color:"gold",shape:"pill",label:"paypal"},
+    createOrder:async function(){msg("");var q=await SB().functions.invoke("mk-pay",{body:{action:"create",collabId:j.id}});
+      if(q.error||!q.data||!q.data.id){msg("Could not start PayPal. Try again.");throw new Error("create")}return q.data.id},
+    onApprove:async function(a){msg("Confirming your payment…");var q=await SB().functions.invoke("mk-pay",{body:{action:"capture",orderId:a.orderID}});
+      if(q.error||!q.data||!q.data.status){msg("Payment could not be confirmed. If you were charged, contact support.");return}
+      toast("Payment received");reload()},
+    onCancel:function(){msg("Payment cancelled.")},
+    onError:function(){msg("PayPal had a problem. Try again.")}
+  }).render(box.querySelector("#ppbox2"));
+}
 window.MK={open:open,close:close};
 
 setInterval(function(){
