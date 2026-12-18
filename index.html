@@ -17166,12 +17166,23 @@ function disputeSheet(j,parent){
     toast("Dispute opened");s.remove();parent.remove();jobOpen(j.id);if(tab==="job")show()};
 }
 var admSub="biz";
+async function vOrd(){
+  var r=await rpc("shop_admin_problems"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){b.innerHTML='<div class="mk-empty">No orders with problems.</div>';return}
+  b.innerHTML=rows.map(function(x){return '<div class="mk-card"><h4>'+esc(x.title)+'</h4><small>Buyer @'+esc(x.buyer_username||"?")+' · Seller @'+esc(x.seller_username||"?")+'</small><div class="mk-row"><span class="mk-chip g">'+usd(x.amount)+'</span><span class="mk-chip">'+esc(x.method)+'</span><span class="mk-chip">'+esc(x.status)+'</span></div><p style="white-space:pre-wrap">'+esc(x.problem)+'</p><div class="mk-row"><button type="button" class="mk-btn sm" data-o="refund" data-id="'+x.id+'">Refund buyer</button><button type="button" class="mk-btn s sm" data-o="release" data-id="'+x.id+'">Release to seller</button></div></div>'}).join("");
+  b.onclick=async function(e){var x=e.target.closest("[data-o]");if(!x)return;if(!confirm(x.dataset.o==="refund"?"Refund the buyer?":"Pay the seller?"))return;x.disabled=true;var ok;
+    if(x.dataset.o==="refund"){var q=await SB().functions.invoke("shop-pay",{body:{action:"refund",orderId:x.dataset.id}});ok=!(q.error||!q.data||!q.data.ok)}
+    else{var z=await rpc("shop_admin_release",{p_id:x.dataset.id});ok=!z.err&&z.data&&z.data.ok}
+    if(!ok){toast("Could not update.");x.disabled=false;return}toast("Done");vOrd()};
+}
 async function vAdm(){
   var mb=ov&&ov.querySelector("#mkBody");if(!mb)return;
-  mb.innerHTML='<div class="mk-row" style="margin:0 0 10px">'+[["biz","Businesses"],["rep","Reports"],["dis","Disputes"]].map(function(x){return '<button type="button" class="mk-btn sm '+(admSub===x[0]?"":"s")+'" data-sub="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div><div id="admb"></div>';
+  mb.innerHTML='<div class="mk-row" style="margin:0 0 10px">'+[["biz","Businesses"],["rep","Reports"],["dis","Disputes"],["ord","Shop orders"]].map(function(x){return '<button type="button" class="mk-btn sm '+(admSub===x[0]?"":"s")+'" data-sub="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div><div id="admb"></div>';
   mb.onclick=function(e){var x=e.target.closest("[data-sub]");if(!x)return;admSub=x.dataset.sub;vAdm()};
   var ab=mb.querySelector("#admb");ab.innerHTML='<div class="mk-empty">Loading…</div>';
-  ({biz:vAdmOld,rep:vRep,dis:vDis})[admSub]();
+  ({biz:vAdmOld,rep:vRep,dis:vDis,ord:vOrd})[admSub]();
 }
 async function vRep(){
   var r=await rpc("mk_admin_list_reports"),b=body();if(!b)return;
@@ -17300,11 +17311,11 @@ function open(){
 function close(){if(ov){ov.remove();ov=null}}
 function tabs(){
   var el=ov.querySelector("#shTabs");
-  el.innerHTML=[["browse","Browse"],["mine","My shop"]].map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
+  el.innerHTML=[["browse","Browse"],["mine","My shop"],["ord","Orders"]].map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
   el.onclick=function(e){var b=e.target.closest("button");if(!b)return;tab=b.dataset.t;tabs();show()};
 }
 function body(){return ov&&ov.querySelector("#shBody")}
-function show(){var b=body();if(!b)return;b.onclick=null;b.innerHTML='<div class="mk-empty">Loading…</div>';(tab==="browse"?vBrowse:vMine)()}
+function show(){var b=body();if(!b)return;b.onclick=null;b.innerHTML='<div class="mk-empty">Loading…</div>';({browse:vBrowse,mine:vMine,ord:vOrders})[tab]()}
 
 async function vBrowse(){
   var b=body();
@@ -17341,9 +17352,9 @@ async function detail(id){
    '<div class="mk-row" id="sact"></div>');
   var a=s.querySelector("#sact");
   if(p.mine){a.innerHTML='<span class="mk-chip g">This is your product</span>';return}
-  a.innerHTML=(p.seller_username?'<button type="button" class="mk-btn s sm" id="smsg">💬 Message seller</button>':'')+'<button type="button" class="mk-btn s sm" id="srep">🚩 Report</button>';
+  a.innerHTML=((p.status==="active"&&(p.kind==="digital"||p.stock>0))?'<button type="button" class="mk-btn" id="sbuy" style="width:100%;margin-bottom:8px">Buy now</button>':'')+(p.seller_username?'<button type="button" class="mk-btn s sm" id="smsg">💬 Message seller</button>':'')+'<button type="button" class="mk-btn s sm" id="srep">🚩 Report</button>';
   var m=a.querySelector("#smsg");if(m)m.onclick=function(){s.remove();close();location.hash="#/chat/"+encodeURIComponent(p.seller_username)};
-  a.querySelector("#srep").onclick=function(){report(p)};
+  a.querySelector("#srep").onclick=function(){report(p)};var bb=a.querySelector("#sbuy");if(bb)bb.onclick=function(){checkout(p,s)};
 }
 function report(p){
   var s=sheet('<h3>Report this product</h3><div class="mk-f"><label>What is wrong?</label><select id="rc"><option value="scam">Scam or fraud</option><option value="fake_content">Fake or stolen item</option><option value="harassment">Harassment</option><option value="other">Other</option></select></div><div class="mk-f"><label>Details</label><textarea id="rr" maxlength="600"></textarea></div><button type="button" class="mk-btn" id="rgo">Send report</button>');
@@ -17439,6 +17450,111 @@ async function productForm(p){
     if(z.err||!z.data||!z.data.ok){toast(ERR[z.data&&z.data.reason]||"Could not save.");return}
     toast(p?"Saved":"Product published");s.remove();if(tab==="mine")show();
   };
+}
+
+
+function ppSdk(){return new Promise(function(ok,no){
+  if(window.paypal)return ok();
+  var sc=document.createElement("script");
+  sc.src="https://www.paypal.com/sdk/js?client-id=BAALQ1Txntk_AgEtScdsITe4I1WiCFhJiJ6CtPfZrO0QRiov34kR1P_cHQ9bTIAxA5-A63jistBliCNyr4&currency=USD&intent=capture&components=buttons";
+  sc.onload=ok;sc.onerror=function(){no(new Error("sdk"))};document.head.appendChild(sc)})}
+var CERR={coins:"Not enough coins. Recharge in your wallet.",stock:"Not enough stock.",address:"Fill in the delivery address.",own:"You cannot buy your own product.",unavailable:"This product is not available.",login:"Please log in first."};
+function checkout(p,parent){
+  var phys=p.kind==="physical",maxq=phys?Math.max(1,Math.min(p.stock,10)):1,method="paypal";
+  var s=sheet('<h3>Checkout</h3><div class="mk-muted" style="margin-bottom:8px">'+esc(p.title)+'</div>'+
+   (phys?'<div class="mk-f"><label>Quantity</label><input id="cq" type="number" min="1" max="'+maxq+'" value="1"></div>'+
+    '<div class="mk-f"><label>Full name</label><input id="an" maxlength="80"></div><div class="mk-f"><label>Phone</label><input id="ap" type="tel" maxlength="30"></div>'+
+    '<div class="mk-f"><label>Address</label><input id="al" maxlength="160"></div><div class="mk-f"><label>City</label><input id="ac" maxlength="60"></div>'+
+    '<div class="mk-f"><label>Country</label><select id="ak">'+COUNTRIES.map(function(c){return '<option value="'+esc(c)+'">'+(c||"Select country")+'</option>'}).join("")+'</select></div>'+
+    '<div class="mk-f"><label>Postal code (optional)</label><input id="az" maxlength="20"></div>':'<div class="mk-muted" style="margin-bottom:8px">Digital product. You get the link right after paying.</div>')+
+   '<div class="mk-card"><div id="ctot"></div></div>'+
+   '<div class="mk-row"><button type="button" class="mk-btn" data-m="paypal" id="mpp">PayPal</button><button type="button" class="mk-btn s" data-m="coins" id="mco">Coins</button></div>'+
+   '<div id="cbox" style="margin-top:10px;min-height:40px"></div><div class="mk-muted" id="cmsg"></div>');
+  var bal=null;
+  function q(){return phys?Math.max(1,Math.min(maxq,Math.floor(Number(s.querySelector("#cq").value)||1))):1}
+  function total(){return Math.round(Number(p.price_usd)*q()*100)/100}
+  function coinsNeeded(){return Math.ceil(total()/0.0155-1e-9)}
+  function msg(t){s.querySelector("#cmsg").textContent=t||""}
+  function addr(){if(!phys)return null;var g=function(i){return s.querySelector(i).value.trim()};
+    var a={name:g("#an"),phone:g("#ap"),line1:g("#al"),city:g("#ac"),country:g("#ak"),postal:g("#az")};
+    if(a.name.length<2||a.phone.length<5||a.line1.length<3||a.city.length<2||a.country.length<2)return false;return a}
+  function tot(){s.querySelector("#ctot").innerHTML='Total: <b>'+usd(total())+'</b> · or <b>'+coinsNeeded().toLocaleString()+' coins</b>'+(bal!=null?' <small class="mk-muted">(you have '+Number(bal).toLocaleString()+')</small>':'')}
+  if(window.LS&&LS.refreshBalance){LS.refreshBalance().then(function(c){if(c!=null){bal=c;tot()}}).catch(function(){})}
+  function done(){s.remove();parent.remove();toast("Order placed");tab="ord";if(ov){tabs();show()}}
+  async function draw(){
+    tot();var box=s.querySelector("#cbox");box.innerHTML="";msg("");
+    s.querySelector("#mpp").className="mk-btn"+(method==="paypal"?"":" s");s.querySelector("#mco").className="mk-btn"+(method==="coins"?"":" s");
+    if(method==="coins"){
+      box.innerHTML='<button type="button" class="mk-btn" id="cpay" style="width:100%">Pay '+coinsNeeded().toLocaleString()+' coins</button>';
+      box.querySelector("#cpay").onclick=async function(){var a=addr();if(phys&&!a){msg(CERR.address);return}
+        if(!confirm("Pay "+coinsNeeded().toLocaleString()+" coins for this order?"))return;
+        this.disabled=true;var z=await rpc("shop_checkout_coins",{p_product:p.id,p_qty:q(),p_address:a||null});this.disabled=false;
+        if(z.err||!z.data){msg("Could not pay. Try again.");return}
+        if(!z.data.ok){msg(CERR[z.data.reason]||"Could not pay.");return}
+        if(window.LS&&z.data.coins!=null)LS.coins=z.data.coins;done()};
+      return;
+    }
+    if(total()<0.5){box.textContent="PayPal needs at least $0.50.";return}
+    try{await ppSdk()}catch(e){msg("PayPal could not load. Check your internet.");return}
+    if(method!=="paypal")return;
+    window.paypal.Buttons({
+      style:{layout:"vertical",color:"gold",shape:"pill",label:"paypal"},
+      createOrder:async function(){msg("");var a=addr();if(phys&&!a){msg(CERR.address);throw new Error("addr")}
+        var r=await SB().functions.invoke("shop-pay",{body:{action:"create",productId:p.id,qty:q(),address:a||null}});
+        if(r.error||!r.data||!r.data.id){var reason=null;try{reason=r.error&&r.error.context&&await r.error.context.json()}catch(e){}msg(CERR[reason&&reason.error]||"Could not start PayPal. Try again.");throw new Error("create")}return r.data.id},
+      onApprove:async function(d){msg("Confirming your payment…");var r=await SB().functions.invoke("shop-pay",{body:{action:"capture",orderId:d.orderID}});
+        if(r.error||!r.data||!r.data.ok){msg("Payment could not be confirmed. If you were charged, you will be refunded or contact support.");return}done()},
+      onCancel:function(){msg("Payment cancelled.")},
+      onError:function(){msg("PayPal had a problem. Try again.")}
+    }).render(box);
+  }
+  s.querySelector("#mpp").onclick=function(){method="paypal";draw()};
+  s.querySelector("#mco").onclick=function(){method="coins";draw()};
+  if(phys){var t;s.querySelector("#cq").addEventListener("input",function(){tot();clearTimeout(t);t=setTimeout(draw,600)})}
+  draw();
+}
+
+var OSTAT={paid:["Paid","y"],shipped:["Shipped","y"],completed:["Completed","g"],refunded:["Refunded","r"],cancelled:["Cancelled",""]};
+var oRole="buyer";
+async function vOrders(){
+  var b=body();if(!b)return;
+  b.innerHTML='<div class="mk-row" style="margin:0 0 10px"><button type="button" class="mk-btn sm'+(oRole==="buyer"?"":" s")+'" data-r="buyer">My purchases</button><button type="button" class="mk-btn sm'+(oRole==="seller"?"":" s")+'" data-r="seller">My sales</button></div><div id="ol"><div class="mk-empty">Loading…</div></div>';
+  var r=await rpc("shop_my_orders",{p_role:oRole}),l=b.querySelector("#ol");if(!l)return;
+  if(r.err){l.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  var rows=r.data||[];
+  l.innerHTML=rows.length?rows.map(function(o,i){var st=OSTAT[o.status]||[o.status,""];return '<div class="mk-card" data-i="'+i+'"><div class="mk-row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><img src="'+esc(o.image||"")+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><b>'+esc(o.title)+'</b><div class="mk-muted">'+(oRole==="seller"?"Buyer: ":"Shop: ")+esc(o.other_name||"")+'</div><div class="mk-row"><span class="mk-chip '+st[1]+'">'+st[0]+'</span><span class="mk-chip g">'+usd(o.amount)+'</span><span class="mk-chip">x'+o.qty+'</span>'+(o.problem?'<span class="mk-chip r">Problem reported</span>':'')+'</div></div></div></div>'}).join(""):'<div class="mk-empty">No orders yet.</div>';
+  b.onclick=function(e){var x=e.target.closest("[data-r]");if(x){oRole=x.dataset.r;vOrders();return}var c=e.target.closest("[data-i]");if(c)orderOpen(rows[+c.dataset.i].id)};
+}
+async function refundCall(id){var r=await SB().functions.invoke("shop-pay",{body:{action:"refund",orderId:id}});return !(r.error||!r.data||!r.data.ok)}
+async function orderOpen(id){
+  var r=await rpc("shop_order_get",{p_id:id});
+  if(r.err||!r.data){toast("Could not open this order.");return}
+  var o=r.data,isB=o.role==="buyer",st=OSTAT[o.status]||[o.status,""],ad=o.address;
+  var s=sheet((o.image?'<img src="'+esc(o.image)+'" alt="" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-bottom:8px">':'')+'<h3>'+esc(o.title)+'</h3>'+
+   '<div class="mk-row"><span class="mk-chip '+st[1]+'">'+st[0]+'</span><span class="mk-chip g">'+usd(o.amount)+'</span><span class="mk-chip">x'+o.qty+'</span><span class="mk-chip">'+(o.method==="coins"?"Paid with coins":"Paid with PayPal")+'</span></div>'+
+   '<div class="mk-muted" style="margin:8px 0">'+(isB?"Seller: ":"Buyer: ")+esc(o.other_name)+(!isB?' · You earn '+usd(o.seller_amount)+' after the 20% fee':'')+'</div>'+
+   (ad?'<div class="mk-card"><b>Deliver to</b><div style="white-space:pre-wrap;margin-top:4px">'+esc(ad.name)+'\n'+esc(ad.line1)+'\n'+esc(ad.city)+(ad.postal?' '+esc(ad.postal):'')+'\n'+esc(ad.country)+'\n'+esc(ad.phone)+'</div></div>':'')+
+   (o.tracking?'<div class="mk-card"><b>Tracking</b><div style="margin-top:4px;word-break:break-all">'+esc(o.tracking)+'</div></div>':'')+
+   (o.delivery?'<div class="mk-card"><b>Your digital file</b><div style="margin-top:4px;word-break:break-all"><a style="color:#6cb8ff" target="_blank" rel="noopener noreferrer" href="'+esc(o.delivery)+'">'+esc(o.delivery)+'</a></div></div>':'')+
+   (o.problem?'<div class="mk-card"><b>Problem reported</b><div class="mk-muted" style="margin-top:4px;white-space:pre-wrap">'+esc(o.problem)+'</div></div>':'')+
+   '<div id="oact" class="mk-row"></div>');
+  var a=s.querySelector("#oact");function reload(){s.remove();if(tab==="ord")vOrders()}
+  var h2='';
+  if(!isB&&o.status==="paid"&&o.kind==="physical")h2+='<div class="mk-f" style="width:100%"><label>Tracking number or link</label><input id="otr" maxlength="200"></div><button type="button" class="mk-btn" id="oship">Mark as shipped</button>';
+  if(!isB&&o.status==="paid")h2+='<button type="button" class="mk-btn s" id="oref">Refund buyer</button>';
+  if(isB&&((o.kind==="physical"&&o.status==="shipped")||(o.kind==="digital"&&o.status==="paid")))h2+='<button type="button" class="mk-btn" id="orec">'+(o.kind==="digital"?"Everything is fine":"I received it")+'</button>';
+  if(isB&&(o.status==="paid"||o.status==="shipped")&&!o.problem)h2+='<button type="button" class="mk-btn s" id="oprob">Report a problem</button>';
+  if(isB&&o.can_cancel_late)h2+='<button type="button" class="mk-btn s" id="olate">Cancel and refund (not shipped in 7 days)</button>';
+  h2+='<button type="button" class="mk-btn s" id="omsg">💬 Message</button>';
+  a.innerHTML=h2;
+  var g=function(i){return a.querySelector(i)};
+  if(g("#oship"))g("#oship").onclick=async function(){var t=g("#otr").value.trim();if(t.length<2){toast("Add a tracking number or link.");return}this.disabled=true;var z=await rpc("shop_mark_shipped",{p_id:o.id,p_tracking:t});if(z.err||!z.data||!z.data.ok){toast("Could not update.");this.disabled=false;return}toast("Marked as shipped");reload()};
+  if(g("#oref"))g("#oref").onclick=async function(){if(!confirm("Refund the buyer? The order will be cancelled."))return;this.disabled=true;var ok=await refundCall(o.id);if(!ok){toast("Could not refund.");this.disabled=false;return}toast("Refunded");reload()};
+  if(g("#olate"))g("#olate").onclick=async function(){if(!confirm("Cancel and get your money back?"))return;this.disabled=true;var ok=await refundCall(o.id);if(!ok){toast("Could not refund.");this.disabled=false;return}toast("Refunded");reload()};
+  if(g("#orec"))g("#orec").onclick=async function(){if(!confirm("Confirm? The seller will be paid."))return;this.disabled=true;var z=await rpc("shop_confirm_received",{p_id:o.id});if(z.err||!z.data||!z.data.ok){toast("Could not confirm.");this.disabled=false;return}toast("Thank you");reload()};
+  if(g("#oprob"))g("#oprob").onclick=function(){var p=sheet('<h3>Report a problem</h3><div class="mk-muted" style="margin-bottom:8px">The seller will not be paid until our team reviews this.</div><div class="mk-f"><textarea id="pr" maxlength="600" placeholder="What went wrong?"></textarea></div><button type="button" class="mk-btn" id="pgo2">Send</button>');
+    p.querySelector("#pgo2").onclick=async function(){var t=p.querySelector("#pr").value.trim();if(t.length<5){toast("Explain the problem.");return}this.disabled=true;var z=await rpc("shop_report_problem",{p_id:o.id,p_reason:t});if(z.err||!z.data||!z.data.ok){toast("Could not send.");this.disabled=false;return}toast("Reported");p.remove();reload()}};
+  g("#omsg").onclick=function(){s.remove();close();location.hash="#/chat/"+encodeURIComponent(o.other_username)};
 }
 
 window.SHOP={open:open,close:close};
