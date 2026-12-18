@@ -16858,9 +16858,9 @@ function tabsRender(){
   if(isAdmin)t.push(["adm","Admin review"]);
   var el=ov.querySelector("#mkTabs");
   el.innerHTML=t.map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
-  el.onclick=function(e){var b=e.target.closest("button");if(!b)return;tab=b.dataset.t;tabsRender();show()};
+  el.onclick=function(e){var b=e.target.closest("button");if(!b)return;tab=b.dataset.t;var mb0=ov.querySelector("#mkBody");if(mb0)mb0.innerHTML="";tabsRender();show()};
 }
-function body(){return ov&&ov.querySelector("#mkBody")}
+function body(){return ov&&(ov.querySelector("#admb")||ov.querySelector("#mkBody"))}
 function show(){
   var b=body();if(!b)return;
   b.onclick=null;
@@ -16912,8 +16912,8 @@ function detail(c){
    '<p style="white-space:pre-wrap">'+esc(c.description)+'</p>'+
    (c.audience?'<div class="mk-muted">Target audience: '+esc(c.audience)+'</div>':'')+
    '<div class="mk-muted" style="margin:6px 0 12px">Requirements: '+(req.length?esc(req.join(" · ")):"None. Small creators welcome.")+'</div>'+
-   '<div id="mkAct"></div>');
-  var a=s.querySelector("#mkAct");
+   '<div id="mkAct"></div><div style="margin-top:14px"><button type="button" class="mk-btn s sm" id="mkrep">🚩 Report this campaign</button></div>');
+  var a=s.querySelector("#mkAct");s.querySelector("#mkrep").onclick=function(){reportSheet({kind:"campaign",user:c.business_id,id:c.id})};
   if(c.applied){a.innerHTML='<span class="mk-chip g">You already applied</span>';return}
   if(c.blocked){a.innerHTML='<div class="mk-chip r" style="padding:8px 12px">'+esc(c.blocked)+'</div>';return}
   a.innerHTML='<div class="mk-f"><label>Your proposal (why you are a good fit)</label><textarea id="ap" maxlength="1500" placeholder="Tell the business about your audience and your idea"></textarea></div>'+
@@ -17051,7 +17051,7 @@ function inviteSheet(c){
     x.textContent="Invited"};
 }
 
-async function vAdm(){
+async function vAdmOld(){
   var r=await rpc("mk_admin_list_businesses"),b=body();if(!b)return;
   if(r.err){b.innerHTML='<div class="mk-empty">Admins only.</div>';return}
   var rows=r.data||[];
@@ -17069,7 +17069,7 @@ var JSTAT={accepted:["Accepted","y"],in_progress:["In progress","y"],submitted:[
 function jobChip(j){
   var s=JSTAT[j.status]||[j.status,""];
   var late=j.deadline&&String(j.deadline).slice(0,10)<new Date().toISOString().slice(0,10)&&["accepted","in_progress","revision"].indexOf(j.status)>-1;
-  return '<span class="mk-chip '+s[1]+'">'+s[0]+'</span>'+(late?'<span class="mk-chip r">Overdue</span>':'');
+  return (j.disputed?'<span class="mk-chip r">Disputed</span>':'')+'<span class="mk-chip '+s[1]+'">'+s[0]+'</span>'+(late?'<span class="mk-chip r">Overdue</span>':'');
 }
 async function vJob(){
   var r=await rpc("mk_my_collabs"),b=body();if(!b)return;
@@ -17086,8 +17086,15 @@ async function jobOpen(id){
   var subs=(j.subs||[]).map(function(s){return '<div class="mk-card"><div class="mk-row" style="margin:0"><span class="mk-chip '+(s.status==="approved"?"g":s.status==="revision"?"r":"y")+'">'+esc(s.status)+'</span><span class="mk-chip">'+dt(s.created_at)+'</span></div><div style="word-break:break-all;margin-top:6px"><a style="color:#6cb8ff" target="_blank" rel="noopener noreferrer" href="'+esc(s.link)+'">'+esc(s.link)+'</a></div>'+(s.note?'<div class="mk-muted" style="margin-top:4px">'+esc(s.note)+'</div>':'')+(s.feedback?'<div style="margin-top:6px"><b>Feedback:</b> '+esc(s.feedback)+'</div>':'')+'</div>'}).join("");
   var s=sheet('<h3>'+esc(j.title)+'</h3><div class="mk-muted">'+(isC?"Business: ":"Creator: ")+esc(j.other_name)+'</div><div class="mk-row">'+jobChip(j)+'<span class="mk-chip g">Agreed fee '+usd(j.agreed_fee)+'</span>'+(j.deadline?'<span class="mk-chip">Due '+dt(j.deadline)+'</span>':'')+'</div>'+
    '<div class="mk-row" style="margin:10px 0"><button type="button" class="mk-btn s sm" id="jmsg">💬 Message</button></div>'+
-   '<h4>Brief</h4><div id="jbrief"></div><h4 style="margin-top:14px">Submissions</h4>'+(subs||'<div class="mk-muted">Nothing submitted yet.</div>')+'<div id="jact" style="margin-top:12px"></div>');
+   '<h4>Terms</h4><div id="jterms"></div><h4 style="margin-top:14px">Brief</h4><div id="jbrief"></div><h4 style="margin-top:14px">Submissions</h4>'+(subs||'<div class="mk-muted">Nothing submitted yet.</div>')+'<div id="jact" style="margin-top:12px"></div><div id="jextra" style="margin-top:16px"></div>');
   s.querySelector("#jmsg").onclick=function(){s.remove();close();location.hash="#/chat/"+encodeURIComponent(j.username)};
+  var tm=s.querySelector("#jterms"),ex=s.querySelector("#jextra"),lockedJ=j.status==="approved"||j.status==="cancelled";
+  tm.innerHTML='<div class="mk-muted" style="line-height:1.55">• Agreed fee: <b>'+usd(j.agreed_fee)+'</b><br>• Work: the video(s) described in the brief'+(j.deadline?', due '+dt(j.deadline):'')+'<br>• The creator must label the video as sponsored (for example #ad or the paid-partnership label).<br>• The business can ask for changes until the work matches the brief.<br>• Keep your talks in the app. MingleDeck does not handle payments yet.</div>'+(j.creator_agreed_at?'<div class="mk-chip g" style="margin-top:6px">Creator accepted the terms</div>':(isC&&!j.disputed&&!lockedJ?'<button type="button" class="mk-btn" id="jagree" style="margin-top:8px">I accept these terms</button>':'<div class="mk-chip y" style="margin-top:6px">Waiting for the creator to accept</div>'));
+  var ag=tm.querySelector("#jagree");if(ag)ag.onclick=async function(){this.disabled=true;var z=await rpc("mk_collab_agree",{p_id:j.id});if(z.err||!z.data||z.data.ok===false){toast("Could not save.");this.disabled=false;return}toast("Terms accepted");s.remove();jobOpen(j.id);if(tab==="job")show()};
+  ex.innerHTML=(j.disputed?'<div class="mk-card"><b>A dispute is open.</b><div class="mk-muted">Our team is reviewing it. Submissions and reviews are paused.</div></div>':'')+'<div class="mk-row">'+(!lockedJ&&!j.disputed?'<button type="button" class="mk-btn s sm" id="jdis">⚠️ Open a dispute</button>':'')+'<button type="button" class="mk-btn s sm" id="jrep">🚩 Report</button></div>';
+  var dbt=ex.querySelector("#jdis");if(dbt)dbt.onclick=function(){disputeSheet(j,s)};
+  ex.querySelector("#jrep").onclick=function(){reportSheet({kind:"job",user:j.other_id,id:j.id})};
+
   var bf=s.querySelector("#jbrief"),act=s.querySelector("#jact");
   var locked=j.status==="approved"||j.status==="cancelled";
   if(!isC&&!locked){
@@ -17098,16 +17105,16 @@ async function jobOpen(id){
   }else{
     bf.innerHTML=(j.brief||j.dos||j.donts)?('<p style="white-space:pre-wrap">'+esc(j.brief)+'</p>'+(j.dos?'<div><b>Do:</b> <span style="white-space:pre-wrap">'+esc(j.dos)+'</span></div>':'')+(j.donts?'<div><b>Do not:</b> <span style="white-space:pre-wrap">'+esc(j.donts)+'</span></div>':'')):'<div class="mk-muted">The business has not written a brief yet. Send them a message.</div>';
   }
-  if(isC&&j.status==="accepted"){act.innerHTML='<button type="button" class="mk-btn s" id="jstart" style="margin-right:8px">Start work</button>';
+  if(isC&&j.status==="accepted"&&j.creator_agreed_at&&!j.disputed){act.innerHTML='<button type="button" class="mk-btn s" id="jstart" style="margin-right:8px">Start work</button>';
     act.querySelector("#jstart").onclick=async function(){var z=await rpc("mk_collab_start",{p_id:j.id});if(z.err||!z.data||z.data.ok===false){toast("Could not update.");return}toast("Marked as in progress");s.remove();jobOpen(j.id);if(tab==="job")show()}}
-  if(isC&&["accepted","in_progress","revision"].indexOf(j.status)>-1){
-    act.insertAdjacentHTML("beforeend",'<div class="mk-f" style="margin-top:8px"><label>Link to your finished video</label><input id="sl" placeholder="https://..."></div><div class="mk-f"><label>Note (optional)</label><textarea id="sn" maxlength="600"></textarea></div><button type="button" class="mk-btn" id="ssub">Submit for review</button>');
+  if(isC&&["accepted","in_progress","revision"].indexOf(j.status)>-1&&j.creator_agreed_at&&!j.disputed){
+    act.insertAdjacentHTML("beforeend",'<div class="mk-f" style="margin-top:8px"><label>Link to your finished video</label><input id="sl" placeholder="https://..."></div><div class="mk-f"><label>Note (optional)</label><textarea id="sn" maxlength="600"></textarea></div><label style="display:block;margin:6px 0 10px;font-size:13px"><input type="checkbox" id="sd"> My video is labelled as sponsored (#ad or the paid-partnership label)</label><button type="button" class="mk-btn" id="ssub">Submit for review</button>');
     act.querySelector("#ssub").onclick=async function(){var btn=this,l=act.querySelector("#sl").value.trim();
-      if(!/^https?:\/\//i.test(l)){toast("Add a link starting with https://");return}
-      btn.disabled=true;var z=await rpc("mk_collab_submit",{p_id:j.id,p_link:l,p_note:act.querySelector("#sn").value.trim()});btn.disabled=false;
+      if(!/^https?:\/\//i.test(l)){toast("Add a link starting with https://");return}if(!act.querySelector("#sd").checked){toast("Confirm the video is labelled as sponsored.");return}
+      btn.disabled=true;var z=await rpc("mk_collab_submit",{p_id:j.id,p_link:l,p_note:act.querySelector("#sn").value.trim(),p_disclosure:act.querySelector("#sd").checked});btn.disabled=false;
       if(z.err||!z.data||z.data.ok===false){toast("Could not submit.");return}toast("Submitted");s.remove();if(tab==="job")show()};
   }
-  if(!isC&&j.status==="submitted"){
+  if(!isC&&j.status==="submitted"&&!j.disputed){
     act.innerHTML='<div class="mk-f"><label>Feedback (needed if you ask for changes)</label><textarea id="rf" maxlength="600"></textarea></div><div class="mk-row"><button type="button" class="mk-btn" id="rok">Approve</button><button type="button" class="mk-btn s" id="rno">Ask for changes</button></div>';
     var go=async function(ok){var f=act.querySelector("#rf").value.trim();if(!ok&&f.length<3){toast("Tell the creator what to change.");return}
       var z=await rpc("mk_collab_review",{p_id:j.id,p_approve:ok,p_feedback:f});
@@ -17137,6 +17144,54 @@ async function vDash(){
   }else if(my&&my.status==="pending"){html+='<h4 style="margin:18px 0 8px">As a business</h4><div class="mk-empty">Your business is waiting for review.</div>'}
   else{html+='<h4 style="margin:18px 0 8px">As a business</h4><div class="mk-empty">Register your business in the Business tab to post campaigns.</div>'}
   b.innerHTML=html;
+}
+
+
+function reportSheet(o){
+  var s=sheet('<h3>Report</h3><div class="mk-f"><label>What is wrong?</label><select id="rc"><option value="scam">Scam or fraud</option><option value="fake_business">Fake business</option><option value="no_payment">Did not pay</option><option value="harassment">Harassment</option><option value="fake_content">Fake or stolen content</option><option value="other">Other</option></select></div><div class="mk-f"><label>Details</label><textarea id="rr" maxlength="600" placeholder="Tell us what happened"></textarea></div><button type="button" class="mk-btn" id="rgo">Send report</button>');
+  s.querySelector("#rgo").onclick=async function(){var btn=this,t=s.querySelector("#rr").value.trim();
+    if(t.length<3){toast("Add a few details.");return}
+    btn.disabled=true;var z=await rpc("mk_report",{p_kind:o.kind,p_target_user:o.user,p_target_id:o.id||null,p_category:s.querySelector("#rc").value,p_reason:t});btn.disabled=false;
+    if(z.err||!z.data){toast("Could not send.");return}
+    if(!z.data.ok){toast(z.data.reason==="already"?"You already reported this.":z.data.reason==="self"?"You cannot report yourself.":"Could not send.");return}
+    toast("Report sent. Thank you.");s.remove()};
+}
+function disputeSheet(j,parent){
+  var s=sheet('<h3>Open a dispute</h3><div class="mk-muted" style="margin-bottom:8px">Use this if you cannot agree with the other side. Work is paused until our team reviews it.</div><div class="mk-f"><label>What is the problem?</label><textarea id="dr" maxlength="800"></textarea></div><button type="button" class="mk-btn" id="dgo">Open dispute</button>');
+  s.querySelector("#dgo").onclick=async function(){var btn=this,t=s.querySelector("#dr").value.trim();
+    if(t.length<5){toast("Explain the problem.");return}
+    btn.disabled=true;var z=await rpc("mk_dispute_open",{p_id:j.id,p_reason:t});btn.disabled=false;
+    if(z.err||!z.data||z.data.ok===false){toast("Could not open the dispute.");return}
+    toast("Dispute opened");s.remove();parent.remove();jobOpen(j.id);if(tab==="job")show()};
+}
+var admSub="biz";
+async function vAdm(){
+  var mb=ov&&ov.querySelector("#mkBody");if(!mb)return;
+  mb.innerHTML='<div class="mk-row" style="margin:0 0 10px">'+[["biz","Businesses"],["rep","Reports"],["dis","Disputes"]].map(function(x){return '<button type="button" class="mk-btn sm '+(admSub===x[0]?"":"s")+'" data-sub="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div><div id="admb"></div>';
+  mb.onclick=function(e){var x=e.target.closest("[data-sub]");if(!x)return;admSub=x.dataset.sub;vAdm()};
+  var ab=mb.querySelector("#admb");ab.innerHTML='<div class="mk-empty">Loading…</div>';
+  ({biz:vAdmOld,rep:vRep,dis:vDis})[admSub]();
+}
+async function vRep(){
+  var r=await rpc("mk_admin_list_reports"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){b.innerHTML='<div class="mk-empty">No open reports.</div>';return}
+  b.innerHTML=rows.map(function(x){return '<div class="mk-card"><h4>'+esc(x.category)+' · '+esc(x.kind)+'</h4><small>Reported @'+esc(x.target_username||"?")+' by @'+esc(x.reporter_username||"?")+' · '+dt(x.created_at)+'</small><p style="white-space:pre-wrap">'+esc(x.reason)+'</p><div class="mk-row"><button type="button" class="mk-btn s sm" data-a="dismiss" data-id="'+x.id+'">Dismiss</button><button type="button" class="mk-btn sm" data-a="resolve" data-id="'+x.id+'">Mark resolved</button>'+(x.business_status==="verified"?'<button type="button" class="mk-btn sm" data-a="suspend" data-id="'+x.id+'">Suspend business</button>':'')+'</div></div>'}).join("");
+  b.onclick=async function(e){var x=e.target.closest("[data-a]");if(!x)return;
+    if(x.dataset.a==="suspend"&&!confirm("Suspend this business and close its campaigns?"))return;
+    x.disabled=true;var z=await rpc("mk_admin_resolve_report",{p_id:x.dataset.id,p_action:x.dataset.a,p_note:""});
+    if(z.err||!z.data||z.data.ok===false){toast(z.data&&z.data.reason==="admin"?"Cannot suspend an admin.":"Could not update.");x.disabled=false;return}toast("Done");vRep()};
+}
+async function vDis(){
+  var r=await rpc("mk_admin_list_disputes"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){b.innerHTML='<div class="mk-empty">No open disputes.</div>';return}
+  b.innerHTML=rows.map(function(x){return '<div class="mk-card"><h4>'+esc(x.title)+'</h4><small>Business @'+esc(x.business_username||"?")+' · Creator @'+esc(x.creator_username||"?")+' · opened by @'+esc(x.opened_by_username||"?")+'</small><div class="mk-row"><span class="mk-chip g">Fee '+usd(x.agreed_fee)+'</span><span class="mk-chip">'+esc(x.job_status)+'</span></div><p style="white-space:pre-wrap">'+esc(x.reason)+'</p><div class="mk-row"><button type="button" class="mk-btn s sm" data-o="resume" data-id="'+x.id+'">Resume job</button><button type="button" class="mk-btn sm" data-o="approve" data-id="'+x.id+'">Approve work</button><button type="button" class="mk-btn s sm" data-o="cancel" data-id="'+x.id+'">Cancel job</button></div></div>'}).join("");
+  b.onclick=async function(e){var x=e.target.closest("[data-o]");if(!x)return;if(x.dataset.o==="cancel"&&!confirm("Cancel this job?"))return;
+    x.disabled=true;var z=await rpc("mk_admin_resolve_dispute",{p_id:x.dataset.id,p_outcome:x.dataset.o,p_note:""});
+    if(z.err||!z.data||z.data.ok===false){toast("Could not update.");x.disabled=false;return}toast("Done");vDis()};
 }
 
 window.MK={open:open,close:close};
