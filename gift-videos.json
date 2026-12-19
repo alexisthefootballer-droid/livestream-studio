@@ -743,5 +743,25 @@
  "Love You": {
   "src": "gift-sm-love-you.mp4",
   "img": "Love%20You.png"
+ },
+ "Wildland Warrior": {
+  "src": "gift-sm-wildland-warrior.mp4",
+  "img": "Wildland%20Warrior.png"
+ },
+ "Cat Paw": {
+  "src": "gift-sm-cat-paw.mp4",
+  "img": "Cat%20Paw.png"
+ },
+ "Rose Dream": {
+  "src": "gift-sm-rose-dream.mp4",
+  "img": "Rose%20Dream.png"
+ },
+ "Speedy Confess": {
+  "src": "gift-sm-speedy-confess.mp4",
+  "img": "Speedy%20Confess.png"
+ },
+ "Sweet Castle": {
+  "src": "gift-sm-sweet-castle.mp4",
+  "img": "Sweet%20Castle.png"
  }
 }
