@@ -5563,7 +5563,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
           if (myId) { const { data: fr } = await sb.from("follows").select("follower_id").eq("followee_id", myId); mut = (fr || []).map((r) => r.follower_id).filter((i) => fset.has(i)); }
           qy = mut.length ? qy.in("user_id", mut) : null;
         }
-        if (qy) { const { data } = await qy; vids = data || []; }
+        if (qy) { const { data } = await qy; vids = data || []; if (tab === "fy" && LS.feedBoost) { try { vids = await LS.feedBoost(vids); } catch (e) { /* ignore */ } } }
       } catch (e) { /* ignore */ }
       if (dead) return;
       { const bl = await LS.myBlocks(true); vids = vids.filter((v) => !bl.has(v.user_id)); vids = await LS.filterVideos(vids); }
@@ -17753,6 +17753,77 @@ function goRoute(e){
   setTimeout(function(){var b=document.querySelector('#shTabs [data-t="'+m+'"]');if(b)b.click()},60)}
 window.addEventListener("hashchange",goRoute);setTimeout(function(){goRoute()},1200);
 window.addEventListener("hashchange",function(){var el=document.getElementById("shLivePin");if(el&&!liveId()){el.remove();lastPin=null}});
+})();
+</script>
+<style id="tt-boost1">
+.bs-promo{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.3px;background:rgba(255,255,255,.2);color:#fff;border-radius:6px;padding:2px 6px;margin:0 0 6px}
+.bs-pk{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:#1c1c24;border:1px solid #2c2c38;border-radius:12px;padding:10px;margin:0 0 8px;color:#fff;text-align:left;cursor:pointer;font-family:inherit;font-size:14px}
+.bs-pk small{display:block;opacity:.7;margin-top:2px}
+.bs-pk b.c{color:#ffd36b;white-space:nowrap}
+.bs-bar{height:8px;border-radius:6px;background:#2c2c38;overflow:hidden;margin:8px 0}
+.bs-bar i{display:block;height:100%;background:#fe2c55}
+</style>
+<script id="tt-boost1js">
+(function(){
+"use strict";
+function on(){try{return localStorage.getItem("mkt_on")==="1"}catch(e){return false}}
+function SB(){return (window.LS&&window.LS.sb)||window.sb}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(t){var d=document.createElement("div");d.className="mk-toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
+function sheet(html){var s=document.createElement("div");s.className="mk-sheet";s.style.zIndex=99996;s.innerHTML="<div>"+html+"</div>";document.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s)s.remove()});return s}
+function uid(){return window.LS&&LS.user&&LS.user.id}
+function fmt(n){return Number(n||0).toLocaleString("en-US")}
+async function rpc(fn,args){var s=SB();if(!s)return{err:"not ready"};try{var r=await s.rpc(fn,args||{});if(r.error)return{err:r.error.message||"error"};return{data:r.data}}catch(e){return{err:"offline"}}}
+function pathOf(el){var s=el&&(el.getAttribute("src")||"");var k="/object/public/videos/";var i=s.indexOf(k);if(i<0)return"";try{return decodeURIComponent(s.slice(i+k.length).split("?")[0])}catch(e){return""}}
+/* feed: extra real exposure for new and boosted videos */
+window.LS=window.LS||{};
+LS.feedBoost=async function(vids){
+  if(!on()||!uid()||!SB())return vids;
+  var r=await rpc("feed_push_videos");var ps=r.data;if(r.err||!Array.isArray(ps)||!ps.length)return vids;
+  LS._promo=LS._promo||{};
+  var ids={};ps.forEach(function(p){ids[p.id]=1;if(p._promo)LS._promo[p.video_path]=1});
+  var out=vids.filter(function(v){return !ids[v.id]});
+  ps.forEach(function(p,i){out.splice(Math.min(out.length,1+i*3),0,p)});
+  return out};
+var PK=[["s","Small",300,500],["m","Medium",1000,2000],["l","Large",3000,7500]];
+var REASON={coins:"Not enough coins. Recharge in your Wallet.",active:"A boost is already running on this video.",hidden:"This video is hidden.",owner:"Only the creator can boost a video.",login:"Sign in first."};
+async function boostSheet(v){
+  var r=await rpc("video_boost_info",{p_video:v.id});
+  if(r.err||!r.data){toast("Could not load. Try again.");return}
+  var d=r.data,b=d.boost;
+  var html='<h3>Grow this video</h3><div class="mk-row"><span class="mk-chip">👁 '+fmt(d.views)+' views</span><span class="mk-chip">♥ '+fmt(d.likes)+'</span><span class="mk-chip">'+d.engagement+'% engagement</span></div>'+
+   '<div class="mk-card"><b>Free push</b><p class="mk-muted" style="margin:4px 0 0">'+(d.free_goal?'Real viewers are being shown your video now, until it reaches '+fmt(d.free_goal)+' views. If viewers like it, it is shown to more.':'The free push is finished for this video. A boost shows it to more real viewers.')+'</p></div>';
+  if(b){
+    var pct=Math.min(100,Math.round(b.delivered/b.target*100));
+    html+='<div class="mk-card"><b>Boost running</b><div class="bs-bar"><i style="width:'+pct+'%"></i></div><div class="mk-muted">'+fmt(b.delivered)+' of '+fmt(b.target)+' views since it started · ends '+new Date(b.ends_at).toLocaleDateString()+'</div><div class="mk-row"><button type="button" class="mk-btn s sm" id="bsStop">Stop and get unused coins back</button></div></div>';
+  }else{
+    html+='<h4 style="margin:12px 0 6px">Boost with coins</h4>'+PK.map(function(p){return '<button type="button" class="bs-pk" data-p="'+p[0]+'"><span><b>'+p[1]+'</b><small>Up to '+fmt(p[3])+' views</small></span><b class="c">'+fmt(p[2])+' coins</b></button>'}).join("");
+  }
+  html+='<p class="mk-muted">You have '+fmt(d.coins)+' coins. A boost shows your video to more real viewers. We cannot promise likes or followers. If it does not reach its views within 7 days, the unused coins come back to you.</p>';
+  var s=sheet(html);
+  s.addEventListener("click",async function(e){
+    var p=e.target.closest(".bs-pk");
+    if(p){var k=PK.filter(function(x){return x[0]===p.dataset.p})[0];if(!confirm("Spend "+fmt(k[2])+" coins to boost this video?"))return;
+      p.disabled=true;var z=await rpc("video_boost_buy",{p_video:v.id,p_pkg:k[0]});p.disabled=false;
+      if(z.err||!z.data){toast("Could not boost. Try again.");return}
+      if(!z.data.ok){toast(REASON[z.data.reason]||"Could not boost.");return}
+      if(z.data.coins!=null)LS.coins=z.data.coins;toast("Boost started");s.remove();return}
+    if(e.target.id==="bsStop"){if(!confirm("Stop the boost? Unused coins come back to your wallet."))return;
+      var q=await rpc("video_boost_stop",{p_boost:b.id});if(q.err||!q.data||!q.data.ok){toast("Could not stop.");return}
+      if(LS.refreshBalance)LS.refreshBalance().catch(function(){});toast(q.data.refunded+" coins returned");s.remove()}
+  })}
+function scan(){
+  if(!on()||!uid())return;
+  document.querySelectorAll(".fy-item[data-i]:not([data-bsp])").forEach(function(it){
+    var m=it.querySelector("video[src],img.fy-photo[src]");if(!m)return;var p=pathOf(m);if(!p)return;it.setAttribute("data-bsp","1");
+    if(LS._promo&&LS._promo[p]){var info=it.querySelector(".fy-info");if(info){var t=document.createElement("small");t.className="bs-promo";t.textContent="Promoted";info.insertBefore(t,info.firstChild)}}});
+  var pv=document.querySelector(".vplayer:not([data-bsb])");
+  if(pv){var cur=window.__shPV;var m2=pv.querySelector("video[src],img.vp-photo[src]");var p2=pathOf(m2);
+    if(p2&&cur&&cur.mine&&cur.v&&cur.v.video_path===p2){pv.setAttribute("data-bsb","1");var side=pv.querySelector(".vp-side");
+      if(side&&!side.querySelector(".vp-boost")){var b=document.createElement("button");b.type="button";b.className="vp-like vp-boost";b.setAttribute("aria-label","Grow this video");b.textContent="🚀";b.style.fontSize="24px";
+        b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();boostSheet(cur.v)});side.appendChild(b)}}}
+}
+setInterval(function(){try{scan()}catch(e){}},1500);
 })();
 </script>
 </body>
