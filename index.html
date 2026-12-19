@@ -17920,5 +17920,27 @@ document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopP
   };
 })();
 </script>
+<script id="tt-fsnd1js">
+(function(){
+  if(window._fsnd)return; window._fsnd=1;
+  function pref(){ try{ var o=JSON.parse(localStorage.getItem("ls.music")||"{}"); return !!o.mute; }catch(e){ return false; } }
+  function active(){ try{ return !navigator.userActivation||navigator.userActivation.hasBeenActive; }catch(e){ return true; } }
+  function fix(v){
+    if(!v||v.tagName!=="VIDEO"||!v.closest||!v.closest(".fyp,.vplayer"))return;
+    if(!v.muted||pref()||!active())return;
+    v.muted=false;
+    setTimeout(function(){ if(v.paused&&!v.ended){ v.muted=true; var p=v.play(); if(p&&p.catch)p.catch(function(){}); } },350);
+  }
+  document.addEventListener("playing",function(e){ fix(e.target); },true);
+  ["pointerup","touchend","click"].forEach(function(ev){
+    window.addEventListener(ev,function(){
+      if(pref())return;
+      document.querySelectorAll(".fyp video,.vplayer video").forEach(function(v){
+        if(v.muted&&!v.paused){ v.muted=false; var p=v.play(); if(p&&p.catch)p.catch(function(){ v.muted=true; }); }
+      });
+    },true);
+  });
+})();
+</script>
 </body>
 </html>
