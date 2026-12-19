@@ -17816,6 +17816,8 @@ function scan(){
   if(!on()||!uid())return;
   document.querySelectorAll(".fy-item[data-i]:not([data-bsp])").forEach(function(it){
     var m=it.querySelector("video[src],img.fy-photo[src]");if(!m)return;var p=pathOf(m);if(!p)return;it.setAttribute("data-bsp","1");
+    if(p.indexOf(uid()+"/")===0){var sd=it.querySelector(".fy-side");if(sd&&!sd.querySelector(".fy-bs")){var bb=document.createElement("button");bb.type="button";bb.className="fy-ic fy-bs";bb.setAttribute("aria-label","Grow this video");bb.textContent="🚀";bb.style.fontSize="26px";
+      bb.addEventListener("click",async function(e){e.preventDefault();e.stopPropagation();var q=await SB().from("videos").select("id,video_path").eq("video_path",p).maybeSingle();if(q.error||!q.data){toast("Could not open. Try again.");return}boostSheet(q.data)});sd.appendChild(bb)}}
     if(LS._promo&&LS._promo[p]){var info=it.querySelector(".fy-info");if(info){var t=document.createElement("small");t.className="bs-promo";t.textContent="Promoted";info.insertBefore(t,info.firstChild)}}});
   var pv=document.querySelector(".vplayer:not([data-bsb])");
   if(pv){var cur=window.__shPV;var m2=pv.querySelector("video[src],img.vp-photo[src]");var p2=pathOf(m2);
