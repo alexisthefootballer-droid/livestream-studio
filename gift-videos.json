@@ -763,5 +763,9 @@
  "Sweet Castle": {
   "src": "gift-sm-sweet-castle.mp4",
   "img": "Sweet%20Castle.png"
+ },
+ "Fly Love": {
+  "src": "gift-sm-fly-love.mp4",
+  "img": "Fly%20Love.png"
  }
 }
