@@ -279,7 +279,7 @@
   "src": "gift-royal-castle-with-couple.mp4",
   "img": "gift-img-royal-castle-with-couple-new.png"
  },
- "Royal White Castle \u2013 Gold Edition": {
+ "Royal White Castle – Gold Edition": {
   "src": "gift-royal-white-castle-gold-edition.mp4",
   "img": "gift-img-royal-white-castle-gold-edition-new.png"
  },
@@ -291,7 +291,7 @@
   "src": "gift-red-love-heart.mp4",
   "img": "gift-img-red-love-heart-new.png"
  },
- "Golden Present \u2013 Premium Edition": {
+ "Golden Present – Premium Edition": {
   "src": "gift-golden-present-premium-edition.mp4",
   "img": "gift-img-golden-present-premium-edition-new.png"
  },
@@ -723,5 +723,21 @@
  },
  "Glowing Pink Money Gun": {
   "src": "gift-sm-glowing-pink-money-gun.mp4"
+ },
+ "Fiery Judgment": {
+  "src": "gift-sm-fiery-judgment.mp4",
+  "img": "Fiery%20Judgment.png"
+ },
+ "Gold Grab": {
+  "src": "gift-sm-gold-grab.mp4",
+  "img": "Gold%20Grab.png"
+ },
+ "Golden Supercar": {
+  "src": "gift-sm-golden-supercar.mp4",
+  "img": "Golden%20Supercar.png"
+ },
+ "Luxury Gift": {
+  "src": "gift-sm-luxury-gift.mp4",
+  "img": "Luxury%20Gift.png"
  }
 }
