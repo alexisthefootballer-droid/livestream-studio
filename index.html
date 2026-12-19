@@ -17322,11 +17322,11 @@ function open(){
 function close(){if(ov){ov.remove();ov=null}}
 function tabs(){
   var el=ov.querySelector("#shTabs");
-  el.innerHTML=[["browse","Browse"],["mine","My shop"],["ord","Orders"]].map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
+  el.innerHTML=[["browse","Browse"],["mine","My shop"],["ord","Orders"],["aff","Affiliate"]].map(function(x){return '<button type="button" data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
   el.onclick=function(e){var b=e.target.closest("button");if(!b)return;tab=b.dataset.t;tabs();show()};
 }
 function body(){return ov&&ov.querySelector("#shBody")}
-function show(){var b=body();if(!b)return;b.onclick=null;b.innerHTML='<div class="mk-empty">Loading…</div>';({browse:vBrowse,mine:vMine,ord:vOrders})[tab]()}
+function show(){var b=body();if(!b)return;b.onclick=null;b.innerHTML='<div class="mk-empty">Loading…</div>';({browse:vBrowse,mine:vMine,ord:vOrders,aff:vAff})[tab]()}
 
 async function vBrowse(){
   var b=body();
@@ -17385,7 +17385,7 @@ async function vMine(){
   var pr=await rpc("shop_my_products"),rows=pr.data||[];
   b.innerHTML=(myShop.status==="pending"?'<div class="mk-card"><span class="mk-chip y">Under review</span><p class="mk-muted">Our team is checking your shop. You can add products now. They go public once it is approved.</p></div>':myShop.status==="rejected"?'<div class="mk-card"><span class="mk-chip r">Needs changes</span><p style="white-space:pre-wrap">'+esc(myShop.review_note||"")+'</p><p class="mk-muted">Tap Edit shop, fix it and save to send it for review again.</p></div>':"")+'<div class="mk-card"><h4>'+esc(myShop.name)+'</h4><div class="mk-muted">'+esc(myShop.about||"")+'</div><div class="mk-row"><button type="button" class="mk-btn s sm" id="sedit">Edit shop</button></div></div>'+
    '<button type="button" class="mk-btn" id="sadd" style="width:100%;margin-bottom:12px">+ Add product</button>'+
-   (rows.length?rows.map(function(p,i){return '<div class="mk-card"><div class="mk-row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><img src="'+esc(p.images[0])+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><b>'+esc(p.title)+'</b><div class="sh-price">'+usd(p.price_usd)+'</div><div class="mk-row"><span class="mk-chip">'+(p.kind==="digital"?"Digital":"Physical")+'</span>'+(p.kind==="physical"?'<span class="mk-chip">Stock '+p.stock+'</span>':'')+'<span class="mk-chip '+(p.status==="active"?"g":"y")+'">'+esc(p.status)+'</span></div></div></div><div class="mk-row"><button type="button" class="mk-btn s sm" data-e="'+i+'">Edit</button><button type="button" class="mk-btn s sm" data-h="'+i+'">'+(p.status==="active"?"Hide":"Show")+'</button><button type="button" class="mk-btn s sm" data-d="'+i+'">Delete</button></div></div>'}).join(""):'<div class="mk-empty">No products yet. Add your first one.</div>');
+   (rows.length?rows.map(function(p,i){return '<div class="mk-card"><div class="mk-row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><img src="'+esc(p.images[0])+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><b>'+esc(p.title)+'</b><div class="sh-price">'+usd(p.price_usd)+'</div><div class="mk-row"><span class="mk-chip">'+(p.kind==="digital"?"Digital":"Physical")+'</span>'+(p.kind==="physical"?'<span class="mk-chip">Stock '+p.stock+'</span>':'')+'<span class="mk-chip '+(p.status==="active"?"g":"y")+'">'+esc(p.status)+'</span><span class="mk-chip">Affiliate '+(p.affiliate_pct==null?10:p.affiliate_pct)+'%</span></div></div></div><div class="mk-row"><button type="button" class="mk-btn s sm" data-e="'+i+'">Edit</button><button type="button" class="mk-btn s sm" data-c="'+i+'">Commission</button><button type="button" class="mk-btn s sm" data-h="'+i+'">'+(p.status==="active"?"Hide":"Show")+'</button><button type="button" class="mk-btn s sm" data-d="'+i+'">Delete</button></div></div>'}).join(""):'<div class="mk-empty">No products yet. Add your first one.</div>');
   b.querySelector("#sedit").onclick=function(){shopForm(true)};
   rpc("shop_seller_stats").then(function(z){var st=z.data;var bb=body();if(!st||!bb||tab!=="mine")return;
     var tl=function(n,l){return '<div class="mk-card" style="flex:1 1 44%;margin:0;text-align:center"><div style="font-size:22px;font-weight:700">'+n+'</div><small>'+l+'</small></div>'};
@@ -17396,11 +17396,51 @@ async function vMine(){
     var first=bb.querySelector(".mk-card");if(first)first.insertAdjacentHTML("afterend",html)});
   b.querySelector("#sadd").onclick=function(){productForm(null)};
   b.onclick=async function(e){
-    var x=e.target.closest("[data-e],[data-h],[data-d]");if(!x)return;
+    var x=e.target.closest("[data-e],[data-h],[data-d],[data-c]");if(!x)return;
+    if(x.dataset.c!=null){var cp=rows[+x.dataset.c];var cv=prompt("Commission for creators who promote this product, in percent. 0 = off, maximum 50.",String(cp.affiliate_pct==null?10:cp.affiliate_pct));if(cv===null)return;var cn=Math.floor(Number(cv));if(!(cn>=0&&cn<=50)){toast("Enter a number from 0 to 50.");return}
+      var cz=await rpc("shop_set_affiliate",{p_product:cp.id,p_pct:cn});if(cz.err||!cz.data||!cz.data.ok){toast("Could not update.");return}toast(cn?"Affiliate commission: "+cn+"%":"Affiliate turned off");return show()}
     if(x.dataset.e!=null)return productForm(rows[+x.dataset.e]);
     if(x.dataset.h!=null){var p=rows[+x.dataset.h];var z=await rpc("shop_product_status",{p_id:p.id,p_status:p.status==="active"?"hidden":"active"});if(z.err||!z.data||!z.data.ok){toast("Could not update.");return}return show()}
     if(x.dataset.d!=null){if(!confirm("Delete this product?"))return;var q=rows[+x.dataset.d];var y=await rpc("shop_product_status",{p_id:q.id,p_status:"removed"});if(y.err||!y.data||!y.data.ok){toast("Could not delete.");return}show()}
   };
+}
+var affSub="find";
+async function vAff(){
+  var b=body();if(!b)return;
+  b.innerHTML='<div class="mk-row" style="margin:0 0 10px"><button type="button" class="mk-btn sm'+(affSub==="find"?"":" s")+'" data-as="find">Find products</button><button type="button" class="mk-btn sm'+(affSub==="mine"?"":" s")+'" data-as="mine">My links</button></div><div id="afb"><div class="mk-empty">Loading…</div></div>';
+  b.onclick=function(e){var x=e.target.closest("[data-as]");if(x){affSub=x.dataset.as;vAff()}};
+  if(affSub==="mine")affMine();else affFind();
+}
+function affUrl(code){return location.origin+"/?aff="+code+"&mkt=1"}
+function affShare(code,title){
+  var url=affUrl(code);
+  var s=sheet('<h3>Your link</h3><div class="mk-muted" style="margin-bottom:8px">'+esc(title)+'</div><div class="mk-card" style="word-break:break-all">'+esc(url)+'</div><div class="mk-row"><button type="button" class="mk-btn" id="alc">Copy link</button>'+(navigator.share?'<button type="button" class="mk-btn s" id="als">Share</button>':'')+'</div><p class="mk-muted">When someone buys through your link, or from a video or LIVE where you tagged this product, you earn the commission after the order completes.</p>');
+  s.querySelector("#alc").onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){toast("Link copied")},function(){prompt("Copy this link",url)});else prompt("Copy this link",url)};
+  var sh=s.querySelector("#als");if(sh)sh.onclick=function(){navigator.share({title:title,url:url}).catch(function(){})};
+}
+function affFind(){
+  var l=document.querySelector("#afb");if(!l)return;
+  l.innerHTML='<div class="mk-filters"><input class="full" id="afq" placeholder="Search products or shops"></div><div id="afl"><div class="mk-empty">Loading…</div></div>';
+  var inp=l.querySelector("#afq"),t;inp.oninput=function(){clearTimeout(t);t=setTimeout(function(){affList(inp.value.trim())},500)};
+  affList("");
+}
+async function affList(q){
+  var r=await rpc("aff_products",{p_q:q||null}),l=document.querySelector("#afl");if(!l)return;
+  if(r.err){l.innerHTML='<div class="mk-empty">Could not load: '+esc(String(r.err))+'</div>';return}
+  var rows=r.data||[];
+  l.innerHTML=rows.length?rows.map(function(p,i){var cm=Math.floor(p.price_usd*p.affiliate_pct)/100;return '<div class="mk-card"><div class="mk-row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><img src="'+esc(p.image||"")+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><b>'+esc(p.title)+'</b><div class="sh-price">'+usd(p.price_usd)+'</div><div class="mk-muted">'+esc(p.shop_name)+'</div><div class="mk-row"><span class="mk-chip g">Earn '+p.affiliate_pct+'% · '+usd(cm)+' per sale</span></div></div></div><div class="mk-row"><button type="button" class="mk-btn sm" data-g="'+i+'">'+(p.code?"Show my link":"Get my link")+'</button><button type="button" class="mk-btn s sm" data-v="'+i+'">View</button></div></div>'}).join(""):'<div class="mk-empty">No products are open for affiliates yet.</div>';
+  l.onclick=async function(e){var g=e.target.closest("[data-g]"),v=e.target.closest("[data-v]");
+    if(v){detail(rows[+v.dataset.v].id);return}
+    if(!g)return;var p=rows[+g.dataset.g];g.disabled=true;var z=await rpc("aff_link_create",{p_product:p.id});g.disabled=false;
+    if(z.err||!z.data||!z.data.ok){toast("Could not create the link.");return}p.code=z.data.code;g.textContent="Show my link";affShare(z.data.code,p.title)};
+}
+async function affMine(){
+  var r=await rpc("aff_my_links"),l=document.querySelector("#afb");if(!l)return;
+  if(r.err){l.innerHTML='<div class="mk-empty">Could not load: '+esc(String(r.err))+'</div>';return}
+  var rows=r.data||[],ea=0,pe=0;rows.forEach(function(x){ea+=Number(x.earned||0);pe+=Number(x.pending||0)});
+  l.innerHTML='<div class="mk-card"><small>Earned (completed orders)</small><div style="font-size:20px;font-weight:700">'+usd(ea)+'</div><small>Waiting for orders to complete</small><div style="font-size:20px;font-weight:700">'+usd(pe)+'</div><div class="mk-muted" style="margin-top:6px">Withdraw from your Wallet. Minimum $100.</div></div>'+
+   (rows.length?rows.map(function(p,i){return '<div class="mk-card"><div class="mk-row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><img src="'+esc(p.image||"")+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><b>'+esc(p.title)+'</b><div class="mk-row"><span class="mk-chip">'+p.clicks+' clicks</span><span class="mk-chip">'+p.orders+' orders</span><span class="mk-chip g">'+usd(p.earned)+' earned</span>'+(p.status!=="active"?'<span class="mk-chip y">Not available</span>':'')+(p.affiliate_pct>0?'':'<span class="mk-chip y">Commission off</span>')+'</div></div></div><div class="mk-row"><button type="button" class="mk-btn sm" data-l="'+i+'">Copy or share link</button></div></div>'}).join(""):'<div class="mk-empty">No links yet. Tap Find products and get your first link.</div>');
+  l.onclick=function(e){var x=e.target.closest("[data-l]");if(!x)return;var p=rows[+x.dataset.l];affShare(p.code,p.title)};
 }
 function shopForm(edit){
   var b=body(),v=edit&&myShop?myShop:{};
@@ -17477,6 +17517,7 @@ function ppSdk(){return new Promise(function(ok,no){
   sc.src="https://www.paypal.com/sdk/js?client-id=BAALQ1Txntk_AgEtScdsITe4I1WiCFhJiJ6CtPfZrO0QRiov34kR1P_cHQ9bTIAxA5-A63jistBliCNyr4&currency=USD&intent=capture&components=buttons";
   sc.onload=ok;sc.onerror=function(){no(new Error("sdk"))};document.head.appendChild(sc)})}
 var CERR={coins:"Not enough coins. Recharge in your wallet.",stock:"Not enough stock.",address:"Fill in the delivery address.",own:"You cannot buy your own product.",unavailable:"This product is not available.",login:"Please log in first."};
+function affGet(pid){try{var m=JSON.parse(localStorage.getItem("shAff")||"{}"),x=m[pid];if(x&&Date.now()-x.t<7*864e5)return x.c}catch(e){}return ""}
 function checkout(p,parent){
   var phys=p.kind==="physical",maxq=phys?Math.max(1,Math.min(p.stock,10)):1,method="paypal";
   var s=sheet('<h3>Checkout</h3><div class="mk-muted" style="margin-bottom:8px">'+esc(p.title)+'</div>'+
@@ -17509,7 +17550,7 @@ function checkout(p,parent){
         this.disabled=true;var z=await rpc("shop_checkout_coins",{p_product:p.id,p_qty:q(),p_address:a||null});this.disabled=false;
         if(z.err||!z.data){msg("Could not pay. Try again.");return}
         if(!z.data.ok){msg(CERR[z.data.reason]||"Could not pay.");return}
-        if(window.LS&&z.data.coins!=null)LS.coins=z.data.coins;done()};
+        if(window.LS&&z.data.coins!=null)LS.coins=z.data.coins;var ac=affGet(p.id);if(ac&&z.data.id)await rpc("aff_attach",{p_ref:z.data.id,p_code:ac});done()};
       return;
     }
     if(total()<0.5){box.textContent="PayPal needs at least $0.50.";return}
@@ -17519,7 +17560,7 @@ function checkout(p,parent){
       style:{layout:"vertical",color:"gold",shape:"pill",label:"paypal"},
       createOrder:async function(){msg("");var a=addr();if(phys&&!a){msg(CERR.address);throw new Error("addr")}
         var r=await SB().functions.invoke("shop-pay",{body:{action:"create",productId:p.id,qty:q(),address:a||null}});
-        if(r.error||!r.data||!r.data.id){var reason=null;try{reason=r.error&&r.error.context&&await r.error.context.json()}catch(e){}msg(CERR[reason&&reason.error]||"Could not start PayPal. Try again.");throw new Error("create")}return r.data.id},
+        if(r.error||!r.data||!r.data.id){var reason=null;try{reason=r.error&&r.error.context&&await r.error.context.json()}catch(e){}msg(CERR[reason&&reason.error]||"Could not start PayPal. Try again.");throw new Error("create")}var ac=affGet(p.id);if(ac)await rpc("aff_attach",{p_ref:r.data.id,p_code:ac});return r.data.id},
       onApprove:async function(d){msg("Confirming your payment…");var r=await SB().functions.invoke("shop-pay",{body:{action:"capture",orderId:d.orderID}});
         if(r.error||!r.data||!r.data.ok){msg("Payment could not be confirmed. If you were charged, you will be refunded or contact support.");return}done()},
       onCancel:function(){msg("Payment cancelled.")},
@@ -17551,7 +17592,7 @@ async function orderOpen(id){
   var o=r.data,isB=o.role==="buyer",st=OSTAT[o.status]||[o.status,""],ad=o.address;
   var s=sheet((o.image?'<img src="'+esc(o.image)+'" alt="" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-bottom:8px">':'')+'<h3>'+esc(o.title)+'</h3>'+
    '<div class="mk-row"><span class="mk-chip '+st[1]+'">'+st[0]+'</span><span class="mk-chip g">'+usd(o.amount)+'</span><span class="mk-chip">x'+o.qty+'</span><span class="mk-chip">'+(o.method==="coins"?"Paid with coins":"Paid with PayPal")+'</span></div>'+
-   '<div class="mk-muted" style="margin:8px 0">'+(isB?"Seller: ":"Buyer: ")+esc(o.other_name)+(!isB?' · You earn '+usd(o.seller_amount)+' after the 20% fee':'')+'</div>'+
+   '<div class="mk-muted" style="margin:8px 0">'+(isB?"Seller: ":"Buyer: ")+esc(o.other_name)+(!isB?' · You earn '+usd(o.seller_amount)+' after the 20% fee'+(o.aff_amount>0?' and '+usd(o.aff_amount)+' affiliate commission':''):'')+'</div>'+
    (ad?'<div class="mk-card"><b>Deliver to</b><div style="white-space:pre-wrap;margin-top:4px">'+esc(ad.name)+'\n'+esc(ad.line1)+'\n'+esc(ad.city)+(ad.postal?' '+esc(ad.postal):'')+'\n'+esc(ad.country)+'\n'+esc(ad.phone)+'</div></div>':'')+
    (o.tracking?'<div class="mk-card"><b>Tracking</b><div style="margin-top:4px;word-break:break-all">'+esc(o.tracking)+'</div></div>':'')+
    (o.delivery?'<div class="mk-card"><b>Your digital file</b><div style="margin-top:4px;word-break:break-all"><a style="color:#6cb8ff" target="_blank" rel="noopener noreferrer" href="'+esc(o.delivery)+'">'+esc(o.delivery)+'</a></div></div>':'')+
@@ -17630,19 +17671,25 @@ function usd(n){return "$"+Number(n||0).toFixed(2)}
 async function rpc(fn,args){var s=SB();if(!s)return{err:"not ready"};try{var r=await s.rpc(fn,args||{});if(r.error)return{err:r.error.message||"error"};return{data:r.data}}catch(e){return{err:"offline"}}}
 function sheet(html){var s=document.createElement("div");s.className="mk-sheet";s.style.zIndex=99996;s.innerHTML="<div>"+html+"</div>";document.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s)s.remove()});return s}
 function uid(){return window.LS&&LS.user&&LS.user.id}
+function setAff(pid,c){try{var m=JSON.parse(localStorage.getItem("shAff")||"{}");m[pid]={c:c,t:Date.now()};localStorage.setItem("shAff",JSON.stringify(m))}catch(e){}}
+try{var qq=new URLSearchParams(location.search).get("aff");if(qq){if(/^[0-9a-f]{6,12}$/i.test(qq))localStorage.setItem("shAffPending",qq.toLowerCase());var u2=new URL(location.href);u2.searchParams.delete("aff");history.replaceState(null,"",u2.pathname+u2.search+u2.hash)}}catch(e){}
+async function affLand(){var c;try{c=localStorage.getItem("shAffPending")}catch(e){return}if(!c||!uid()||!SB())return;
+  try{localStorage.removeItem("shAffPending")}catch(e){}
+  var r=await rpc("aff_resolve",{p_code:c});if(r.err||!r.data){toast("This product link is not available anymore.");return}
+  setAff(r.data.product_id,c);openProduct(r.data.product_id)}
 function openProduct(id){if(window.SHOP&&SHOP.detail)SHOP.detail(id);else toast("Open the shop from Settings.")}
 function chip(p,cls,id){var b=document.createElement("button");b.type="button";b.className="sh-tagchip"+(cls?" "+cls:"");if(id)b.id=id;b.setAttribute("data-pid",p.id);
   b.innerHTML=(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+'<span>🛍️ '+esc(p.title)+' · <b>'+usd(p.price_usd)+'</b></span>';
-  b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();openProduct(p.id)});return b}
+  b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(p.aff)setAff(p.id,p.aff);openProduct(p.id)});return b}
 function pathOf(el){var s=el&&(el.getAttribute("src")||"");var k="/object/public/videos/";var i=s.indexOf(k);if(i<0)return"";try{return decodeURIComponent(s.slice(i+k.length).split("?")[0])}catch(e){return""}}
 var cache={};
 /* remember which video the player was opened for */
 function wrapPlayer(){if(!window.LS||!LS.openPlayer||LS.openPlayer.__sh)return;var prev=LS.openPlayer;
   var f=function(v,mine){window.__shPV={v:v,mine:!!mine};return prev.apply(this,arguments)};f.__sh=1;LS.openPlayer=f}
 async function pickProduct(video){
-  var r=await rpc("shop_my_products");
+  var r=await rpc("shop_pick_products");
   var rows=((r.data)||[]).filter(function(p){return p.status==="active"});
-  if(r.err||!rows.length){sheet('<h3>Tag a product</h3><p class="mk-muted">You have no active products yet. Open Settings → MingleDeck Shop → My shop and add one first.</p>');return}
+  if(r.err||!rows.length){sheet('<h3>Tag a product</h3><p class="mk-muted">Nothing to tag yet. Add your own product in My shop, or get an affiliate link in the Affiliate tab.</p>');return}
   var t=await rpc("shop_my_video_tags"),cur=((t.data)||[]).filter(function(x){return x.video_id===video.id})[0];
   var s=sheet('<h3>Tag a product on this video</h3><p class="mk-muted">Viewers will see a shop button on your video.</p>'+
     rows.map(function(p,i){return '<button type="button" class="sh-pick'+(cur&&cur.product_id===p.id?" on":"")+'" data-i="'+i+'">'+(p.images&&p.images[0]?'<img src="'+esc(p.images[0])+'" alt="">':"")+'<div><b>'+esc(p.title)+'</b><div class="mk-muted">'+usd(p.price_usd)+'</div></div>'+(cur&&cur.product_id===p.id?"<span>✓</span>":"")+'</button>'}).join("")+
@@ -17675,8 +17722,8 @@ var lastPin=null;
 function liveId(){var m=location.hash.match(/^#\/live\/([0-9a-f-]{36})/i);return m?m[1]:""}
 async function hostSheet(){
   var sid=window.LS&&LS.hostStreamId;if(!sid){toast("Go LIVE first.");return}
-  var r=await rpc("shop_my_products");var rows=((r.data)||[]).filter(function(p){return p.status==="active"&&(p.kind==="digital"||p.stock>0)});
-  if(r.err||!rows.length){sheet('<h3>Pin a product</h3><p class="mk-muted">You have no products in stock. Open Settings → MingleDeck Shop → My shop and add one first.</p>');return}
+  var r=await rpc("shop_pick_products");var rows=((r.data)||[]).filter(function(p){return p.status==="active"&&(p.kind==="digital"||p.stock>0)});
+  if(r.err||!rows.length){sheet('<h3>Pin a product</h3><p class="mk-muted">Nothing to pin yet. Add your own product in My shop, or get an affiliate link in the Affiliate tab.</p>');return}
   var c=await rpc("shop_live_pin",{p_stream:sid}),cur=c.data&&c.data.id;
   var s=sheet('<h3>Pin a product in your LIVE</h3><p class="mk-muted">Viewers see it and can buy it.</p>'+
     rows.map(function(p,i){return '<button type="button" class="sh-pick'+(cur===p.id?" on":"")+'" data-i="'+i+'">'+(p.images&&p.images[0]?'<img src="'+esc(p.images[0])+'" alt="">':"")+'<div><b>'+esc(p.title)+'</b><div class="mk-muted">'+usd(p.price_usd)+'</div></div>'+(cur===p.id?"<span>📌</span>":"")+'</button>'}).join("")+
@@ -17694,11 +17741,11 @@ async function liveTick(){
   if(!p||liveId()!==sid){if(el)el.remove();lastPin=null;return}
   if(el&&lastPin===p.id)return;
   if(el)el.remove();lastPin=p.id;document.body.appendChild(chip(p,"","shLivePin"))}
-setInterval(function(){try{scan()}catch(e){}},1500);
+setInterval(function(){try{scan();affLand()}catch(e){}},1500);
 setInterval(function(){try{liveTick()}catch(e){}},4000);
 function goRoute(e){
   var u=(e&&e.newURL)||location.href,i=u.indexOf("#"),h=i<0?"":u.slice(i);
-  var m=h==="#/shop-orders"?"ord":h==="#/shop-mine"?"mine":h==="#/market"?"mk":"";if(!m)return;
+  var m=h==="#/shop-orders"?"ord":h==="#/shop-mine"?"mine":h==="#/shop-aff"?"aff":h==="#/market"?"mk":"";if(!m)return;
   try{location.replace(location.pathname+location.search+"#/")}catch(x){}
   if(!on())return;
   if(m==="mk"){if(window.MK)MK.open();return}
