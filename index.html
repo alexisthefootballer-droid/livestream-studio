@@ -17526,12 +17526,12 @@ var oRole="buyer";
 async function vOrders(){
   var b=body();if(!b)return;
   b.innerHTML='<div class="mk-row" style="margin:0 0 10px"><button type="button" class="mk-btn sm'+(oRole==="buyer"?"":" s")+'" data-r="buyer">My purchases</button><button type="button" class="mk-btn sm'+(oRole==="seller"?"":" s")+'" data-r="seller">My sales</button></div><div id="ol"><div class="mk-empty">Loading…</div></div>';
+  var rows=[];b.onclick=function(e){var x=e.target.closest("[data-r]");if(x){oRole=x.dataset.r;vOrders();return}var c=e.target.closest("[data-i]");if(c&&rows[+c.dataset.i])orderOpen(rows[+c.dataset.i].id)};
   var r=await rpc("shop_my_orders",{p_role:oRole}),l=b.querySelector("#ol");if(!l)return;
   if(r.err){await new Promise(function(z){setTimeout(z,800)});r=await rpc("shop_my_orders",{p_role:oRole});l=b.querySelector("#ol");if(!l)return}
   if(r.err){l.innerHTML='<div class="mk-empty">Could not load: '+esc(String(r.err))+'</div>';return}
-  var rows=r.data||[];
+  rows=r.data||[];
   l.innerHTML=rows.length?rows.map(function(o,i){var st=OSTAT[o.status]||[o.status,""];return '<div class="mk-card" data-i="'+i+'"><div class="mk-row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><img src="'+esc(o.image||"")+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><b>'+esc(o.title)+'</b><div class="mk-muted">'+(oRole==="seller"?"Buyer: ":"Shop: ")+esc(o.other_name||"")+'</div><div class="mk-row"><span class="mk-chip '+st[1]+'">'+st[0]+'</span><span class="mk-chip g">'+usd(o.amount)+'</span><span class="mk-chip">x'+o.qty+'</span>'+(o.problem?'<span class="mk-chip r">Problem reported</span>':'')+'</div></div></div></div>'}).join(""):'<div class="mk-empty">No orders yet.</div>';
-  b.onclick=function(e){var x=e.target.closest("[data-r]");if(x){oRole=x.dataset.r;vOrders();return}var c=e.target.closest("[data-i]");if(c)orderOpen(rows[+c.dataset.i].id)};
 }
 async function refundCall(id){var r=await SB().functions.invoke("shop-pay",{body:{action:"refund",orderId:id}});return !(r.error||!r.data||!r.data.ok)}
 async function orderOpen(id){
