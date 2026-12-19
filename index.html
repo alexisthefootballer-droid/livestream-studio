@@ -17292,7 +17292,7 @@ function on(){try{return localStorage.getItem("mkt_on")==="1"}catch(e){return fa
 function SB(){return (typeof sb!=="undefined"&&sb)||window.sb}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(t){var d=document.createElement("div");d.className="mk-toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
-async function rpc(fn,args){var s=SB();if(!s)return{err:"offline"};try{var r=await s.rpc(fn,args||{});if(r.error)return{err:r.error.message||"error"};return{data:r.data}}catch(e){return{err:"offline"}}}
+async function rpc(fn,args){var s=SB();if(!s)return{err:"offline"};try{var r=await s.rpc(fn,args||{});if(r.error)return{err:r.error.message||"error"};return{data:r.data}}catch(e){console.error("shop rpc",fn,e);return{err:"offline ("+String(e&&e.message||e).slice(0,80)+")"}}}
 function sheet(html){var s=document.createElement("div");s.className="mk-sheet";s.style.zIndex=99996;s.innerHTML='<div>'+html+'</div>';document.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s)s.remove()});return s}
 function usd(n){n=Number(n||0);return "$"+n.toFixed(2)}
 var CATS=["Fashion","Beauty","Electronics","Home","Food","Sports","Toys","Books","Art","Digital goods","Other"];
