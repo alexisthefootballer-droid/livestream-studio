@@ -17785,7 +17785,7 @@ LS.feedBoost=async function(vids){
   var out=vids.filter(function(v){return !ids[v.id]});
   ps.forEach(function(p,i){out.splice(Math.min(out.length,1+i*3),0,p)});
   return out};
-var PK=[["s","Small",1000,500],["m","Medium",3000,2000],["l","Large",10000,7500]];
+var PK=[["s","Small",1000,1000],["m","Medium",3000,5000],["l","Large",10000,20000]];
 var REASON={coins:"Not enough coins. Recharge in your Wallet.",active:"A boost is already running on this video.",hidden:"This video is hidden.",owner:"Only the creator can boost a video.",login:"Sign in first."};
 async function boostSheet(v){
   var r=await rpc("video_boost_info",{p_video:v.id});
