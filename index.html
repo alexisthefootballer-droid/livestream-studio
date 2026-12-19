@@ -17179,10 +17179,21 @@ async function vOrd(){
 }
 async function vAdm(){
   var mb=ov&&ov.querySelector("#mkBody");if(!mb)return;
-  mb.innerHTML='<div class="mk-row" style="margin:0 0 10px">'+[["biz","Businesses"],["rep","Reports"],["dis","Disputes"],["ord","Shop orders"]].map(function(x){return '<button type="button" class="mk-btn sm '+(admSub===x[0]?"":"s")+'" data-sub="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div><div id="admb"></div>';
+  mb.innerHTML='<div class="mk-row" style="margin:0 0 10px">'+[["biz","Businesses"],["shp","Shops"],["rep","Reports"],["dis","Disputes"],["ord","Shop orders"]].map(function(x){return '<button type="button" class="mk-btn sm '+(admSub===x[0]?"":"s")+'" data-sub="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div><div id="admb"></div>';
   mb.onclick=function(e){var x=e.target.closest("[data-sub]");if(!x)return;admSub=x.dataset.sub;vAdm()};
   var ab=mb.querySelector("#admb");ab.innerHTML='<div class="mk-empty">Loading…</div>';
-  ({biz:vAdmOld,rep:vRep,dis:vDis,ord:vOrd})[admSub]();
+  ({biz:vAdmOld,shp:vShp,rep:vRep,dis:vDis,ord:vOrd})[admSub]();
+}
+async function vShp(){
+  var r=await rpc("shop_admin_pending"),b=body();if(!b)return;
+  if(r.err){b.innerHTML='<div class="mk-empty">Could not load.</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){b.innerHTML='<div class="mk-empty">No shops waiting for review.</div>';return}
+  b.innerHTML=rows.map(function(x){return '<div class="mk-card"><h4>'+esc(x.name)+'</h4><small>@'+esc(x.username||"?")+' · '+esc(x.country||"")+' · '+x.products+' product(s)</small><p style="white-space:pre-wrap">'+esc(x.about||"")+'</p><div class="mk-row"><button type="button" class="mk-btn sm" data-d="ok" data-id="'+x.user_id+'">Approve</button><button type="button" class="mk-btn s sm" data-d="no" data-id="'+x.user_id+'">Ask for changes</button></div></div>'}).join("");
+  b.onclick=async function(e){var x=e.target.closest("[data-d]");if(!x)return;var ap=x.dataset.d==="ok",note="";
+    if(!ap){note=prompt("What should the seller fix?")||"";if(note.trim().length<3){toast("Please write what to fix.");return}}
+    x.disabled=true;var z=await rpc("shop_admin_decide",{p_user:x.dataset.id,p_approve:ap,p_note:note});
+    if(z.err||!z.data||!z.data.ok){toast("Could not update.");x.disabled=false;return}toast(ap?"Shop approved":"Sent back to the seller");vShp()};
 }
 async function vRep(){
   var r=await rpc("mk_admin_list_reports"),b=body();if(!b)return;
@@ -17372,7 +17383,7 @@ async function vMine(){
   if(!myShop){shopForm(false);return}
   if(myShop.status==="suspended"){b.innerHTML='<div class="mk-card"><h4>'+esc(myShop.name)+'</h4><span class="mk-chip r">Suspended</span><p class="mk-muted">Your shop was suspended after a review. Your products are hidden.</p></div>';return}
   var pr=await rpc("shop_my_products"),rows=pr.data||[];
-  b.innerHTML='<div class="mk-card"><h4>'+esc(myShop.name)+'</h4><div class="mk-muted">'+esc(myShop.about||"")+'</div><div class="mk-row"><button type="button" class="mk-btn s sm" id="sedit">Edit shop</button></div></div>'+
+  b.innerHTML=(myShop.status==="pending"?'<div class="mk-card"><span class="mk-chip y">Under review</span><p class="mk-muted">Our team is checking your shop. You can add products now. They go public once it is approved.</p></div>':myShop.status==="rejected"?'<div class="mk-card"><span class="mk-chip r">Needs changes</span><p style="white-space:pre-wrap">'+esc(myShop.review_note||"")+'</p><p class="mk-muted">Tap Edit shop, fix it and save to send it for review again.</p></div>':"")+'<div class="mk-card"><h4>'+esc(myShop.name)+'</h4><div class="mk-muted">'+esc(myShop.about||"")+'</div><div class="mk-row"><button type="button" class="mk-btn s sm" id="sedit">Edit shop</button></div></div>'+
    '<button type="button" class="mk-btn" id="sadd" style="width:100%;margin-bottom:12px">+ Add product</button>'+
    (rows.length?rows.map(function(p,i){return '<div class="mk-card"><div class="mk-row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><img src="'+esc(p.images[0])+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><div style="flex:1;min-width:0"><b>'+esc(p.title)+'</b><div class="sh-price">'+usd(p.price_usd)+'</div><div class="mk-row"><span class="mk-chip">'+(p.kind==="digital"?"Digital":"Physical")+'</span>'+(p.kind==="physical"?'<span class="mk-chip">Stock '+p.stock+'</span>':'')+'<span class="mk-chip '+(p.status==="active"?"g":"y")+'">'+esc(p.status)+'</span></div></div></div><div class="mk-row"><button type="button" class="mk-btn s sm" data-e="'+i+'">Edit</button><button type="button" class="mk-btn s sm" data-h="'+i+'">'+(p.status==="active"?"Hide":"Show")+'</button><button type="button" class="mk-btn s sm" data-d="'+i+'">Delete</button></div></div>'}).join(""):'<div class="mk-empty">No products yet. Add your first one.</div>');
   b.querySelector("#sedit").onclick=function(){shopForm(true)};
@@ -17685,6 +17696,15 @@ async function liveTick(){
   if(el)el.remove();lastPin=p.id;document.body.appendChild(chip(p,"","shLivePin"))}
 setInterval(function(){try{scan()}catch(e){}},1500);
 setInterval(function(){try{liveTick()}catch(e){}},4000);
+function goRoute(e){
+  var u=(e&&e.newURL)||location.href,i=u.indexOf("#"),h=i<0?"":u.slice(i);
+  var m=h==="#/shop-orders"?"ord":h==="#/shop-mine"?"mine":h==="#/market"?"mk":"";if(!m)return;
+  try{location.replace(location.pathname+location.search+"#/")}catch(x){}
+  if(!on())return;
+  if(m==="mk"){if(window.MK)MK.open();return}
+  if(!window.SHOP)return;SHOP.open();
+  setTimeout(function(){var b=document.querySelector('#shTabs [data-t="'+m+'"]');if(b)b.click()},60)}
+window.addEventListener("hashchange",goRoute);setTimeout(function(){goRoute()},1200);
 window.addEventListener("hashchange",function(){var el=document.getElementById("shLivePin");if(el&&!liveId()){el.remove();lastPin=null}});
 })();
 </script>
