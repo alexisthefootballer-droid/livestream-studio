@@ -17900,5 +17900,25 @@ document.addEventListener("touchmove",function(e){var t=e.touches[0];if(Math.abs
 document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopPropagation();e.preventDefault()}},true);
 })();
 </script>
+<script id="tt-gsnd1js">
+(function(){
+  if(!window.LS||!LS.videoGift||LS._gsnd)return; LS._gsnd=1;
+  function unlock(){ try{ var c=LS.audio&&LS.audio.ctx; if(c&&c.state==="suspended")c.resume(); }catch(e){} }
+  ["pointerdown","touchstart","keydown","click"].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true,capture:true});});
+  try{ if(LS.audio)LS.audio.on=true; }catch(e){}
+  var o=LS.videoGift;
+  LS.videoGift=function(root,g,who,src,fb){
+    var r=o.apply(this,arguments);
+    try{
+      var vs=root.querySelectorAll(":scope > .gfx-video video"), v=vs[vs.length-1];
+      if(v&&LS.audio&&LS.audio.on){
+        v.muted=false; v.volume=(who==="You")?1:0.9;
+        var p=v.play(); if(p&&p.catch)p.catch(function(){});
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+</script>
 </body>
 </html>
