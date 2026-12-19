@@ -17828,5 +17828,73 @@ function scan(){
 setInterval(function(){try{scan()}catch(e){}},1500);
 })();
 </script>
+<style id="tt-hold1">
+.fy-item video,.fy-item img.fy-photo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.fyp.hd-clear .fy-top,.fyp.hd-clear .fy-side,.fyp.hd-clear .fy-info,.fyp.hd-clear .fy-disc,.fyp.hd-clear .fy-bell,.fyp.hd-clear .fy-hint{display:none !important}
+.hd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin:10px 0 6px}
+.hd-b{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#fff;font-family:inherit;font-size:12px;cursor:pointer;padding:0}
+.hd-b i{font-style:normal;width:54px;height:54px;border-radius:16px;background:#2a2a34;display:flex;align-items:center;justify-content:center;font-size:24px}
+.hd-sp{display:flex;gap:8px;margin:12px 0}
+.hd-sp button{flex:1;background:#2a2a34;border:1px solid #3a3a46;color:#fff;border-radius:12px;padding:12px 0;font-family:inherit;font-size:15px;cursor:pointer}
+.hd-sp button.on{border-color:#fe2c55;color:#fe2c55}
+</style>
+<script id="tt-hold1js">
+(function(){
+"use strict";
+function SB(){return (window.LS&&window.LS.sb)||window.sb}
+function uid(){return window.LS&&LS.user&&LS.user.id}
+function toast(t){var d=document.createElement("div");d.className="mk-toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2400)}
+function sheet(html){var s=document.createElement("div");s.className="mk-sheet";s.style.zIndex=99996;s.innerHTML="<div>"+html+"</div>";document.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s)s.remove()});return s}
+function pathOf(el){var s=el&&(el.getAttribute("src")||"");var k="/object/public/videos/";var i=s.indexOf(k);if(i<0)return"";try{return decodeURIComponent(s.slice(i+k.length).split("?")[0])}catch(e){return""}}
+var lastOpen=0;
+function openHold(item){
+  if(Date.now()-lastOpen<900)return;lastOpen=Date.now();
+  var media=item.querySelector("video,img.fy-photo"),p=pathOf(media),vd=item.querySelector("video");
+  var mine=!!(p&&uid()&&p.indexOf(uid()+"/")===0);
+  var btn=function(sel){return item.querySelector(sel)};
+  var acts=[];
+  if(btn(".fy-sv"))acts.push(["🔖","Save","sv"]);
+  if(btn(".fy-sh"))acts.push(["↗️","Share","sh"]);
+  if(vd)acts.push(["⏩","Speed","sp"]);
+  acts.push(["🧹","Clear display","cl"]);
+  if(p)acts.push(["⬇️","Download","dl"]);
+  if(!mine&&btn(".fy-ru"))acts.push(["🎬","Reuse","ru"]);
+  if(mine&&btn(".fy-bs"))acts.push(["🚀","Grow video","bs"]);
+  if(!mine&&btn(".fy-mr:not(.fy-ru)"))acts.push(["🚩","Report","rp"]);
+  var s=sheet('<h3>More</h3><div class="hd-grid">'+acts.map(function(a){return '<button type="button" class="hd-b" data-a="'+a[2]+'"><i>'+a[0]+'</i>'+a[1]+'</button>'}).join("")+'</div>');
+  s.addEventListener("click",async function(e){
+    var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+    if(a==="sp"){speed(s,vd);return}
+    s.remove();
+    if(a==="sv"){btn(".fy-sv").click();toast("Done")}
+    else if(a==="sh")btn(".fy-sh").click();
+    else if(a==="ru")btn(".fy-ru").click();
+    else if(a==="rp")btn(".fy-mr:not(.fy-ru)").click();
+    else if(a==="bs")btn(".fy-bs").click();
+    else if(a==="cl"){var fyp=item.closest(".fyp");if(fyp){fyp.classList.add("hd-clear");toast("Tap the screen to bring everything back");setTimeout(function(){var off=function(){fyp.classList.remove("hd-clear");document.removeEventListener("click",off,true)};document.addEventListener("click",off,true)},500)}}
+    else if(a==="dl"){
+      try{var q=await SB().from("videos").select("*").eq("video_path",p).maybeSingle();if(q.error||!q.data){toast("Could not download.");return}
+        var un="";var ah=item.querySelector(".fy-av");if(ah){var m=(ah.getAttribute("href")||"").match(/#\/u\/(.*)$/);if(m)un=decodeURIComponent(m[1])}
+        if(LS.downloadVideo)LS.downloadVideo(q.data,un);else toast("Download is not available.")}catch(x){toast("Could not download.")}}
+  })}
+function speed(s,vd){
+  var cur=vd?vd.playbackRate:1;
+  s.firstChild.innerHTML='<h3>Playback speed</h3><div class="hd-sp">'+[0.5,1,1.5,2].map(function(x){return '<button type="button" data-x="'+x+'" class="'+(cur===x?"on":"")+'">'+x+'x</button>'}).join("")+'</div>';
+  s.firstChild.onclick=function(e){var b=e.target.closest("[data-x]");if(!b)return;if(vd)vd.playbackRate=Number(b.dataset.x);s.remove()}}
+/* block the browser's own menu on feed videos and open ours */
+document.addEventListener("contextmenu",function(e){
+  var it=e.target.closest&&e.target.closest(".fy-item[data-i]");if(!it)return;
+  if(e.target.closest("button,a,input,textarea"))return;
+  e.preventDefault();openHold(it)},true);
+/* touch fallback (phones that do not send a context menu event) */
+var tm=null,sx=0,sy=0,swallow=0;
+document.addEventListener("touchstart",function(e){
+  var it=e.target.closest&&e.target.closest(".fy-item[data-i]");if(!it||e.target.closest("button,a,input,textarea"))return;
+  var t=e.touches[0];sx=t.clientX;sy=t.clientY;clearTimeout(tm);tm=setTimeout(function(){swallow=Date.now();openHold(it)},550)},{passive:true,capture:true});
+document.addEventListener("touchmove",function(e){var t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)clearTimeout(tm)},{passive:true,capture:true});
+["touchend","touchcancel"].forEach(function(ev){document.addEventListener(ev,function(){clearTimeout(tm)},{passive:true,capture:true})});
+document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopPropagation();e.preventDefault()}},true);
+})();
+</script>
 </body>
 </html>
