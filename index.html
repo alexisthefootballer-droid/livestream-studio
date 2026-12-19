@@ -17580,7 +17580,7 @@ function reviewForm(o,done){
     if(z.err||!z.data||!z.data.ok){toast(z.data&&z.data.reason==="already"?"You already reviewed this.":"Could not send.");this.disabled=false;return}
     toast("Thank you for your review");s.remove();done()};
 }
-window.SHOP={open:open,close:close};
+window.SHOP={open:open,close:close,detail:detail};
 
 setInterval(function(){
   if(!on())return;
@@ -17596,5 +17596,97 @@ setInterval(function(){
 })();
 </script>
 
+<style id="tt-shop2">
+.sh-tagchip{display:inline-flex;align-items:center;gap:7px;background:rgba(20,20,26,.72);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:5px 10px 5px 5px;margin:0 0 7px;color:#fff;font-weight:600;font-size:13px;line-height:1.2;font-family:inherit;max-width:100%;cursor:pointer;text-align:left}
+.sh-tagchip img{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:none;background:#222}
+.sh-tagchip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-tagchip b{color:#ffd36b;font-weight:700}
+#shLivePin{position:fixed;left:10px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:30;margin:0;max-width:62%}
+#shLiveHost{position:fixed;right:10px;top:calc(110px + env(safe-area-inset-top));z-index:30;background:rgba(20,20,26,.78);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:8px 12px;font-weight:600;font-size:13px;line-height:1;font-family:inherit;cursor:pointer}
+.sh-pick{display:flex;align-items:center;gap:10px;width:100%;background:#1c1c24;border:1px solid #2c2c38;border-radius:12px;padding:8px;margin:0 0 8px;color:#fff;text-align:left;cursor:pointer;font-family:inherit;font-size:14px}
+.sh-pick.on{border-color:#fe2c55}
+.sh-pick img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.sh-pick div{flex:1;min-width:0}
+</style>
+<script id="tt-shop2js">
+(function(){
+"use strict";
+function on(){try{return localStorage.getItem("mkt_on")==="1"}catch(e){return false}}
+function SB(){return (window.LS&&window.LS.sb)||window.sb}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(t){var d=document.createElement("div");d.className="mk-toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
+function usd(n){return "$"+Number(n||0).toFixed(2)}
+async function rpc(fn,args){var s=SB();if(!s)return{err:"not ready"};try{var r=await s.rpc(fn,args||{});if(r.error)return{err:r.error.message||"error"};return{data:r.data}}catch(e){return{err:"offline"}}}
+function sheet(html){var s=document.createElement("div");s.className="mk-sheet";s.style.zIndex=99996;s.innerHTML="<div>"+html+"</div>";document.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s)s.remove()});return s}
+function uid(){return window.LS&&LS.user&&LS.user.id}
+function openProduct(id){if(window.SHOP&&SHOP.detail)SHOP.detail(id);else toast("Open the shop from Settings.")}
+function chip(p,cls,id){var b=document.createElement("button");b.type="button";b.className="sh-tagchip"+(cls?" "+cls:"");if(id)b.id=id;b.setAttribute("data-pid",p.id);
+  b.innerHTML=(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+'<span>🛍️ '+esc(p.title)+' · <b>'+usd(p.price_usd)+'</b></span>';
+  b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();openProduct(p.id)});return b}
+function pathOf(el){var s=el&&(el.getAttribute("src")||"");var k="/object/public/videos/";var i=s.indexOf(k);if(i<0)return"";try{return decodeURIComponent(s.slice(i+k.length).split("?")[0])}catch(e){return""}}
+var cache={};
+/* remember which video the player was opened for */
+function wrapPlayer(){if(!window.LS||!LS.openPlayer||LS.openPlayer.__sh)return;var prev=LS.openPlayer;
+  var f=function(v,mine){window.__shPV={v:v,mine:!!mine};return prev.apply(this,arguments)};f.__sh=1;LS.openPlayer=f}
+async function pickProduct(video){
+  var r=await rpc("shop_my_products");
+  var rows=((r.data)||[]).filter(function(p){return p.status==="active"});
+  if(r.err||!rows.length){sheet('<h3>Tag a product</h3><p class="mk-muted">You have no active products yet. Open Settings → MingleDeck Shop → My shop and add one first.</p>');return}
+  var t=await rpc("shop_my_video_tags"),cur=((t.data)||[]).filter(function(x){return x.video_id===video.id})[0];
+  var s=sheet('<h3>Tag a product on this video</h3><p class="mk-muted">Viewers will see a shop button on your video.</p>'+
+    rows.map(function(p,i){return '<button type="button" class="sh-pick'+(cur&&cur.product_id===p.id?" on":"")+'" data-i="'+i+'">'+(p.images&&p.images[0]?'<img src="'+esc(p.images[0])+'" alt="">':"")+'<div><b>'+esc(p.title)+'</b><div class="mk-muted">'+usd(p.price_usd)+'</div></div>'+(cur&&cur.product_id===p.id?"<span>✓</span>":"")+'</button>'}).join("")+
+    (cur?'<button type="button" class="mk-btn s" id="shUntag" style="width:100%">Remove tag</button>':""));
+  async function done(pid){var q=await rpc("shop_tag_video",{p_video:video.id,p_product:pid});if(q.err){toast("Could not save: "+q.err);return}
+    delete cache[video.video_path];var o=document.querySelector(".vplayer .sh-tagchip");if(o)o.remove();var pl=document.querySelector(".vplayer");if(pl)pl.removeAttribute("data-shs");
+    toast(pid?"Product tagged on this video.":"Tag removed.");s.remove()}
+  s.addEventListener("click",function(e){var b=e.target.closest(".sh-pick");if(b){done(rows[+b.dataset.i].id);return}if(e.target.id==="shUntag")done(null)})}
+async function scan(){
+  if(!on()||!SB()||!uid())return;
+  wrapPlayer();
+  var jobs=[];
+  document.querySelectorAll(".fy-item[data-i]:not([data-shs])").forEach(function(it){
+    var m=it.querySelector("video[src],img.fy-photo[src]");var p=pathOf(m);var info=it.querySelector(".fy-info");
+    if(p&&info)jobs.push({el:it,info:info,path:p});else if(m&&info)it.setAttribute("data-shs","1")});
+  var pv=document.querySelector(".vplayer:not([data-shs])");
+  if(pv){var m2=pv.querySelector("video[src],img.vp-photo[src]");var p2=pathOf(m2),info2=pv.querySelector(".vp-info");
+    if(p2&&info2){jobs.push({el:pv,info:info2,path:p2});
+      var cur=window.__shPV;if(cur&&cur.mine&&cur.v&&cur.v.video_path===p2&&!pv.querySelector(".vp-shop")){
+        var side=pv.querySelector(".vp-side");if(side){var b=document.createElement("button");b.type="button";b.className="vp-like vp-shop";b.setAttribute("aria-label","Tag a product");b.textContent="🛍️";b.style.fontSize="24px";
+          b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();pickProduct(cur.v)});side.appendChild(b)}}}}
+  var need=[];jobs.forEach(function(j){if(cache[j.path]===undefined&&need.indexOf(j.path)<0)need.push(j.path)});
+  if(need.length){var r=await rpc("shop_video_tags",{p_paths:need.slice(0,50)});if(r.err)return;
+    need.forEach(function(p){cache[p]=0});(r.data||[]).forEach(function(x){cache[x.path]=x})}
+  jobs.forEach(function(j){if(!document.body.contains(j.el))return;j.el.setAttribute("data-shs","1");var t=cache[j.path];
+    if(t&&!j.info.querySelector(".sh-tagchip"))j.info.insertBefore(chip(t),j.info.firstChild)})
+}
+/* live: pin a product */
+var lastPin=null;
+function liveId(){var m=location.hash.match(/^#\/live\/([0-9a-f-]{36})/i);return m?m[1]:""}
+async function hostSheet(){
+  var sid=window.LS&&LS.hostStreamId;if(!sid){toast("Go LIVE first.");return}
+  var r=await rpc("shop_my_products");var rows=((r.data)||[]).filter(function(p){return p.status==="active"&&(p.kind==="digital"||p.stock>0)});
+  if(r.err||!rows.length){sheet('<h3>Pin a product</h3><p class="mk-muted">You have no products in stock. Open Settings → MingleDeck Shop → My shop and add one first.</p>');return}
+  var c=await rpc("shop_live_pin",{p_stream:sid}),cur=c.data&&c.data.id;
+  var s=sheet('<h3>Pin a product in your LIVE</h3><p class="mk-muted">Viewers see it and can buy it.</p>'+
+    rows.map(function(p,i){return '<button type="button" class="sh-pick'+(cur===p.id?" on":"")+'" data-i="'+i+'">'+(p.images&&p.images[0]?'<img src="'+esc(p.images[0])+'" alt="">':"")+'<div><b>'+esc(p.title)+'</b><div class="mk-muted">'+usd(p.price_usd)+'</div></div>'+(cur===p.id?"<span>📌</span>":"")+'</button>'}).join("")+
+    (cur?'<button type="button" class="mk-btn s" id="shUnpin" style="width:100%">Unpin</button>':""));
+  async function done(pid){var q=await rpc("shop_pin_product",{p_stream:sid,p_product:pid});if(q.err){toast("Could not pin: "+q.err);return}toast(pid?"Pinned. Viewers can see it now.":"Unpinned.");s.remove()}
+  s.addEventListener("click",function(e){var b=e.target.closest(".sh-pick");if(b){done(rows[+b.dataset.i].id);return}if(e.target.id==="shUnpin")done(null)})}
+async function liveTick(){
+  var hb=document.getElementById("shLiveHost"),host=on()&&uid()&&window.LS&&LS.hostStreamId;
+  if(host&&!hb){hb=document.createElement("button");hb.type="button";hb.id="shLiveHost";hb.textContent="🛍️ Pin product";hb.addEventListener("click",hostSheet);document.body.appendChild(hb)}
+  if(!host&&hb)hb.remove();
+  var el=document.getElementById("shLivePin"),sid=on()&&uid()&&!host?liveId():"";
+  if(!sid){if(el)el.remove();lastPin=null;return}
+  var r=await rpc("shop_live_pin",{p_stream:sid});if(r.err)return;
+  var p=r.data;el=document.getElementById("shLivePin");
+  if(!p||liveId()!==sid){if(el)el.remove();lastPin=null;return}
+  if(el&&lastPin===p.id)return;
+  if(el)el.remove();lastPin=p.id;document.body.appendChild(chip(p,"","shLivePin"))}
+setInterval(function(){try{scan()}catch(e){}},1500);
+setInterval(function(){try{liveTick()}catch(e){}},4000);
+window.addEventListener("hashchange",function(){var el=document.getElementById("shLivePin");if(el&&!liveId()){el.remove();lastPin=null}});
+})();
+</script>
 </body>
 </html>
