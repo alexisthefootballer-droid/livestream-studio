@@ -771,5 +771,12 @@
  "Flying Jet": {
   "src": "gift-sm-flying-jet.mp4",
   "img": "Flying%20Jet.png"
+ },
+ "Fuzzy Drum": {
+  "src": "gift-sm-fuzzy-drum.mp4"
+ },
+ "Blast Drum": {
+  "src": "gift-sm-blast-drum.mp4",
+  "img": "Blast%20Drum.png"
  }
 }
