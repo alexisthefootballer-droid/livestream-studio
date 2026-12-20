@@ -773,7 +773,8 @@
   "img": "Flying%20Jet.png"
  },
  "Fuzzy Drum": {
-  "src": "gift-sm-fuzzy-drum.mp4"
+  "src": "gift-sm-fuzzy-drum.mp4",
+  "img": "Fuzzy%20Drum.png"
  },
  "Blast Drum": {
   "src": "gift-sm-blast-drum.mp4",
