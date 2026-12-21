@@ -17942,5 +17942,81 @@ document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopP
   });
 })();
 </script>
+<style id="tt-lq1">
+.lq-row{position:absolute;left:12px;top:calc(66px + env(safe-area-inset-top));z-index:3;display:flex;gap:8px;pointer-events:none}
+.lq-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font:700 14px system-ui,sans-serif;white-space:nowrap;transition:opacity .3s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lq-pill b{font-weight:800}
+.lq-pill .lq-i{font-size:15px;line-height:1}
+.lq-pill.lq-fade{opacity:0}
+</style>
+<script id="tt-lq1js">
+(function(){
+  var UID=/#\/live\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+  function SB(){return (window.LS&&window.LS.sb)||(typeof sb!=="undefined"&&sb)||window.sb;}
+  function fk(n){n=Math.max(0,Math.floor(n||0));if(n>=1e6)return (n/1e6).toFixed(1).replace(/\.0$/,"")+"M";if(n>=1000)return (n/1000).toFixed(1).replace(/\.0$/,"")+"K";return String(n);}
+  var cur=null;
+  function stop(){if(!cur)return;clearInterval(cur.t1);clearInterval(cur.t2);clearInterval(cur.t3);clearInterval(cur.t4);try{cur.mo&&cur.mo.disconnect();}catch(e){}if(cur.row&&cur.row.parentNode)cur.row.remove();cur=null;}
+  function pills(s){
+    var a=[];var st=s.stats||{};
+    a.push('<span class="lq-i">\uD83D\uDD25</span>'+(st.hourly_rank?'<span>Hourly <b>No.'+st.hourly_rank+'</b></span>':'<span>Hourly Ranking</span>'));
+    if(st.friend_rank)a.push('<span class="lq-i">\uD83D\uDC65</span><span>Friends <b>No.'+st.friend_rank+'</b></span>');
+    if(st.league)a.push('<span class="lq-i">\uD83D\uDC8E</span><span>League <b>'+st.league+'</b> top '+st.pct+'%</span>');
+    return a;
+  }
+  function show(s){
+    if(!s.pill)return;var a=pills(s);if(s.idx>=a.length)s.idx=0;s.pill.innerHTML=a[s.idx];
+  }
+  function rotate(s){
+    var a=pills(s);if(a.length<2){show(s);return;}
+    s.pill.classList.add("lq-fade");
+    setTimeout(function(){if(cur!==s)return;s.idx=(s.idx+1)%a.length;show(s);s.pill.classList.remove("lq-fade");},300);
+  }
+  function render(s){var hn=s.room.querySelector(".hm .hn");if(!hn)return;var t=fk(s.base+s.sent+s.pend);if(hn.textContent!==t){s.written=t;hn.textContent=t;}}
+  function poll(s){
+    var c=SB();if(!c)return;
+    c.rpc("live_room_stats",{p_stream:s.id}).then(function(r){
+      if(cur!==s||!r||r.error||!r.data)return;
+      s.stats=r.data;s.base=Number(r.data.likes)||0;s.sent=0;render(s);show(s);
+    },function(){});
+  }
+  function flush(s){
+    var c=SB();if(!c||!s.pend)return;
+    var k=0;while(s.pend>0&&k<5){var x=Math.min(s.pend,30);s.pend-=x;s.sent+=x;k++;(function(x){c.rpc("live_like",{p_stream:s.id,p_n:x}).then(function(r){if(r&&r.error){s.sent-=x;}},function(){s.sent-=x;});})(x);}
+  }
+  function attach(room,id){
+    stop();
+    var s={id:id,room:room,stats:null,base:0,sent:0,pend:0,idx:0,lastLocal:null,written:null};
+    cur=s;
+    var row=document.createElement("div");row.className="lq-row";
+    var pill=document.createElement("span");pill.className="lq-pill";row.appendChild(pill);
+    room.appendChild(row);s.row=row;s.pill=pill;show(s);
+    s.t1=setInterval(function(){poll(s);},15000);
+    s.t2=setInterval(function(){rotate(s);},3500);
+    s.t3=setInterval(function(){flush(s);},4000);
+    s.t4=setInterval(function(){
+      if(cur!==s)return;
+      var hn=room.querySelector(".hm .hn");
+      if(hn&&!s.mo){
+        s.mo=new MutationObserver(function(){
+          var tx=hn.textContent;if(tx===s.written)return;
+          var v=parseInt(tx,10);if(isNaN(v))return;
+          if(s.lastLocal!=null&&v>s.lastLocal)s.pend+=v-s.lastLocal;
+          s.lastLocal=v;render(s);
+        });
+        s.mo.observe(hn,{childList:true,characterData:true,subtree:true});
+        s.lastLocal=parseInt(hn.textContent,10)||0;render(s);clearInterval(s.t4);
+      }
+    },500);
+    poll(s);
+  }
+  setInterval(function(){
+    var m=UID.exec(location.hash||"");var room=document.querySelector(".room");
+    if(!m||!room){if(cur)stop();return;}
+    if(cur&&(cur.id!==m[1]||cur.room!==room||!room.contains(cur.row)))stop();
+    if(!cur)attach(room,m[1]);
+  },700);
+  window.addEventListener("pagehide",function(){if(cur)flush(cur);});
+})();
+</script>
 </body>
 </html>
