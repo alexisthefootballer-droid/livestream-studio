@@ -18163,5 +18163,33 @@ LS.viewersSheet=function(){
   },1500);
 })();
 </script>
+<style id="tt-hq1">
+.hq-row{position:absolute;left:12px;top:78px;z-index:6;pointer-events:none}
+.hq-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font:700 14px system-ui,sans-serif;white-space:nowrap;transition:opacity .3s}
+.hq-pill b{font-weight:800}.hq-pill.f{opacity:0}
+</style>
+<script id="tt-hq1js">
+(function(){
+function SB(){return (window.LS&&window.LS.sb)||(typeof sb!=="undefined"&&sb)||window.sb}
+var st=null,idx=0,row=null,pill=null,sid=null;
+function arr(){var a=[],s=st||{};
+a.push('<span>\uD83D\uDD25</span><span>Hourly <b>No.'+(s.hourly_rank||1)+'</b></span>');
+a.push('<span>\uD83D\uDC65</span><span>Friends <b>No.'+(s.friend_rank||1)+'</b></span>');
+a.push('<span>\uD83D\uDC8E</span><span>League <b>'+(s.league||'D1')+'</b> top '+(s.pct||99)+'%</span>');return a}
+function show(){if(pill){var a=arr();pill.innerHTML=a[idx%a.length]}}
+function poll(){var c=SB();if(!c||!sid)return;c.rpc("live_room_stats",{p_stream:sid}).then(function(r){if(r&&r.data){st=r.data;show()}},function(){})}
+setInterval(function(){
+ var top=document.getElementById("hostTop"),id=window.LS&&LS.hostStreamId;
+ if(!top||!id){if(row){row.remove();row=null;pill=null;sid=null}return}
+ if(row&&row.isConnected&&sid===id)return;
+ if(row)row.remove();
+ sid=id;st=null;idx=0;
+ row=document.createElement("div");row.className="hq-row";pill=document.createElement("span");pill.className="hq-pill";row.appendChild(pill);
+ (top.parentNode||document.body).appendChild(row);show();poll();
+},800);
+setInterval(function(){if(!pill)return;pill.classList.add("f");setTimeout(function(){idx++;show();pill&&pill.classList.remove("f")},300)},3500);
+setInterval(poll,15000);
+})();
+</script>
 </body>
 </html>
