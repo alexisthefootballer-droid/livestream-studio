@@ -16205,18 +16205,19 @@ async function guests(){
 }
 async function openSheet(){
   var G=await guests();
-  if(!G.length){say("Nobody to send a gift to yet. Guests on your seats or other live hosts will show here.");return}
-  var to=G[0].id,grp=null,ov=document.createElement("div");ov.className="hg-ov";
+  var none=!G.length;
+  var to=none?null:G[0].id,grp=null,ov=document.createElement("div");ov.className="hg-ov";
   var groups=(LSx.GIFT_GROUPS||[]).map(function(g){return g.name});grp=groups[0];
   ov.innerHTML='<div class="hg-sh"><div class="hg-top"><b>Send a gift</b><button type="button" class="hg-x">✕</button></div><div class="hg-to"></div><div class="hg-tabs"></div><div class="hg-msg"></div><div class="hg-grid"></div></div>';
   document.body.appendChild(ov);
   var toEl=ov.querySelector(".hg-to"),tabs=ov.querySelector(".hg-tabs"),grid=ov.querySelector(".hg-grid"),msg=ov.querySelector(".hg-msg");
-  function drawTo(){toEl.innerHTML="";G.forEach(function(g){var b=document.createElement("button");b.type="button";b.textContent=g.name;b.className=g.id===to?"on":"";b.onclick=function(){to=g.id;drawTo()};toEl.appendChild(b)})}
+  function drawTo(){toEl.innerHTML=none?'<small style="color:#aab;padding:6px 2px">Nobody to send to yet. Guests on your seats or other live hosts will show here.</small>':"";G.forEach(function(g){var b=document.createElement("button");b.type="button";b.textContent=g.name;b.className=g.id===to?"on":"";b.onclick=function(){to=g.id;drawTo()};toEl.appendChild(b)})}
   function drawTabs(){tabs.innerHTML="";groups.forEach(function(n){var b=document.createElement("button");b.type="button";b.textContent=n;b.className=n===grp?"on":"";b.onclick=function(){grp=n;drawTabs();drawGrid()};tabs.appendChild(b)})}
   function drawGrid(){grid.innerHTML="";(LSx.GIFTS||[]).filter(function(g){return g.group===grp}).forEach(function(g){
     var b=document.createElement("button");b.type="button";b.innerHTML="<span></span><small></small><i></i>";
     b.querySelector("span").textContent=g.icon;b.querySelector("small").textContent=g.name;b.querySelector("i").textContent="🪙 "+g.cost;
     b.onclick=async function(){
+      if(none){msg.textContent="Nobody to send to yet. Guests on your seats or other live hosts will show here.";return}
       if(b.dataset.busy)return;b.dataset.busy="1";msg.textContent="";
       var tg=G.filter(function(x){return x.id===to})[0]||G[0];
       LSx.giftTo=tg.giftTo;
@@ -17658,7 +17659,7 @@ setInterval(function(){
 .sh-tagchip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-tagchip b{color:#ffd36b;font-weight:700}
 #shLivePin{position:fixed;left:10px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:30;margin:0;max-width:62%}
-#shLiveHost{position:fixed;right:10px;top:calc(110px + env(safe-area-inset-top));z-index:30;background:rgba(20,20,26,.78);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:8px 12px;font-weight:600;font-size:13px;line-height:1;font-family:inherit;cursor:pointer}
+#shLiveHost{position:fixed;left:50%;transform:translateX(-50%);top:calc(110px + env(safe-area-inset-top));z-index:30;white-space:nowrap;background:rgba(20,20,26,.78);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:8px 12px;font-weight:600;font-size:13px;line-height:1;font-family:inherit;cursor:pointer}
 .sh-pick{display:flex;align-items:center;gap:10px;width:100%;background:#1c1c24;border:1px solid #2c2c38;border-radius:12px;padding:8px;margin:0 0 8px;color:#fff;text-align:left;cursor:pointer;font-family:inherit;font-size:14px}
 .sh-pick.on{border-color:#fe2c55}
 .sh-pick img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
@@ -18073,6 +18074,17 @@ document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopP
     if(!cur)attach(room,m[1]);
   },700);
   window.addEventListener("pagehide",function(){if(cur)flush(cur);});
+})();
+</script>
+<script id="tt-golive2js">
+(function(){
+  setInterval(function(){
+    var st=document.querySelector(".preview #stage.sx.layout-pip");
+    if(!st||st.dataset.mdfix)return;
+    st.dataset.mdfix="1";
+    var chip=document.querySelector('#layouts [data-layout="cam"]');
+    if(chip)chip.click();
+  },700);
 })();
 </script>
 </body>
