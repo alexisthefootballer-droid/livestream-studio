@@ -18212,5 +18212,58 @@ LS.endLiveDialog=function(){
  });
 };})();
 </script>
+<style id="tt-lk1">
+html.gl-live .topbar,html.gl-live .preview.pin ~ .pad,html.gl-live .preview.pin ~ .spacer{display:none !important}
+.preview.pin{aspect-ratio:auto !important;max-height:none !important;height:100vh;height:100dvh}
+#shLiveHost{top:50% !important;transform:translate(-50%,-50%) !important}
+#lkFab{position:absolute;right:10px;top:190px;z-index:31;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;display:none;align-items:center;justify-content:center}
+.preview.pin #lkFab{display:flex}
+.lk-ov{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
+.lk-sh{width:100%;max-width:520px;margin:0 auto;background:#16161c;color:#fff;border-radius:20px 20px 0 0;max-height:62vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.lk-top{display:flex;align-items:center;padding:16px 16px 6px}
+.lk-top b{flex:1;font-size:20px}
+.lk-x{width:38px;height:38px;border-radius:50%;border:0;background:#2a2a32;color:#fff;font-size:17px}
+.lk-body{overflow:auto;padding:0 16px 18px}
+.lk-body .btn.upload{width:100%;margin:8px 0}
+</style>
+<script id="tt-lk1js">
+(function(){
+var sh=null,moved=[];
+function mk(){
+ var pv=document.querySelector(".preview.pin");
+ if(!pv){if(sh)close();return}
+ if(!document.getElementById("lkFab")){
+  var f=document.createElement("button");f.id="lkFab";f.type="button";f.textContent="\u2728";f.setAttribute("aria-label","Layout, background, video and music");
+  f.addEventListener("click",function(e){e.stopPropagation();open()});pv.appendChild(f);
+ }
+}
+function open(){
+ if(sh)return;
+ var pad=document.querySelector(".preview.pin ~ .pad"),go=document.getElementById("go");
+ if(!pad||!go)return;
+ var kids=[].slice.call(pad.children),start=-1;
+ for(var i=0;i<kids.length;i++){if(kids[i].tagName==="H4"&&/Screen layout/i.test(kids[i].textContent)){start=i;break}}
+ if(start<0)return;
+ moved=[];for(var j=start;j<kids.length&&kids[j]!==go;j++)moved.push(kids[j]);
+ sh=document.createElement("div");sh.className="lk-ov";
+ sh.innerHTML='<div class="lk-sh"><div class="lk-top"><b>Layout, background, video &amp; music</b><button type="button" class="lk-x" aria-label="Close">\u2715</button></div><div class="lk-body"></div></div>';
+ var body=sh.querySelector(".lk-body");
+ moved.forEach(function(n){body.appendChild(n)});
+ (pad.parentNode||document.body).appendChild(sh);
+ sh.addEventListener("click",function(e){if(e.target===sh||e.target.closest(".lk-x"))close()});
+}
+function close(){
+ if(!sh)return;
+ var go=document.getElementById("go");
+ moved.forEach(function(n){if(go&&go.parentNode)go.parentNode.insertBefore(n,go)});
+ moved=[];sh.remove();sh=null;
+}
+setInterval(function(){
+ var live=!!document.querySelector(".preview.pin");
+ document.documentElement.classList.toggle("gl-live",live);
+ mk();
+},500);
+})();
+</script>
 </body>
 </html>
