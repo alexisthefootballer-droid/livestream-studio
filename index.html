@@ -14242,7 +14242,7 @@ LS.inviteSheet=function(){
   var sid=LS.hostStreamId,room=LS.hostRoom;
   if(!sid){tst("Go LIVE first.");return}
   var ov=document.createElement("div");ov.className="gl-ov";
-  ov.innerHTML='<div class="gl-sh"><div style="padding:40px;text-align:center;color:#888">Loading…</div></div>';
+  ov.innerHTML='<div class="gl-sh gl-hs"><div style="padding:40px;text-align:center;color:#888">Loading…</div></div>';
   document.body.appendChild(ov);var sh=ov.firstChild;
   var profs={},viewers=[],friends=[],reqs=[],seatN=0,fol={},invited={},dead=false;
   function close(){dead=true;clearInterval(tm);ov.remove()}
@@ -16459,7 +16459,7 @@ setInterval(function(){
     bar.innerHTML='<div class="ht-l"><span class="ht-av">'+av+'</span><div class="ht-t"><b>'+esc(nm)+'</b><small><i></i>LIVE <span class="ht-c">00:00</span></small></div></div>'
      +'<div class="ht-r"><button type="button" class="ht-v" aria-label="Viewers">'+USER+'<span class="ht-n">0</span></button><button type="button" class="ht-x" aria-label="End LIVE">'+POWER+'</button></div>';
     pv.appendChild(bar);
-    bar.querySelector(".ht-v").onclick=function(){var o=document.getElementById("pv");if(o)o.click()};
+    bar.querySelector(".ht-v").onclick=function(){if(LS.viewersSheet)LS.viewersSheet();else{var o=document.getElementById("pv");if(o)o.click()}};
     bar.querySelector(".ht-x").onclick=function(){if(confirm("End your LIVE?")){var g=document.getElementById("go");if(g)g.click()}};
   }
   var c=document.getElementById("clock"),o=document.getElementById("pv");
@@ -18085,6 +18085,82 @@ document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopP
     var chip=document.querySelector('#layouts [data-layout="cam"]');
     if(chip)chip.click();
   },700);
+})();
+</script>
+<style id="tt-vw1">
+.gl-sh.gl-hs{padding:0;overflow:hidden;max-height:none}
+.gl-sh.gl-hs .gl-bar{height:auto;overflow:visible;border-radius:0;background:#fff;flex:none}
+.vw-ov{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.5);display:flex;align-items:flex-end}
+.vw-sh{width:100%;max-width:520px;margin:0 auto;background:#f5f5f6;color:#111!important;border-radius:22px 22px 0 0;max-height:78%;min-height:46%;display:flex;flex-direction:column;font-family:inherit;padding-bottom:env(safe-area-inset-bottom)}
+.vw-top{display:flex;align-items:center;gap:10px;padding:18px 16px 8px}
+.vw-top b{flex:1;font-size:22px}
+.vw-x{width:40px;height:40px;border-radius:50%;border:0;background:#e8e8ea;color:#111;font-size:18px}
+.vw-st{display:flex;gap:8px;padding:6px 14px 10px}
+.vw-st div{flex:1;background:#fff;border-radius:14px;padding:10px 8px;text-align:center}
+.vw-st b{display:block;font-size:22px;color:#111}
+.vw-st small{display:block;color:#666;font-size:12px}
+.vw-body{flex:1;overflow:auto;padding:0 14px 16px}
+.vw-row{display:flex;align-items:center;gap:14px;padding:10px 0}
+.vw-row .t{flex:1;min-width:0}
+.vw-row .t b{color:#111;display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vw-row .t small{color:#888;font-size:14px}
+.vw-empty{color:#888;text-align:center;padding:36px 10px;font-size:16px}
+</style>
+<script id="tt-vw1js">
+(function(){
+function SB(){return (window.LS&&window.LS.sb)||(typeof sb!=="undefined"&&sb)||window.sb}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fk(n){n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(n)}
+function av(url,nm,sz){return url?'<img src="'+esc(url)+'" alt="" style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;object-fit:cover">':'<span style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:#e4e4e8;color:#555;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:'+(sz/2.4)+'px">'+esc((nm||"?").slice(0,1).toUpperCase())+'</span>'}
+window.LS=window.LS||{};
+LS.viewersSheet=function(){
+  if(document.querySelector(".vw-ov"))return;
+  var ov=document.createElement("div");ov.className="vw-ov";
+  ov.innerHTML='<div class="vw-sh"><div class="vw-top"><b>Viewers</b><button type="button" class="vw-x" aria-label="Close">\u2715</button></div><div class="vw-st"><div><b class="vw-n">0</b><small>Watching now</small></div><div><b class="vw-p">0</b><small>Peak viewers</small></div><div><b class="vw-l">0</b><small>Likes</small></div></div><div class="vw-body"><div class="vw-empty">Nobody else is watching yet.</div></div></div>';
+  document.body.appendChild(ov);
+  var dead=false,tm=0,profs={};
+  function close(){dead=true;clearInterval(tm);ov.remove()}
+  ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest(".vw-x"))close()});
+  async function load(){
+    var me=LS.user&&LS.user.id,ids=[],room=LS.hostRoom;
+    try{room&&room.remoteParticipants&&room.remoteParticipants.forEach(function(p){if(p.identity&&p.identity!==me)ids.push(p.identity)})}catch(e){}
+    var c=SB(),peak=ids.length,likes=0;
+    if(c&&LS.hostStreamId){
+      try{var q=await c.from("streams").select("peak_viewers").eq("id",LS.hostStreamId).maybeSingle();if(q.data&&q.data.peak_viewers)peak=Math.max(peak,q.data.peak_viewers)}catch(e){}
+      try{var r=await c.rpc("live_room_stats",{p_stream:LS.hostStreamId});if(r.data&&r.data.likes)likes=r.data.likes}catch(e){}
+    }
+    var need=ids.filter(function(i){return !profs[i]});
+    if(need.length&&c){try{var P=await c.from("profiles").select("id,username,display_name,avatar_url").in("id",need);(P.data||[]).forEach(function(p){profs[p.id]=p})}catch(e){}}
+    if(dead)return;
+    ov.querySelector(".vw-n").textContent=String(ids.length);
+    ov.querySelector(".vw-p").textContent=fk(peak);
+    ov.querySelector(".vw-l").textContent=fk(likes);
+    ov.querySelector(".vw-body").innerHTML=ids.length?ids.map(function(i){var p=profs[i]||{},n=p.display_name||p.username||"Viewer";return '<div class="vw-row">'+av(p.avatar_url,n,56)+'<div class="t"><b>'+esc(n)+'</b>'+(p.username?'<small>@'+esc(p.username)+'</small>':'')+'</div></div>'}).join(""):'<div class="vw-empty">Nobody else is watching yet.</div>';
+  }
+  load();tm=setInterval(load,3000);
+};
+})();
+</script>
+<script id="tt-camheal1js">
+(function(){
+  var cv=document.createElement("canvas");cv.width=16;cv.height=16;var cx=cv.getContext("2d",{willReadFrequently:true});
+  var black=0,fixes=0,lastFix=0;
+  function isBlack(v){
+    try{cx.drawImage(v,0,0,16,16);var d=cx.getImageData(0,0,16,16).data,m=0;for(var i=0;i<d.length;i+=4){m=Math.max(m,d[i],d[i+1],d[i+2])}return m<8}catch(e){return false}
+  }
+  setInterval(function(){
+    var st=document.querySelector(".preview #stage"),v=st&&st.querySelector(".camvid"),btn=document.getElementById("cam");
+    if(!v||!btn||v.classList.contains("hidden")||!v.srcObject||!/Turn off/i.test(btn.textContent)){black=0;return}
+    var tr=v.srcObject.getVideoTracks&&v.srcObject.getVideoTracks()[0];
+    var dead=!tr||tr.readyState==="ended";
+    if(!dead&&v.readyState>=2&&v.videoWidth&&!v.paused&&!isBlack(v)){black=0;return}
+    black++;
+    if(black===2){try{var s=v.srcObject;v.srcObject=null;v.srcObject=s;v.play().catch(function(){})}catch(e){}}
+    if(black>=5&&fixes<2&&Date.now()-lastFix>60000){
+      fixes++;lastFix=Date.now();black=0;
+      btn.click();setTimeout(function(){btn.click()},900);
+    }
+  },1500);
 })();
 </script>
 </body>
