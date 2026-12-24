@@ -18577,5 +18577,10 @@ html.gl-live .preview.pin{position:fixed !important;left:0;right:0;top:0;bottom:
 #hostslots.lay-fixed::before{content:"";display:block}
 #hostslots.guests.host.lay-fixed .gslot,#hostslots.guests.host.lay-fixed .gtile{width:auto !important;height:auto !important;min-height:0 !important;border-radius:14px !important;pointer-events:auto}
 </style>
+<style id="tt-grid4">
+.preview:has(#hostslots.lay-fixed) #musFab,.preview:has(#hostslots.lay-fixed) #lkFab,.preview:has(#hostslots.lay-fixed) #toolsfab,.preview:has(#hostslots.lay-fixed) #seatfab,.preview:has(#hostslots.lay-fixed) .hq-row{display:none !important}
+#hostslots.guests.host.lay-fixed{top:calc(112px + env(safe-area-inset-top)) !important;bottom:calc(104px + env(safe-area-inset-bottom)) !important;overflow:hidden}
+.preview:has(#hostslots.lay-fixed) #stage{top:calc(112px + env(safe-area-inset-top)) !important;height:calc((100% - 216px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/3) !important}
+</style>
 </body>
 </html>
