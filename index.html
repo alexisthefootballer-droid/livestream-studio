@@ -18569,5 +18569,13 @@ html.gl-live .preview.pin{position:fixed !important;left:0;right:0;top:0;bottom:
 .guests .gslot:not(.gtile)::after{content:counter(gs);position:absolute;left:0;right:0;top:calc(50% + 14px);text-align:center;font-size:14px;color:#999}
 .guests.lay-side .gslot:not(.gtile)::after,.guests.lay-rt1 .gslot:not(.gtile)::after,.guests.lay-rt2 .gslot:not(.gtile)::after{font-size:11px;top:calc(50% + 10px)}
 </style>
-<style id="tt-dmdel1">.dmchat .bubble.me{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style></body>
+<style id="tt-dmdel1">.dmchat .bubble.me{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style><style id="tt-grid3">
+/* Fixed Grid on the host live screen: 3x3, host in box 0, seats 1-8 fill the screen */
+.preview:has(#hostslots.lay-fixed) #stage{inset:auto !important;left:5px !important;top:122px !important;width:calc((100% - 22px)/3) !important;height:calc((100% - 238px)/3) !important;border:2px solid #d9b13b;border-radius:14px !important;overflow:hidden;z-index:5;box-sizing:border-box}
+.preview:has(#hostslots.lay-fixed) #stage video,.preview:has(#hostslots.lay-fixed) #stage canvas{width:100% !important;height:100% !important;object-fit:cover}
+#hostslots.guests.host.lay-fixed{display:grid !important;left:5px !important;right:5px !important;top:122px !important;bottom:104px !important;grid-template-columns:repeat(3,1fr) !important;grid-template-rows:repeat(3,1fr) !important;gap:6px !important;align-content:stretch !important;max-height:none !important;z-index:6;pointer-events:none}
+#hostslots.lay-fixed::before{content:"";display:block}
+#hostslots.guests.host.lay-fixed .gslot,#hostslots.guests.host.lay-fixed .gtile{width:auto !important;height:auto !important;min-height:0 !important;border-radius:14px !important;pointer-events:auto}
+</style>
+</body>
 </html>
