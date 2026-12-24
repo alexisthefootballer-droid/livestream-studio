@@ -18540,5 +18540,13 @@ window.LS&&(window.LS.startCall=startCall);
 html.gl-live,html.gl-live body{overflow:hidden !important;overscroll-behavior:none !important;touch-action:manipulation}
 html.gl-live .preview.pin{position:fixed !important;left:0;right:0;top:0;bottom:0;height:auto !important;max-height:none !important}
 </style>
+<style id="tt-seat2">
+.guests{counter-reset:gs}
+.guests .gslot{counter-increment:gs;background:#0d0d0d !important;border:1px dashed rgba(255,255,255,.6) !important;border-radius:14px !important;color:#bbb}
+.guests .gslot.gtile{border:1px solid rgba(255,255,255,.35) !important;background:#000 !important}
+.guests .gslot:not(.gtile) i{font-style:normal;font-size:30px;font-weight:300;color:#bbb;transform:translateY(-8px)}
+.guests .gslot:not(.gtile)::after{content:counter(gs);position:absolute;left:0;right:0;top:calc(50% + 14px);text-align:center;font-size:14px;color:#999}
+.guests.lay-side .gslot:not(.gtile)::after,.guests.lay-rt1 .gslot:not(.gtile)::after,.guests.lay-rt2 .gslot:not(.gtile)::after{font-size:11px;top:calc(50% + 10px)}
+</style>
 </body>
 </html>
