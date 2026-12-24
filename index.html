@@ -18317,5 +18317,218 @@ document.addEventListener("click",function(e){
 },true);
 })();
 </script>
+<style id="tt-call1">
+.cl-btns{display:flex;gap:6px;align-items:center}
+.cl-btns button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:19px;display:grid;place-items:center;padding:0}
+.cl-ov{position:fixed;inset:0;z-index:100010;background:#0b0b10;color:#fff;display:flex;flex-direction:column;align-items:center;font-family:inherit}
+.cl-rv{position:absolute;inset:0;background:#000;overflow:hidden}
+.cl-rv video{object-fit:cover !important}
+.cl-lv{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:104px;height:150px;border-radius:14px;overflow:hidden;background:#222;z-index:3;border:2px solid #ffffff33}
+.cl-lv video{object-fit:cover !important}
+.cl-mid{position:relative;z-index:2;margin-top:18vh;text-align:center;padding:0 24px}
+.cl-av{width:120px;height:120px;border-radius:50%;overflow:hidden;margin:0 auto 18px;background:#2a2a32;display:grid;place-items:center;font-size:46px;font-weight:700}
+.cl-av img{width:100%;height:100%;object-fit:cover}
+.cl-nm{font-size:26px;font-weight:700;text-shadow:0 2px 8px #000a}
+.cl-st{margin-top:8px;font-size:17px;opacity:.85;text-shadow:0 2px 8px #000a}
+.cl-bar{position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom));z-index:4;display:flex;justify-content:center;gap:22px}
+.cl-bar button{width:68px;height:68px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:26px;display:grid;place-items:center;padding:0}
+.cl-bar button.on{background:#fff;color:#000}
+.cl-bar button.red{background:#fe2c55}
+.cl-bar button.green{background:#22c55e}
+</style>
+<script id="tt-call1js">
+(function(){
+var AG_URL="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.23.4/AgoraRTC_N-production.js";
+function SB(){return (window.LS&&window.LS.sb)||(typeof sb!=="undefined"&&sb)||window.sb}
+function me(){return window.LS&&LS.user&&LS.user.id}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tst(m){var d=document.createElement("div");d.style.cssText="position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:100020;font-size:14px;max-width:86%;text-align:center";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
+var agoraP=null;
+function loadAgora(){
+  if(window.AgoraRTC)return Promise.resolve();
+  if(agoraP)return agoraP;
+  agoraP=new Promise(function(ok,no){var s=document.createElement("script");s.src=AG_URL;s.onload=ok;s.onerror=function(){agoraP=null;no(new Error("load"))};document.head.appendChild(s)});
+  return agoraP;
+}
+var cur=null;
+var ring=null;
+function ringStart(){
+  try{
+    ringStop();
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    var ctx=new AC();ring={ctx:ctx,t:setInterval(function(){
+      try{var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=480;g.gain.value=.12;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.35)}catch(e){}
+      try{navigator.vibrate&&navigator.vibrate([300,200,300])}catch(e){}
+    },1800)};
+  }catch(e){}
+}
+function ringStop(){if(ring){clearInterval(ring.t);try{ring.ctx.close()}catch(e){}ring=null}}
+async function getProfile(by,val){
+  var c=SB();if(!c)return null;
+  try{var r=await c.from("profiles").select("id,username,display_name,avatar_url").eq(by,val).maybeSingle();return r.data||null}catch(e){return null}
+}
+function avHtml(p){
+  var nm=(p&&(p.display_name||p.username))||"?";
+  if(p&&p.avatar_url)return '<img alt="" src="'+esc(p.avatar_url)+'">';
+  return esc(nm.charAt(0).toUpperCase());
+}
+function fmt(s){var m=Math.floor(s/60),x=Math.floor(s%60);return m+":"+(x<10?"0":"")+x}
+
+function build(call,other,mode){
+  var ov=document.createElement("div");ov.className="cl-ov";
+  ov.innerHTML='<div class="cl-rv" id="clRv"></div><div class="cl-lv" id="clLv" style="display:none"></div>'
+   +'<div class="cl-mid"><div class="cl-av">'+avHtml(other)+'</div><div class="cl-nm">'+esc((other&&(other.display_name||other.username))||"User")+'</div><div class="cl-st" id="clSt"></div></div>'
+   +'<div class="cl-bar" id="clBar"></div>';
+  document.body.appendChild(ov);
+  return ov;
+}
+function bar(c,html){c.ov.querySelector("#clBar").innerHTML=html}
+function status(c,t){var e=c.ov.querySelector("#clSt");if(e)e.textContent=t}
+
+async function cleanup(c,msg,callRpc){
+  if(!c||c.done)return;c.done=true;
+  clearInterval(c.poll);clearInterval(c.timer);clearTimeout(c.to);ringStop();
+  try{c.ch&&SB().removeChannel(c.ch)}catch(e){}
+  try{(c.tracks||[]).forEach(function(t){try{t.stop();t.close()}catch(e){}})}catch(e){}
+  try{c.client&&await c.client.leave()}catch(e){}
+  if(callRpc){try{await SB().rpc("end_call",{p_id:c.id})}catch(e){}}
+  try{c.ov.remove()}catch(e){}
+  if(cur===c)cur=null;
+  if(msg)tst(msg);
+}
+function watch(c){
+  var c0=SB();
+  async function check(){
+    if(c.done)return;
+    try{
+      var r=await c0.from("calls").select("status,answered_at").eq("id",c.id).maybeSingle();
+      var st=r.data&&r.data.status;if(!st)return;
+      if(st==="accepted"&&!c.joined&&c.role==="caller")join(c);
+      if(st==="declined")cleanup(c,"Call declined",false);
+      else if(st==="missed")cleanup(c,"No answer",false);
+      else if(st==="cancelled")cleanup(c,c.role==="callee"?"Missed call":"Call cancelled",false);
+      else if(st==="ended")cleanup(c,"Call ended",false);
+    }catch(e){}
+  }
+  try{c.ch=c0.channel("call-"+c.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"calls",filter:"id=eq."+c.id},check).subscribe()}catch(e){}
+  c.poll=setInterval(check,2000);
+}
+async function join(c){
+  if(c.joined||c.done)return;c.joined=true;
+  status(c,"Connecting…");
+  try{
+    await loadAgora();
+    var r=await SB().functions.invoke("agora-token",{body:{call_id:c.id}});
+    if(r.error||!r.data||!r.data.token)throw new Error("token");
+    var d=r.data;
+    var cl=AgoraRTC.createClient({mode:"rtc",codec:"vp8"});c.client=cl;
+    cl.on("user-published",async function(u,type){
+      try{
+        await cl.subscribe(u,type);
+        if(type==="video"){var rv=c.ov.querySelector("#clRv");rv.innerHTML="";u.videoTrack.play(rv);c.ov.querySelector(".cl-mid").style.display="none"}
+        if(type==="audio")u.audioTrack.play();
+      }catch(e){}
+    });
+    cl.on("user-unpublished",function(u,type){if(type==="video"){c.ov.querySelector(".cl-mid").style.display="";c.ov.querySelector("#clRv").innerHTML=""}});
+    cl.on("user-left",function(){cleanup(c,"Call ended",true)});
+    await cl.join(d.appId,d.channel,d.token,null);
+    c.tracks=[];
+    try{c.mic=await AgoraRTC.createMicrophoneAudioTrack();c.tracks.push(c.mic)}catch(e){tst("Could not use the microphone.")}
+    if(c.kind==="video"){
+      try{
+        c.cam=await AgoraRTC.createCameraVideoTrack({encoderConfig:"480p_1"});c.tracks.push(c.cam);
+        var lv=c.ov.querySelector("#clLv");lv.style.display="";c.cam.play(lv);
+      }catch(e){tst("Could not use the camera.")}
+    }
+    if(c.tracks.length)await cl.publish(c.tracks);
+    var t0=Date.now();status(c,"0:00");
+    c.timer=setInterval(function(){status(c,fmt((Date.now()-t0)/1000))},1000);
+    liveBar(c);
+  }catch(e){cleanup(c,"Could not connect the call.",true)}
+}
+function liveBar(c){
+  var h='<button type="button" id="clMic" aria-label="Mute">🎤</button>';
+  if(c.kind==="video")h+='<button type="button" id="clCam" aria-label="Camera">📷</button>';
+  h+='<button type="button" class="red" id="clEnd" aria-label="End call">📞</button>';
+  bar(c,h);
+  var b=c.ov.querySelector("#clBar");
+  b.querySelector("#clEnd").onclick=function(){cleanup(c,"Call ended",true)};
+  b.querySelector("#clMic").onclick=async function(){
+    if(!c.mic)return;var off=!c.mic.muted;await c.mic.setMuted(off);this.classList.toggle("on",off);this.textContent=off?"🔇":"🎤";
+  };
+  var cb=b.querySelector("#clCam");
+  if(cb)cb.onclick=async function(){
+    if(!c.cam)return;var off=!c.cam.muted;await c.cam.setMuted(off);this.classList.toggle("on",off);
+  };
+}
+async function startCall(otherId,kind,otherProfile){
+  if(cur){tst("You are already in a call.");return}
+  if(!me()){location.hash="#/auth";return}
+  var r;
+  try{r=await SB().rpc("start_call",{p_callee:otherId,p_kind:kind})}catch(e){r={error:e}}
+  if(r.error||!r.data){var m=(r.error&&r.error.message)||"";tst(/busy/.test(m)?"They are on another call.":"Could not start the call.");return}
+  var c={id:r.data,kind:kind,role:"caller",other:otherProfile};cur=c;
+  c.ov=build(null,otherProfile,"out");
+  status(c,"Calling…");
+  bar(c,'<button type="button" class="red" id="clEnd" aria-label="Cancel">📞</button>');
+  c.ov.querySelector("#clEnd").onclick=function(){cleanup(c,"",true)};
+  watch(c);
+  c.to=setTimeout(function(){if(!c.joined)cleanup(c,"No answer",true)},45000);
+}
+async function incoming(row){
+  if(cur||!row)return;
+  var prof=await getProfile("id",row.caller_id);
+  if(cur)return;
+  var c={id:row.id,kind:row.kind,role:"callee",other:prof};cur=c;
+  c.ov=build(null,prof,"in");
+  status(c,row.kind==="video"?"Incoming video call":"Incoming voice call");
+  bar(c,'<button type="button" class="red" id="clNo" aria-label="Decline">📞</button><button type="button" class="green" id="clYes" aria-label="Accept">📞</button>');
+  ringStart();
+  c.ov.querySelector("#clNo").onclick=async function(){ringStop();try{await SB().rpc("respond_call",{p_id:c.id,p_accept:false})}catch(e){}cleanup(c,"",false)};
+  c.ov.querySelector("#clYes").onclick=async function(){
+    ringStop();
+    try{var r=await SB().rpc("respond_call",{p_id:c.id,p_accept:true});if(r.error||r.data!=="accepted"){cleanup(c,"This call ended.",false);return}}catch(e){cleanup(c,"Could not answer.",false);return}
+    join(c);
+  };
+  watch(c);
+  c.to=setTimeout(function(){if(!c.joined)cleanup(c,"",false)},60000);
+}
+var listening=false,seen={};
+async function pollIncoming(){
+  var u=me(),c=SB();if(!u||!c||cur)return;
+  try{
+    var since=new Date(Date.now()-50000).toISOString();
+    var r=await c.from("calls").select("id,caller_id,kind,status,created_at").eq("callee_id",u).eq("status","ringing").gt("created_at",since).order("created_at",{ascending:false}).limit(1);
+    var row=r.data&&r.data[0];if(row&&!seen[row.id]){seen[row.id]=1;incoming(row)}
+  }catch(e){}
+}
+setInterval(function(){
+  var u=me(),c=SB();if(!u||!c)return;
+  if(!listening){
+    listening=true;
+    try{c.channel("calls-in-"+u).on("postgres_changes",{event:"INSERT",schema:"public",table:"calls",filter:"callee_id=eq."+u},function(p){var row=p.new;if(row&&row.status==="ringing"&&!seen[row.id]){seen[row.id]=1;incoming(row)}}).subscribe()}catch(e){}
+  }
+  pollIncoming();
+},3000);
+var oc={};
+setInterval(function(){
+  var m=/#\/chat\/([^/?#]+)/.exec(location.hash||"");
+  var hd=document.querySelector(".dmchat .topbar");
+  if(!m||!hd||hd.querySelector(".cl-btns"))return;
+  var uname=decodeURIComponent(m[1]);
+  var sp=hd.lastElementChild;
+  var box=document.createElement("div");box.className="cl-btns";
+  box.innerHTML='<button type="button" data-k="audio" aria-label="Voice call">📞</button><button type="button" data-k="video" aria-label="Video call">🎥</button>';
+  if(sp&&sp.tagName==="SPAN"&&!sp.textContent.trim())hd.replaceChild(box,sp);else hd.appendChild(box);
+  box.addEventListener("click",async function(e){
+    var b=e.target.closest("button[data-k]");if(!b)return;
+    var p=oc[uname]||(oc[uname]=await getProfile("username",uname));
+    if(!p){tst("Could not find this user.");return}
+    startCall(p.id,b.dataset.k,p);
+  });
+},700);
+window.LS&&(window.LS.startCall=startCall);
+})();
+</script>
 </body>
 </html>
