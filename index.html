@@ -18070,7 +18070,7 @@ document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopP
     var pill=document.createElement("span");pill.className="lq-pill";row.appendChild(pill);
     room.appendChild(row);s.row=row;s.pill=pill;show(s);
     s.t1=setInterval(function(){poll(s);},15000);
-    s.t2=setInterval(function(){rotate(s);},12000);
+    s.t2=setInterval(function(){rotate(s);},35000);
     s.t3=setInterval(function(){flush(s);},4000);
     s.t4=setInterval(function(){
       if(cur!==s)return;
@@ -18208,7 +18208,7 @@ setInterval(function(){
  row=document.createElement("div");row.className="hq-row";pill=document.createElement("span");pill.className="hq-pill";row.appendChild(pill);
  (top.parentNode||document.body).appendChild(row);show();poll();
 },800);
-setInterval(function(){if(!pill)return;pill.classList.add("f");setTimeout(function(){idx++;show();pill&&pill.classList.remove("f")},300)},12000);
+setInterval(function(){if(!pill)return;pill.classList.add("f");setTimeout(function(){idx++;show();pill&&pill.classList.remove("f")},300)},35000);
 setInterval(poll,15000);
 })();
 </script>
@@ -18569,41 +18569,18 @@ html.gl-live .preview.pin{position:fixed !important;left:0;right:0;top:0;bottom:
 .guests .gslot:not(.gtile)::after{content:counter(gs);position:absolute;left:0;right:0;top:calc(50% + 14px);text-align:center;font-size:14px;color:#999}
 .guests.lay-side .gslot:not(.gtile)::after,.guests.lay-rt1 .gslot:not(.gtile)::after,.guests.lay-rt2 .gslot:not(.gtile)::after{font-size:11px;top:calc(50% + 10px)}
 </style>
-<style id="tt-dmdel1">.dmchat .bubble.me{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style><style id="tt-gb1">
-#hostslots.guests.host[data-gbl]{position:absolute !important;left:0 !important;right:0 !important;top:calc(112px + env(safe-area-inset-top)) !important;bottom:calc(104px + env(safe-area-inset-bottom)) !important;display:block !important;max-height:none !important;padding:0 !important;gap:0 !important;overflow:visible;z-index:6;pointer-events:none}
-#hostslots[data-gbl]::before{content:none !important;display:none !important}
-#hostslots.guests.host[data-gbl] > .gslot{position:absolute !important;left:calc(100% * var(--lf,0) + 2px) !important;top:calc(100% * var(--tf,0) + 2px) !important;width:calc(100% * var(--wf,.3) - 4px) !important;height:calc(100% * var(--hf,.2) - 4px) !important;margin:0 !important;min-height:0 !important;border-radius:10px !important;box-sizing:border-box;pointer-events:auto}
-#hostslots.guests.host[data-gbl] > .gslot[data-gbh]{display:none !important}
-.preview[data-gb] #stage{position:absolute !important;inset:auto !important;left:calc(100% * var(--lf,0) + 2px) !important;top:calc(112px + env(safe-area-inset-top) + (100% - 216px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--tf,0) + 2px) !important;width:calc(100% * var(--wf,1) - 4px) !important;height:calc((100% - 216px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--hf,1) - 4px) !important;border:2px solid #d9b13b;border-radius:10px !important;overflow:hidden;box-sizing:border-box;z-index:5}
-.preview[data-gb=full] #stage,.preview[data-gb=float] #stage{left:0 !important;top:0 !important;width:100% !important;height:100% !important;border:0;border-radius:0 !important}
-.preview[data-gb] #stage video,.preview[data-gb] #stage canvas{width:100% !important;height:100% !important;object-fit:cover}
-.preview[data-gb]:not([data-gb=full]):not([data-gb=float]) #musFab,.preview[data-gb]:not([data-gb=full]):not([data-gb=float]) #lkFab,.preview[data-gb]:not([data-gb=full]):not([data-gb=float]) #toolsfab,.preview[data-gb]:not([data-gb=full]):not([data-gb=float]) #seatfab,.preview[data-gb]:not([data-gb=full]):not([data-gb=float]) .hq-row{display:none !important}
+<style id="tt-dmdel1">.dmchat .bubble.me{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style><style id="tt-grid3">
+/* Fixed Grid on the host live screen: 3x3, host in box 0, seats 1-8 fill the screen */
+.preview:has(#hostslots.lay-fixed) #stage{inset:auto !important;left:5px !important;top:122px !important;width:calc((100% - 22px)/3) !important;height:calc((100% - 238px)/3) !important;border:2px solid #d9b13b;border-radius:14px !important;overflow:hidden;z-index:5;box-sizing:border-box}
+.preview:has(#hostslots.lay-fixed) #stage video,.preview:has(#hostslots.lay-fixed) #stage canvas{width:100% !important;height:100% !important;object-fit:cover}
+#hostslots.guests.host.lay-fixed{display:grid !important;left:5px !important;right:5px !important;top:122px !important;bottom:104px !important;grid-template-columns:repeat(3,1fr) !important;grid-template-rows:repeat(3,1fr) !important;gap:6px !important;align-content:stretch !important;max-height:none !important;z-index:6;pointer-events:none}
+#hostslots.lay-fixed::before{content:"";display:block}
+#hostslots.guests.host.lay-fixed .gslot,#hostslots.guests.host.lay-fixed .gtile{width:auto !important;height:auto !important;min-height:0 !important;border-radius:14px !important;pointer-events:auto}
 </style>
-<script id="tt-gb1js">
-(function(){
-var MAP={full:"full",panel:"float",fluid:"fluid",fixed:"grid",side:"panel",sbs:"side",spot:"spot",rt1:"round1",rt2:"round2"};
-function rects(l){var o=[];function B(a,b,c,d){o.push({l:a,t:b,w:c,h:d})}
-if(l==="full")B(0,0,100,100);
-else if(l==="panel"){B(0,0,70,100);for(var i=0;i<3;i++)B(70,i*(100/3),30,100/3)}
-else if(l==="side"){B(0,0,50,34);B(50,0,50,34);for(i=0;i<8;i++)B((i%4)*25,34+Math.floor(i/4)*33,25,33)}
-else if(l==="spot"){B(0,0,100,34);for(i=0;i<8;i++)B((i%4)*25,34+Math.floor(i/4)*33,25,33)}
-else if(l==="round1"||l==="round2"){var sd=l==="round1"?22:30;B(sd,0,100-sd*2,100);for(i=0;i<4;i++){B(0,i*25,sd,25);B(100-sd,i*25,sd,25)}}
-else if(l==="fluid"){B(0,0,60,100);B(60,0,40,50);B(60,50,40,50)}
-else if(l==="grid"){for(i=0;i<9;i++)B((i%3)*(100/3),Math.floor(i/3)*(100/3),100/3,100/3)}
-else{B(0,0,100,100);B(72,62,26,17);B(72,81,26,17)}
-return o}
-function sp(el,p){if(!el||!p)return;el.style.setProperty("--lf",p.l/100);el.style.setProperty("--tf",p.t/100);el.style.setProperty("--wf",p.w/100);el.style.setProperty("--hf",p.h/100)}
-function apply(g){
-var m=/lay-(\w+)/.exec(g.className);var k=MAP[m?m[1]:"panel"]||"float";var R=rects(k);
-g.setAttribute("data-gbl",k);var pv=g.closest(".preview");if(pv)pv.setAttribute("data-gb",k);
-sp(pv&&pv.querySelector("#stage"),R[0]);
-var ch=g.children;for(var i=0;i<ch.length;i++){var el=ch[i];if(!el.classList.contains("gslot"))continue;var p=R[i+1];
-if(!p){el.setAttribute("data-gbh","1")}else{el.removeAttribute("data-gbh");sp(el,p)}}}
-var seen=new WeakSet();
-function hook(){var g=document.getElementById("hostslots");if(!g){return}
-if(!seen.has(g)){seen.add(g);var mo=new MutationObserver(function(){apply(g)});mo.observe(g,{attributes:true,attributeFilter:["class"],childList:true});apply(g)}}
-setInterval(hook,500);
-})();
-</script>
+<style id="tt-grid4">
+.preview:has(#hostslots.lay-fixed) #musFab,.preview:has(#hostslots.lay-fixed) #lkFab,.preview:has(#hostslots.lay-fixed) #toolsfab,.preview:has(#hostslots.lay-fixed) #seatfab,.preview:has(#hostslots.lay-fixed) .hq-row{display:none !important}
+#hostslots.guests.host.lay-fixed{top:calc(112px + env(safe-area-inset-top)) !important;bottom:calc(104px + env(safe-area-inset-bottom)) !important;overflow:hidden}
+.preview:has(#hostslots.lay-fixed) #stage{top:calc(112px + env(safe-area-inset-top)) !important;height:calc((100% - 216px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/3) !important}
+</style>
 </body>
 </html>
