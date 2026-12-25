@@ -8310,7 +8310,7 @@ window.LSQR=function(text){for(var t=2;t<=30;t++){try{var q=new Q(t,EC.M);q.addD
       if (!rows.length) { list.innerHTML = `<div style="padding:50px 24px;text-align:center;color:#9a9aa3;line-height:1.5">No messages yet.<br>Open someone's profile and tap <b>✉️ Message</b> to start a chat.</div>`; return; }
       list.innerHTML = rows.map((t) => { const p = t.profile || {}; return `<a class="row-item" href="#/chat/${esc(p.username || "")}">
         <span class="ring" style="--h:260">${LS.photo(p, 50)}</span>
-        <div class="grow"><b>${esc(p.display_name || p.username || "user")}</b><small>${t.mine ? "You: " : ""}${esc(String(t.body).indexOf("::stk::") === 0 ? "🎟️ Sticker" : String(t.body).slice(0, 60))}</small></div>
+        <div class="grow"><b>${esc(p.display_name || p.username || "user")}</b><small>${t.mine ? "You: " : ""}${esc(String(t.body) === "::del::" ? "🚫 Message deleted" : String(t.body).indexOf("::stk::") === 0 ? "🎟️ Sticker" : String(t.body).slice(0, 60))}</small></div>
         <div class="right"><small>${ago(t.at)}</small>${t.unread ? `<span class="dot">${t.unread}</span>` : ""}</div></a>`; }).join("");
     }
     render();
@@ -8326,7 +8326,9 @@ window.LSQR=function(text){for(var t=2;t<=30;t++){try{var q=new Q(t,EC.M);q.addD
     let dead = false, ch = null, poll = null, other = null;
     const seen = new Set();
     function tick(b, m) { const tk = b.querySelector(".tk"); if (!tk) return; const st = m.read_at ? "seen" : m.delivered_at ? "del" : "sent"; tk.className = "tk " + st; tk.textContent = st === "sent" ? "\u2713" : "\u2713\u2713"; }
-    function upd(m) { if (!m) return; const b = box.querySelector('.bubble[data-id="' + m.id + '"]'); if (b) tick(b, m); }
+    const isDel = (m) => !!m && (m.body === "::del::" || !!m.deleted_at);
+    function delBubble(b) { b.innerHTML = ""; b.classList.remove("stk"); b.classList.add("deleted"); const sp = document.createElement("span"); sp.textContent = "\u{1F6AB} This message was deleted"; b.appendChild(sp); }
+    function upd(m) { if (!m) return; const b = box.querySelector('.bubble[data-id="' + m.id + '"]'); if (!b) return; if (isDel(m)) { if (!b.classList.contains("deleted")) delBubble(b); return; } if (!b.classList.contains("deleted")) tick(b, m); }
     view.innerHTML = `<div class="thread dmchat"><header class="topbar"><a class="icon-btn" href="#/inbox" aria-label="Back">←</a><div class="host-line" id="chh"><b>@${esc(uname)}</b></div><span></span></header>
       <div class="bubbles" id="bubbles"><div style="text-align:center;color:#9a9aa3;padding:20px">Loading…</div></div>
       <div class="composer"><input id="m" placeholder="Message…" autocomplete="off" maxlength="1000"><button class="btn" id="send">Send</button></div></div>`;
@@ -8339,23 +8341,23 @@ window.LSQR=function(text){for(var t=2;t<=30;t++){try{var q=new Q(t,EC.M);q.addD
       document.body.appendChild(bg);
       bg.addEventListener("click", async (e) => {
         const k = e.target.closest("[data-k]"); if (!k && e.target !== bg) return;
-        if (k && k.dataset.k === "del") { const r = await sb.rpc("delete_dm", { p_id: +id }); if (r.error || r.data === false) { note("Could not delete. Try again."); } else rmBubble(id); }
+        if (k && k.dataset.k === "del") { const r = await sb.rpc("delete_dm", { p_id: +id }); if (r.error || r.data === false) { note("Could not delete. Try again."); } else { const bb = box.querySelector('.bubble[data-id="' + id + '"]'); if (bb) delBubble(bb); } }
         bg.remove();
       });
     }
     (function () {
       let tm = null, sx = 0, sy = 0;
       const stop = () => { if (tm) { clearTimeout(tm); tm = null; } };
-      box.addEventListener("touchstart", (e) => { const b = e.target.closest(".bubble.me"); if (!b) return; const t = e.touches[0]; sx = t.clientX; sy = t.clientY; stop(); tm = setTimeout(() => { tm = null; askDelete(b); }, 500); }, { passive: true });
+      box.addEventListener("touchstart", (e) => { const b = e.target.closest(".bubble.me:not(.deleted)"); if (!b) return; const t = e.touches[0]; sx = t.clientX; sy = t.clientY; stop(); tm = setTimeout(() => { tm = null; askDelete(b); }, 500); }, { passive: true });
       box.addEventListener("touchmove", (e) => { const t = e.touches[0]; if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) stop(); }, { passive: true });
       box.addEventListener("touchend", stop); box.addEventListener("touchcancel", stop);
-      box.addEventListener("contextmenu", (e) => { const b = e.target.closest(".bubble.me"); if (b) { e.preventDefault(); askDelete(b); } });
+      box.addEventListener("contextmenu", (e) => { const b = e.target.closest(".bubble.me:not(.deleted)"); if (b) { e.preventDefault(); askDelete(b); } });
     })();
     function add(m) {
       if (seen.has(m.id)) return; seen.add(m.id);
       const b = document.createElement("div");
       b.className = "bubble " + (m.sender_id === LS.user.id ? "me" : "them");
-      (LS.dmRender ? LS.dmRender(b, m) : (b.textContent = m.body)); b.dataset.id = m.id; if (m.sender_id === LS.user.id) { const tk = document.createElement("span"); tk.className = "tk"; b.appendChild(tk); tick(b, m); } box.appendChild(b); box.scrollTop = box.scrollHeight;
+      if (isDel(m)) delBubble(b); else (LS.dmRender ? LS.dmRender(b, m) : (b.textContent = m.body)); b.dataset.id = m.id; if (m.sender_id === LS.user.id && !isDel(m)) { const tk = document.createElement("span"); tk.className = "tk"; b.appendChild(tk); tick(b, m); } box.appendChild(b); box.scrollTop = box.scrollHeight;
     }
     function note(t) { const d = document.createElement("div"); d.style.cssText = "text-align:center;color:#ff8a9c;font-size:13.5px;padding:6px 12px"; d.textContent = t; box.appendChild(d); box.scrollTop = box.scrollHeight; setTimeout(() => d.remove(), 5000); }
     async function load() {
@@ -18605,5 +18607,5 @@ if(!seen.has(g)){seen.add(g);var mo=new MutationObserver(function(){apply(g)});m
 setInterval(hook,500);
 })();
 </script>
-</body>
+<style id="tt-dmdel2">.bubble.deleted{font-style:italic;opacity:.75;background:transparent !important;border:1px dashed rgba(255,255,255,.35) !important;color:#aab !important}</style></body>
 </html>
