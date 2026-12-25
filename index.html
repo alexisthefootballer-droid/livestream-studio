@@ -18070,7 +18070,7 @@ document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopP
     var pill=document.createElement("span");pill.className="lq-pill";row.appendChild(pill);
     room.appendChild(row);s.row=row;s.pill=pill;show(s);
     s.t1=setInterval(function(){poll(s);},15000);
-    s.t2=setInterval(function(){rotate(s);},3500);
+    s.t2=setInterval(function(){rotate(s);},12000);
     s.t3=setInterval(function(){flush(s);},4000);
     s.t4=setInterval(function(){
       if(cur!==s)return;
@@ -18208,7 +18208,7 @@ setInterval(function(){
  row=document.createElement("div");row.className="hq-row";pill=document.createElement("span");pill.className="hq-pill";row.appendChild(pill);
  (top.parentNode||document.body).appendChild(row);show();poll();
 },800);
-setInterval(function(){if(!pill)return;pill.classList.add("f");setTimeout(function(){idx++;show();pill&&pill.classList.remove("f")},300)},3500);
+setInterval(function(){if(!pill)return;pill.classList.add("f");setTimeout(function(){idx++;show();pill&&pill.classList.remove("f")},300)},12000);
 setInterval(poll,15000);
 })();
 </script>
