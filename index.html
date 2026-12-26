@@ -3614,15 +3614,24 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
 
   async function getToken(roomName, asHost) {
     const { data, error } = await wt(sb.functions.invoke("livekit-token", { body: { roomName, asHost: !!asHost } }), 15000);
-    if (error || !data || !data.token) throw new Error("Could not get a live pass. Are you logged in?");
+    if (error || !data || !data.token) {
+      let code = ""; try { const j = await error.context.json(); code = j && j.error; } catch (x) { /* ignore */ }
+      if (code === "blocked") throw new Error("You can not join this live.");
+      throw new Error("Could not get a live pass. Are you logged in?");
+    }
     return data.token;
   }
+  LS.loadBw = async function () {
+    if (!LS.user) return;
+    try { const r = await sb.rpc("blocked_with_me"); LS._bw = new Set(r.data || []); } catch (x) { LS._bw = LS._bw || new Set(); }
+  };
 
   /* ---------- real-time chat + gifts feed (realtime + polling backup) ---------- */
   function chatFeed(streamId, onMsg, onDel) {
     const seen = new Set();
     let lastId = 0, ready = false, stopped = false, ch = null, poll = null;
     async function deliver(rows, live) {
+      rows.forEach((m) => { if (LS._bw && LS._bw.has(m.user_id) && !seen.has(m.id)) { seen.add(m.id); if (m.id > lastId) lastId = m.id; } });
       const fresh = rows.filter((m) => !seen.has(m.id));
       if (!fresh.length) return;
       await ensureNames(fresh.map((m) => m.user_id));
@@ -3634,6 +3643,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       });
     }
     async function load() {
+      try { await LS.loadBw(); } catch (e) { /* ignore */ }
       try {
         const { data } = await sb.from("messages").select("id,user_id,body,kind,gift,created_at").eq("stream_id", streamId).order("id", { ascending: false }).limit(25);
         await deliver((data || []).reverse(), false);
@@ -3655,8 +3665,9 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         .subscribe();
     } catch (e) { /* polling still works */ }
     poll = setInterval(pollNow, 3500);
+    const bwT = setInterval(() => { LS.loadBw(); }, 30000);
     return () => {
-      stopped = true; clearInterval(poll);
+      stopped = true; clearInterval(poll); clearInterval(bwT);
       try { if (ch) sb.removeChannel(ch); } catch (e) { /* ignore */ }
     };
   }
