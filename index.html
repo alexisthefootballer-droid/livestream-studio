@@ -18742,5 +18742,85 @@ function tick(){
 setInterval(tick,800);
 })();
 </script>
+<style id="tt-gs1">
+html.gl-setup #tabbar,html.gl-setup .spacer{display:none !important}
+html.gl-setup,html.gl-setup body{overflow:hidden !important}
+html.gl-setup .topbar{position:fixed;top:0;left:0;right:0;z-index:40;background:transparent !important;border:0 !important}
+html.gl-setup .topbar .logo{display:none}
+html.gl-setup .preview:not(.pin){position:fixed !important;inset:0;width:100%;height:100vh;height:100dvh;max-height:none !important;aspect-ratio:auto !important;z-index:1}
+html.gl-setup .preview:not(.pin) ~ .pad{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;padding:12px 14px 10px;border-radius:22px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.gl-setup .pad > .row,html.gl-setup .pad > [data-gsfx],html.gl-setup .pad > .note,html.gl-setup .pad > label.field > select,html.gl-setup .pad > label.field:nth-of-type(2){display:none !important}
+html.gl-setup .pad > label.field{margin-top:6px;font-size:0}
+html.gl-setup .pad > label.field input{font-size:16px;height:42px;background:rgba(255,255,255,.1);border:0;color:#fff}
+html.gl-setup #go{margin-top:10px}
+#gsTools{display:flex;justify-content:space-around;align-items:flex-start;margin:0 0 6px}
+#gsTools button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;min-width:58px;padding:2px 0}
+#gsTools i{font-style:normal;font-size:26px;line-height:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+html.gl-setup #srcBox{margin:8px 0 0}
+html.gl-setup #srcBox .src-t,html.gl-setup #srcBox .src-n{display:none}
+html.gl-setup #srcBox .src-row{justify-content:center;gap:4px}
+html.gl-setup #srcBox .src-row button{background:none !important;border:0 !important;opacity:.6;font-size:14px;padding:6px 10px}
+html.gl-setup #srcBox .src-row button.on{opacity:1;color:#fff;border-bottom:2px solid #fe2c55 !important;border-radius:0}
+html:not(.gl-setup) #gsTools{display:none}
+</style>
+<script id="tt-gs1js">
+(function(){
+var sh=null,moved=[],tried=false;
+var IC={
+ layout:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 12h17"/></svg>',
+ background:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 18l5.5-5 4 3.5 3-2.5 3.5 3"/></svg>',
+ video:'<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="14" height="13" rx="2.5"/><path d="M17 10.5l4-2.5v8l-4-2.5"/></svg>',
+ music:'<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>'};
+function pad(){return document.querySelector(".preview:not(.pin) ~ .pad")}
+function go(){return document.getElementById("go")}
+function groups(){
+ var p=pad(),g0=go();if(!p||!g0)return null;
+ var kids=[].slice.call(p.children),g=[],cur=null,on=false;
+ for(var i=0;i<kids.length;i++){var k=kids[i];if(k===g0)break;
+  if(k.tagName==="H4"&&/Screen layout/i.test(k.textContent))on=true;
+  if(!on)continue;
+  if(k.tagName==="H4"||!cur){cur={t:k.textContent.trim(),n:[]};g.push(cur)}
+  cur.n.push(k)}
+ return g}
+function key(t){return /layout/i.test(t)?"layout":/background/i.test(t)?"background":/video/i.test(t)?"video":"music"}
+function label(t){return {layout:"Layout",background:"Photo",video:"Video",music:"Music"}[key(t)]}
+function put(){var g0=go();moved.forEach(function(n){if(g0&&g0.parentNode)g0.parentNode.insertBefore(n,g0)});moved=[]}
+function home(){put();var g=groups();if(!g)return;
+ var h='<div class="lk-grid">';
+ g.forEach(function(x,i){h+='<button type="button" class="lk-t" data-i="'+i+'"><i>'+IC[key(x.t)]+'</i>'+label(x.t)+'</button>'});
+ h+='</div>';sh.querySelector(".lk-sh").innerHTML=h;sh._g=g}
+function page(i){var x=sh._g[i];if(!x)return;var s=sh.querySelector(".lk-sh");
+ s.innerHTML='<div class="lk-top"><button type="button" class="lk-b" aria-label="Back">\u2039</button><b>'+label(x.t)+'</b><button type="button" class="lk-x" aria-label="Close">\u2715</button></div><div class="lk-body"></div>';
+ var body=s.querySelector(".lk-body");x.n.forEach(function(n){body.appendChild(n);moved.push(n)})}
+function openFx(){if(sh)return;if(!groups())return;
+ sh=document.createElement("div");sh.className="lk-ov";sh.innerHTML='<div class="lk-sh"></div>';
+ var p=pad();(p&&p.parentNode||document.body).appendChild(sh);home();
+ sh.addEventListener("click",function(e){var t=e.target.closest(".lk-t");if(t){page(+t.dataset.i);return}
+  if(e.target.closest(".lk-b")){home();return}
+  if(e.target===sh||e.target.closest(".lk-x"))closeFx()})}
+function closeFx(){if(!sh)return;put();sh.remove();sh=null}
+function clickId(id){var b=document.getElementById(id);if(b)b.click()}
+function build(p){
+ var d=document.createElement("div");d.id="gsTools";
+ d.innerHTML='<button type="button" data-k="flip"><i>\uD83D\uDD04</i><span>Flip</span></button><button type="button" data-k="fx"><i>\u2728</i><span>Effects</span></button><button type="button" data-k="mic"><i>\uD83C\uDFA4</i><span id="gsMic">Mic on</span></button><button type="button" data-k="cam"><i>\uD83D\uDCF7</i><span id="gsCam">Camera</span></button><button type="button" data-k="set"><i>\u2699\uFE0F</i><span>Settings</span></button>';
+ p.insertBefore(d,p.firstChild);
+ d.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.dataset.k;
+  if(k==="flip")clickId("flip");else if(k==="fx")openFx();else if(k==="mic")clickId("mic");else if(k==="cam")clickId("cam");else if(k==="set")clickId("toolsbtn")})}
+function tick(){
+ var p=pad(),live=!!document.querySelector(".preview.pin"),setup=!!(p&&go()&&!live);
+ document.documentElement.classList.toggle("gl-setup",setup);
+ if(!setup){if(sh)closeFx();tried=false;return}
+ if(!document.getElementById("gsTools"))build(p);
+ if(!sh){var g=groups();if(g)g.forEach(function(x){x.n.forEach(function(n){n.setAttribute("data-gsfx","1")})})}
+ var sb=document.getElementById("srcBox"),g0=go();
+ if(sb&&g0&&g0.nextSibling!==sb&&!sb.dataset.gs){sb.dataset.gs="1";g0.parentNode.insertBefore(sb,g0.nextSibling)}
+ var cam=document.getElementById("cam"),mic=document.getElementById("mic");
+ if(cam&&!tried&&/turn on camera/i.test(cam.textContent)){tried=true;cam.click()}
+ var gc=document.getElementById("gsCam"),gm=document.getElementById("gsMic");
+ if(cam&&gc)gc.textContent=/turn off/i.test(cam.textContent)?"Camera on":"Camera off";
+ if(mic&&gm)gm.textContent=/off/i.test(mic.textContent)?"Mic off":"Mic on"}
+setInterval(tick,400);
+})();
+</script>
 </body>
 </html>
