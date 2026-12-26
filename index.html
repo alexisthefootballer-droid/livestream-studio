@@ -18930,5 +18930,104 @@ window.addEventListener("hashchange",function(){hide();setTimeout(pollGoal,800)}
 })();
 
 </script>
+<style id="tt-bt1">
+#gsTools button{min-width:50px !important}
+#btOv{position:fixed;inset:0;background:#0009;z-index:500;display:flex;align-items:flex-end}
+.bt-sh{width:100%;background:#161618;color:#fff;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box}
+.bt-top{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.bt-x{background:#ffffff1f;border:0;color:#fff;border-radius:50%;width:32px;height:32px}
+.bt-p{margin:6px 0 14px;color:#ffffffaa;font-size:14px}
+.bt-r{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:16px}
+.bt-r span{width:96px}.bt-r input{flex:1;accent-color:#fe2c55}.bt-r em{font-style:normal;width:30px;text-align:right;color:#ffffffaa}
+.bt-act{display:flex;gap:10px;margin-top:16px}.bt-act button{flex:1;border:0;border-radius:24px;padding:13px;font-size:16px;font-weight:800;color:#fff}
+.bt-rs{background:#2a2a2e}.bt-ok{background:#fe2c55}
+</style>
+<script id="tt-bt1js">
+
+(function(){
+var md=navigator.mediaDevices;if(!md||!md.getUserMedia||!window.LS)return;
+var KEY="ms_beautify",B={smooth:0,bright:0,glow:0};
+try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){B.smooth=+o.smooth||0;B.bright=+o.bright||0;B.glow=+o.glow||0}}catch(e){}
+LS.bt=B;
+function any(){return B.smooth>0||B.bright>0||B.glow>0}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(B))}catch(e){}}
+var active=0;
+var CANF=!!(window.CanvasRenderingContext2D&&"filter" in CanvasRenderingContext2D.prototype);
+function build(raw){
+  var vt=raw.getVideoTracks()[0];if(!vt)return raw;
+  var st=vt.getSettings?vt.getSettings():{},W=st.width||640,H=st.height||480;
+  var v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.srcObject=new MediaStream([vt]);
+  var cv=document.createElement("canvas");cv.width=W;cv.height=H;var cx=cv.getContext("2d");
+  var sc=document.createElement("canvas"),sx=sc.getContext("2d"),sc2=document.createElement("canvas"),sx2=sc2.getContext("2d");
+  var dead=false;
+  function draw(){
+    if(v.readyState<2||!v.videoWidth)return;
+    if(cv.width!==v.videoWidth||cv.height!==v.videoHeight){cv.width=v.videoWidth;cv.height=v.videoHeight}
+    var w=cv.width,h=cv.height;
+    cx.globalCompositeOperation="source-over";cx.globalAlpha=1;cx.drawImage(v,0,0,w,h);
+    if(B.smooth>0){
+      var sw=Math.max(16,w>>2),sh=Math.max(16,h>>2);
+      if(sc.width!==sw){sc.width=sw;sc.height=sh}
+      if(CANF){sx.filter="blur(2px)";sx.drawImage(v,0,0,sw,sh);sx.filter="none"}
+      else{var tw=Math.max(8,w>>3),th=Math.max(8,h>>3);if(sc2.width!==tw){sc2.width=tw;sc2.height=th}sx2.drawImage(v,0,0,tw,th);sx.drawImage(sc2,0,0,sw,sh)}
+      cx.imageSmoothingEnabled=true;cx.globalAlpha=B.smooth/100*0.65;cx.drawImage(sc,0,0,w,h);cx.globalAlpha=1;
+    }
+    if(B.bright>0){cx.globalAlpha=B.bright/100*0.26;cx.fillStyle="#ffffff";cx.fillRect(0,0,w,h);cx.globalAlpha=1}
+    if(B.glow>0){cx.globalCompositeOperation="soft-light";cx.globalAlpha=B.glow/100*0.55;cx.fillStyle="#ff8fa8";cx.fillRect(0,0,w,h);cx.globalAlpha=1;cx.globalCompositeOperation="source-over"}
+  }
+  function loop(){if(dead)return;try{draw()}catch(e){}
+    if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(loop);else setTimeout(loop,33)}
+  v.play().catch(function(){});loop();
+  var out=cv.captureStream(30),ot=out.getVideoTracks()[0];
+  var os=ot.stop.bind(ot);
+  ot.stop=function(){if(dead)return;dead=true;active=Math.max(0,active-1);try{os()}catch(e){}try{vt.stop()}catch(e){}try{v.srcObject=null}catch(e){}};
+  var gs=ot.getSettings.bind(ot);
+  ot.getSettings=function(){var a={};try{a=vt.getSettings()||{}}catch(e){}var b=gs();for(var k in b)a[k]=b[k];return a};
+  raw.getAudioTracks().forEach(function(a){out.addTrack(a)});
+  active++;
+  return out;
+}
+var prev=md.getUserMedia.bind(md);
+md.getUserMedia=async function(c){
+  var s=await prev(c);
+  try{
+    if(!c||!c.video||!any()||!document.getElementById("cam")||document.querySelector(".cm-ov"))return s;
+    var chip=document.querySelector("#srcBox [data-src].on");if(chip&&chip.dataset.src!=="camera")return s;
+    if(!HTMLCanvasElement.prototype.captureStream||!s.getVideoTracks().length)return s;
+    return build(s);
+  }catch(e){return s}
+};
+function restart(){
+  if(document.querySelector(".preview.pin"))return;
+  var b=document.getElementById("cam");if(!b)return;
+  if(/off camera/i.test(b.textContent)){b.click();setTimeout(function(){b.click()},80)}
+}
+var rt=0;
+function changed(){save();if(any()&&!active){clearTimeout(rt);rt=setTimeout(function(){if(!active)restart()},500)}}
+/* ---------- UI ---------- */
+function openSheet(){
+  if(document.getElementById("btOv"))return;
+  var ov=document.createElement("div");ov.id="btOv";
+  var camOff=document.getElementById("cam")&&/on camera/i.test(document.getElementById("cam").textContent);
+  ov.innerHTML='<div class="bt-sh"><div class="bt-top"><b>\u2728 Beautify</b><button type="button" class="bt-x">\u2715</button></div><p class="bt-p">'+(camOff?'Turn on your camera to see the change.':'Move a slider. You see it on your camera now.')+'</p>'+
+  [["smooth","Smooth skin"],["bright","Brighten"],["glow","Rosy glow"]].map(function(r){return '<label class="bt-r"><span>'+r[1]+'</span><input type="range" min="0" max="100" step="1" data-k="'+r[0]+'" value="'+B[r[0]]+'"><em>'+B[r[0]]+'</em></label>'}).join("")+
+  '<div class="bt-act"><button type="button" class="bt-rs">Reset</button><button type="button" class="bt-ok">Done</button></div></div>';
+  document.body.appendChild(ov);
+  function close(){ov.remove()}
+  ov.querySelector(".bt-x").onclick=close;ov.querySelector(".bt-ok").onclick=close;
+  ov.addEventListener("click",function(e){if(e.target===ov)close()});
+  ov.addEventListener("input",function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;B[k]=+e.target.value;e.target.nextElementSibling.textContent=B[k];changed()});
+  ov.querySelector(".bt-rs").onclick=function(){B.smooth=B.bright=B.glow=0;[].forEach.call(ov.querySelectorAll("input"),function(i){i.value=0;i.nextElementSibling.textContent=0});save()};
+}
+function tick(){
+  var t=document.getElementById("gsTools");if(!t||document.getElementById("btBtn"))return;
+  var b=document.createElement("button");b.type="button";b.id="btBtn";b.innerHTML='<i>\uD83E\uDE84</i><span>Beautify</span>';
+  var f=t.querySelector('[data-k="flip"]');if(f)f.insertAdjacentElement("afterend",b);else t.insertBefore(b,t.firstChild);
+  b.onclick=openSheet;
+}
+setInterval(tick,500);
+})();
+
+</script>
 </body>
 </html>
