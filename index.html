@@ -4274,6 +4274,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     room.on(LK.RoomEvent.Reconnecting, () => { LS.devIssues.unshift({ t: Date.now(), m: "Connection lost, reconnecting" }); LS.devIssues.length = Math.min(LS.devIssues.length, 8); });
     room.on(LK.RoomEvent.ActiveSpeakersChanged, (sp) => { if (gtiles) gtiles.speaking((sp || []).map((x) => x.identity)); });
     room.on(LK.RoomEvent.TrackSubscribed, (track, pub, p) => {
+      if (p && String(p.identity).endsWith(":studio")) return;
       if (track.kind === "video") { if (gtiles) gtiles.add(p.identity, track); }
       else if (track.kind === "audio") { const el = track.attach(); gaudio.appendChild(el); }
     });
@@ -4335,7 +4336,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         } catch (e) { /* ignore */ }
       });
       room.on(LK.RoomEvent.ParticipantConnected, async (p) => {
-        if (!p || LS.hostLists.marked.has(p.identity)) return;
+        if (!p || String(p.identity).endsWith(":studio") || LS.hostLists.marked.has(p.identity)) return;
         await ensureNames([p.identity]);
         const ln = await LS.profLine(p.identity);
         const el = document.createElement("div"); el.className = "msg";
@@ -4486,10 +4487,12 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
           const joinBtn = document.createElement("button"); joinBtn.className = "join-btn hidden"; joinBtn.type = "button"; roomDiv.appendChild(joinBtn);
           let mySeat = null, seatCount = st.seat_count || 0, onStage = false, localStream = null, seatCam = st.seat_cam !== false;
           const count = () => { const n = roomEl.remoteParticipants ? roomEl.remoteParticipants.size : 0; if (vc) vc.textContent = "👁 " + fmtN(n); };
+          let studioOn = false;
           const onTrack = (track, p) => {
             const id = p && p.identity;
             if (track.kind === "video") {
-              if (id === st.host_id) sw.setHost(new MediaStream([track.mediaStreamTrack]));
+              if (id === st.host_id + ":studio") { studioOn = true; sw.setHost(new MediaStream([track.mediaStreamTrack])); }
+              else if (id === st.host_id) { if (!studioOn) sw.setHost(new MediaStream([track.mediaStreamTrack])); }
               else if (id !== myId) tiles.add(id, track);
             } else if (track.kind === "audio") {
               const el = track.attach(); el.setAttribute("playsinline", ""); audioBox.appendChild(el);
@@ -4498,14 +4501,14 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
           };
           roomEl.on(LK.RoomEvent.TrackSubscribed, (track, pub, p) => onTrack(track, p));
           roomEl.on(LK.RoomEvent.TrackUnsubscribed, (track, pub, p) => {
-            if (track.kind === "video") { if (p && p.identity === st.host_id) sw.setHost(null); else if (p) tiles.remove(p.identity); }
+            if (track.kind === "video") { if (p && p.identity === st.host_id + ":studio") { studioOn = false; sw.setHost(null); } else if (p && p.identity === st.host_id) { if (!studioOn) sw.setHost(null); } else if (p) tiles.remove(p.identity); }
             else try { track.detach().forEach((e) => e.remove()); } catch (e) { /* ignore */ }
           });
           guestsBox.dataset.vr = st.voice_ring || "green";
           roomEl.on(LK.RoomEvent.ActiveSpeakersChanged, (sp) => tiles.speaking((sp || []).map((x) => x.identity)));
           roomEl.on(LK.RoomEvent.ParticipantConnected, count);
           roomEl.on(LK.RoomEvent.ParticipantConnected, async (p) => {
-            if (!p || p.identity === st.host_id || p.identity === myId) return;
+            if (!p || p.identity === st.host_id || p.identity === st.host_id + ":studio" || p.identity === myId) return;
             await ensureNames([p.identity]);
             if (LS.vset && LS.vset.get("joins") === false) return;
             const ln = await LS.profLine(p.identity);
@@ -18647,5 +18650,97 @@ if(!seen.has(g)){seen.add(g);var mo=new MutationObserver(function(){apply(g)});m
 setInterval(hook,500);
 })();
 </script>
-<style id="tt-dmdel2">.bubble.deleted{font-style:italic;opacity:.75;background:transparent !important;border:1px dashed rgba(255,255,255,.35) !important;color:#aab !important}</style></body>
+<style id="tt-dmdel2">.bubble.deleted{font-style:italic;opacity:.75;background:transparent !important;border:1px dashed rgba(255,255,255,.35) !important;color:#aab !important}</style><style id="tt-src1">
+.src-box{margin:14px 0 6px}.src-t{font-weight:700;margin:0 0 8px;opacity:.9}
+.src-row{display:flex;flex-wrap:wrap;gap:8px}
+.src-row button{padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:600;font-size:14px}
+.src-row button.on{background:#fe2c55;border-color:#fe2c55}
+.src-n{font-size:12.5px;opacity:.7;margin:8px 0 0}
+#stuFab{position:fixed;right:12px;top:236px;z-index:60;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px}
+.stu-ov{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.stu-sh{width:100%;max-height:88vh;overflow:auto;background:#1f1f22;color:#fff;border-radius:18px 18px 0 0;padding:14px 16px 26px;box-sizing:border-box}
+.stu-h{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:8px}
+.stu-x{background:none;border:0;color:#fff;font-size:20px}
+.stu-st{margin:6px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px}.stu-st.ok{background:rgba(46,230,107,.18)}
+.stu-r{margin:10px 0}.stu-r small{display:block;opacity:.7;margin-bottom:4px}
+.stu-v{display:flex;gap:8px}.stu-v input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #3a3a42;background:#15151b;color:#fff;font-size:13px}
+.stu-v button{padding:0 14px;border:0;border-radius:10px;background:#fe2c55;color:#fff;font-weight:700}
+.stu-g{margin-top:16px;font-size:14px;line-height:1.5}.stu-g ol{margin:6px 0 0;padding-left:20px}.stu-g a{color:#6ab7ff}
+.stu-n{font-size:13px;opacity:.7}
+</style>
+<script id="tt-src1js">
+(function(){
+var md=navigator.mediaDevices;if(!md||!md.getUserMedia)return;
+var orig=md.getUserMedia.bind(md);
+var mode="camera",canScreen=!!md.getDisplayMedia;
+function SB(){return window.LS&&window.LS.sb}
+function blackStream(wantAudio){
+ var c=document.createElement("canvas");c.width=640;c.height=360;var x=c.getContext("2d");
+ function p(){x.fillStyle="#000";x.fillRect(0,0,640,360);x.fillStyle="#9a9aa3";x.textAlign="center";x.font="bold 26px system-ui,sans-serif";x.fillText("LIVE Studio is on",320,170);x.font="18px system-ui,sans-serif";x.fillText("The video comes from your streaming app",320,205)}
+ p();var out=c.captureStream(5);var iv=setInterval(p,500);
+ var vt=out.getVideoTracks()[0],os=vt.stop.bind(vt);vt.stop=function(){clearInterval(iv);os()};
+ if(wantAudio){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();var d=ctx.createMediaStreamDestination();d.stream.getAudioTracks().forEach(function(t){out.addTrack(t)})}catch(e){}}
+ return out}
+md.getUserMedia=async function(c){
+ if(mode==="studio"&&c&&c.video)return blackStream(!!c.audio);
+ if(mode==="screen"&&c&&c.video&&md.getDisplayMedia){
+  var ds=await md.getDisplayMedia({video:{frameRate:30},audio:true});
+  var out=new MediaStream(ds.getVideoTracks()),mic=null,has=false;
+  var ctx=new (window.AudioContext||window.webkitAudioContext)(),dest=ctx.createMediaStreamDestination();
+  if(ds.getAudioTracks().length){ctx.createMediaStreamSource(new MediaStream([ds.getAudioTracks()[0]])).connect(dest);has=true}
+  if(c.audio){try{mic=await orig({audio:c.audio});ctx.createMediaStreamSource(mic).connect(dest);has=true}catch(e){}}
+  if(has)dest.stream.getAudioTracks().forEach(function(t){out.addTrack(t)});
+  var vt=out.getVideoTracks()[0];
+  function stopAll(){try{ds.getTracks().forEach(function(t){t.stop()})}catch(e){}try{mic&&mic.getTracks().forEach(function(t){t.stop()})}catch(e){}try{ctx.close()}catch(e){}}
+  var os=vt.stop.bind(vt);vt.stop=function(){os();stopAll()};
+  vt.addEventListener("ended",function(){var b=document.getElementById("cam");if(b&&/off camera/i.test(b.textContent))b.click()});
+  return out}
+ return orig(c)};
+function restart(){if(document.querySelector(".preview.pin"))return;var b=document.getElementById("cam");if(!b)return;if(/off camera/i.test(b.textContent)){b.click();setTimeout(function(){b.click()},60)}else b.click()}
+function paintBox(box){[].forEach.call(box.querySelectorAll("[data-src]"),function(x){x.classList.toggle("on",x.dataset.src===mode)})}
+function addBox(){
+ var go=document.getElementById("go");if(!go||document.getElementById("srcBox"))return;
+ var d=document.createElement("div");d.id="srcBox";d.className="src-box";
+ d.innerHTML='<div class="src-t">Stream from</div><div class="src-row"><button type="button" data-src="camera" class="on">📷 Camera</button>'+(canScreen?'<button type="button" data-src="screen">🖥 Share screen</button>':'')+'<button type="button" data-src="studio">🎮 LIVE Studio</button></div>'+(canScreen?'':'<p class="src-n">Phone browsers can not share the screen. For mobile gaming or OBS, choose LIVE Studio.</p>');
+ go.parentNode.insertBefore(d,go);paintBox(d);
+ d.addEventListener("click",function(e){var b=e.target.closest("[data-src]");if(!b)return;if(document.querySelector(".preview.pin"))return;mode=b.dataset.src;paintBox(d);restart()})}
+var shown=false,fab=null,ov=null,pollT=null;
+function liveOn(){return !!document.querySelector(".preview.pin")}
+function closeStu(){if(ov){ov.remove();ov=null}if(pollT){clearInterval(pollT);pollT=null}}
+async function openStu(){
+ if(ov)return;var sb=SB(),LSx=window.LS;if(!sb||!LSx||!LSx.user)return;
+ ov=document.createElement("div");ov.className="stu-ov";
+ ov.innerHTML='<div class="stu-sh"><div class="stu-h"><b>🎮 LIVE Studio</b><button type="button" class="stu-x">✕</button></div><div class="stu-b">Getting your stream key…</div></div>';
+ document.body.appendChild(ov);
+ ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest(".stu-x"))closeStu()});
+ var bd=ov.querySelector(".stu-b");
+ try{
+  var r=await sb.from("streams").select("room_name").eq("host_id",LSx.user.id).eq("is_live",true).order("created_at",{ascending:false}).limit(1);
+  var room=r.data&&r.data[0]&&r.data[0].room_name;if(!room)throw new Error("no_live");
+  var pr=LSx.myProfile||{};
+  var f=await sb.functions.invoke("live-studio",{body:{roomName:room,displayName:pr.display_name||pr.username||"Host"}});
+  var d=f.data;if(f.error||!d||!d.url){var det=d&&d.detail?d.detail:"";throw new Error(det||"ingress")}
+  var full=d.url.replace(/\/$/,"")+"/"+d.streamKey;
+  function row(l,v,k){return '<div class="stu-r"><small>'+l+'</small><div class="stu-v"><input readonly value="'+v.replace(/"/g,"&quot;")+'"><button type="button" data-c="'+k+'">Copy</button></div></div>'}
+  bd.innerHTML='<p class="stu-st" id="stuSt">⏳ Waiting for your streaming app…</p>'+row("Server",d.url,"u")+row("Stream key (keep it secret)",d.streamKey,"k")+row("Full link (for phone apps)",full,"f")
+  +'<div class="stu-g"><b>On a PC (OBS Studio, free)</b><ol><li>Install <a href="https://obsproject.com/" target="_blank" rel="noopener">OBS Studio</a>.</li><li>Settings → Stream → Service: <b>Custom</b>.</li><li>Paste the Server and the Stream key, press OK, then <b>Start Streaming</b>.</li></ol></div>'
+  +'<div class="stu-g"><b>On a phone (mobile gaming)</b><ol><li>Install a free app: <a href="https://play.google.com/store/apps/details?id=com.wmspanel.larix_broadcaster" target="_blank" rel="noopener">Larix Broadcaster</a> or <a href="https://play.google.com/store/apps/details?id=com.prism.live" target="_blank" rel="noopener">PRISM Live Studio</a>.</li><li>Add a new RTMP connection and paste the <b>Full link</b>.</li><li>Choose screen or game capture in the app and start.</li></ol></div>';
+  bd.addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;var i=b.parentNode.querySelector("input");i.select();try{navigator.clipboard.writeText(i.value)}catch(x){document.execCommand("copy")}b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)});
+  pollT=setInterval(async function(){try{var s=await sb.functions.invoke("live-studio",{body:{action:"status",roomName:room}});var st=s.data&&s.data.status,el=document.getElementById("stuSt");if(!el)return;
+   if(st===1||st===2){el.textContent="✅ Connected. You are live from your streaming app.";el.className="stu-st ok"}else if(st===3){el.textContent="⚠️ The streaming app had a problem. Check the key and try again."}else{el.textContent="⏳ Waiting for your streaming app…";el.className="stu-st"}}catch(e){}},3000);
+ }catch(e){bd.innerHTML='<p class="stu-st">Could not get your stream key. '+String(e&&e.message||"").replace(/</g,"&lt;").slice(0,200)+'</p><p class="stu-n">If this keeps happening, tell Claude exactly what you see here.</p>'}
+}
+function tick(){
+ addBox();
+ var live=liveOn();
+ if(live&&mode==="studio"){
+  if(!fab){fab=document.createElement("button");fab.type="button";fab.id="stuFab";fab.textContent="🎮";fab.setAttribute("aria-label","LIVE Studio");fab.onclick=openStu;document.body.appendChild(fab)}
+  if(!shown){shown=true;openStu()}
+ }
+ if(!live){shown=false;if(fab){fab.remove();fab=null}closeStu()}
+}
+setInterval(tick,800);
+})();
+</script>
+</body>
 </html>
