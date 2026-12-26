@@ -18829,5 +18829,106 @@ setInterval(tick,400);
 .guests.lay-side .gslot:not(.gtile) i,.guests.lay-rt1 .gslot:not(.gtile) i,.guests.lay-rt2 .gslot:not(.gtile) i{font-size:26px !important;top:calc(50% - 28px)}
 .guests.lay-side .gslot:not(.gtile)::after,.guests.lay-rt1 .gslot:not(.gtile)::after,.guests.lay-rt2 .gslot:not(.gtile)::after{font-size:11px !important;top:calc(50% + 2px) !important}
 </style>
+<style id="tt-gl1">
+#glRow{margin:8px 0 4px}
+#glBtn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffff1f;border:0;color:#fff;border-radius:14px;padding:12px 14px;font-size:16px;font-weight:700}
+#glBtn em{font-style:normal;font-weight:500;color:#ffffffaa;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+#glOv{position:fixed;inset:0;background:#0009;z-index:500;display:flex;align-items:flex-end}
+.gl-sh{width:100%;max-height:86vh;display:flex;flex-direction:column;background:#161618;color:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
+.gl-top{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.gl-x{background:#ffffff1f;border:0;color:#fff;border-radius:50%;width:32px;height:32px}
+.gl-p{margin:6px 0 10px;color:#ffffffaa;font-size:14px}
+.gl-q{width:100%;box-sizing:border-box;background:#2a2a2e;border:0;color:#fff;border-radius:12px;padding:11px 12px;font-size:16px;margin-bottom:8px}
+.gl-list{overflow-y:auto;flex:1;min-height:140px;max-height:38vh}
+.gl-g{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;border-bottom:1px solid #ffffff14;color:#fff;padding:9px 6px;text-align:left;font-size:16px}
+.gl-g.on{background:#ff2d5533;border-radius:10px}
+.gl-g .gi{font-size:26px;width:34px;text-align:center}.gl-g .gn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gl-g .gc{color:#ffd86b;font-size:14px}
+.gl-e{padding:20px;text-align:center;color:#ffffff88}
+.gl-tg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.gl-ch{display:flex;gap:6px;flex:1}.gl-ch button{background:#2a2a2e;border:0;color:#fff;border-radius:10px;padding:8px 10px;font-size:14px}
+.gl-n{width:84px;background:#2a2a2e;border:1px solid transparent;color:#fff;border-radius:10px;padding:8px;font-size:16px}
+.gl-act{display:flex;gap:10px}.gl-act button{flex:1;border:0;border-radius:24px;padding:13px;font-size:16px;font-weight:800;color:#fff}
+.gl-rm{background:#2a2a2e}.gl-save{background:#fe2c55}
+#glPill{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 76px);z-index:60;pointer-events:none;background:#000a;border-radius:14px;padding:5px 10px 7px;color:#fff;font-size:13px;max-width:62vw}
+#glPill .gl-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#glPill .gl-bar{height:5px;background:#ffffff33;border-radius:3px;margin-top:4px;overflow:hidden}
+#glPill .gl-bar i{display:block;height:100%;background:linear-gradient(90deg,#fe2c55,#ffc93c);border-radius:3px;transition:width .4s}
+#glPill.done .gl-bar i{background:#2fd47a}
+</style>
+<script id="tt-gl1js">
+
+(function(){
+function sbc(){return window.LS&&window.LS.sb}
+window.__lsGoal=window.__lsGoal||null;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var prev=window.LS&&LS.startBroadcast;
+if(prev&&!prev.__gl){
+  LS.startBroadcast=async function(){
+    var bc=await prev.apply(this,arguments);
+    var g=window.__lsGoal;
+    if(g&&g.gift&&sbc()&&LS.user){try{await sbc().from("streams").update({goal_gift:g.gift,goal_target:g.target}).eq("host_id",LS.user.id).eq("is_live",true)}catch(e){}window.__lsGoal=null;refreshBtn()}
+    return bc};
+  LS.startBroadcast.__gl=1;
+}
+function refreshBtn(){var b=document.getElementById("glBtn");if(!b)return;var g=window.__lsGoal;b.querySelector("em").textContent=g&&g.gift?(g.icon+" "+g.gift+" x "+g.target):"Not set";}
+function giftList(){var seen={},out=[];(window.LS&&LS.GIFTS||[]).forEach(function(x){if(!seen[x.name]){seen[x.name]=1;out.push(x)}});return out}
+function openSheet(){
+  if(document.getElementById("glOv"))return;
+  var all=giftList(),cur=window.__lsGoal||{gift:"",target:10,icon:""};
+  var ov=document.createElement("div");ov.id="glOv";
+  ov.innerHTML='<div class="gl-sh"><div class="gl-top"><b>\uD83C\uDFAF LIVE goal</b><button type="button" class="gl-x">\u2715</button></div><p class="gl-p">Pick a gift and how many you want. Viewers see a progress bar on your LIVE.</p><input class="gl-q" type="search" placeholder="Search gifts"><div class="gl-list"></div><div class="gl-tg"><span>How many</span><div class="gl-ch"></div><input class="gl-n" type="number" min="1" max="100000" inputmode="numeric"></div><div class="gl-act"><button type="button" class="gl-rm">Remove goal</button><button type="button" class="gl-save">Save goal</button></div></div>';
+  document.body.appendChild(ov);
+  var list=ov.querySelector(".gl-list"),q=ov.querySelector(".gl-q"),n=ov.querySelector(".gl-n"),ch=ov.querySelector(".gl-ch");
+  n.value=cur.target||10;
+  [5,10,50,100,500].forEach(function(v){var b=document.createElement("button");b.type="button";b.textContent=v;b.onclick=function(){n.value=v};ch.appendChild(b)});
+  function draw(){var t=q.value.trim().toLowerCase();var a=t?all.filter(function(x){return x.name.toLowerCase().indexOf(t)>-1}):all.slice().sort(function(x,y){return x.cost-y.cost});
+    list.innerHTML=a.slice(0,80).map(function(x){return '<button type="button" class="gl-g'+(x.name===cur.gift?' on':'')+'" data-n="'+esc(x.name)+'"><span class="gi">'+x.icon+'</span><span class="gn">'+esc(x.name)+'</span><span class="gc">\uD83E\uDE99 '+x.cost+'</span></button>'}).join("")||'<div class="gl-e">No gift found</div>'}
+  draw();q.oninput=draw;
+  list.onclick=function(e){var b=e.target.closest(".gl-g");if(!b)return;var nm=b.dataset.n,g=all.filter(function(x){return x.name===nm})[0];cur={gift:nm,icon:g?g.icon:"",target:cur.target};list.querySelectorAll(".gl-g").forEach(function(x){x.classList.toggle("on",x===b)})};
+  function close(){ov.remove()}
+  ov.querySelector(".gl-x").onclick=close;ov.onclick=function(e){if(e.target===ov)close()};
+  ov.querySelector(".gl-rm").onclick=function(){window.__lsGoal=null;refreshBtn();close()};
+  ov.querySelector(".gl-save").onclick=function(){var v=Math.max(1,Math.min(100000,parseInt(n.value,10)||0));if(!cur.gift||!v){if(!cur.gift)list.style.outline="1px solid #f55";return}window.__lsGoal={gift:cur.gift,icon:cur.icon,target:v};refreshBtn();close()};
+}
+function setupTick(){
+  var setup=document.querySelector(".preview:not(.pin) ~ .pad")&&document.getElementById("go")&&!document.querySelector(".preview.pin");
+  var row=document.getElementById("glRow");
+  if(!setup){if(row)row.remove();return}
+  if(row)return;
+  var tools=document.getElementById("gsTools");if(!tools)return;
+  row=document.createElement("div");row.id="glRow";
+  row.innerHTML='<button type="button" id="glBtn"><span>\uD83C\uDFAF LIVE goal</span><em>Not set</em></button>';
+  tools.insertAdjacentElement("afterend",row);
+  row.querySelector("button").onclick=openSheet;refreshBtn();
+}
+var sid=null,busy=false;
+async function findStream(){
+  var m=location.hash.match(/^#\/live\/([0-9a-f-]{20,})/i);if(m)return m[1];
+  if(document.querySelector(".preview.pin")&&window.LS&&LS.user&&sbc()){
+    try{var r=await sbc().from("streams").select("id").eq("host_id",LS.user.id).eq("is_live",true).order("created_at",{ascending:false}).limit(1);return r.data&&r.data[0]&&r.data[0].id||null}catch(e){}}
+  return null}
+function pill(){var p=document.getElementById("glPill");if(!p){p=document.createElement("div");p.id="glPill";document.body.appendChild(p)}return p}
+function hide(){var p=document.getElementById("glPill");if(p)p.remove()}
+async function pollGoal(){
+  if(busy||!sbc())return;busy=true;
+  try{
+    sid=await findStream();
+    if(!sid){hide();return}
+    var r=await sbc().from("streams").select("goal_gift,goal_target,is_live").eq("id",sid).limit(1);
+    var s=r.data&&r.data[0];
+    if(!s||!s.goal_gift||!s.goal_target||s.is_live===false){hide();return}
+    var c=await sbc().from("messages").select("id",{count:"exact",head:true}).eq("stream_id",sid).eq("kind","gift").eq("gift",s.goal_gift);
+    var n=c.count||0,done=n>=s.goal_target,icon="";
+    (window.LS&&LS.GIFTS||[]).forEach(function(x){if(x.name===s.goal_gift&&!icon)icon=x.icon});
+    var p=pill();p.className=done?"done":"";
+    p.innerHTML='<div class="gl-t">'+(done?'\uD83C\uDF89 Goal reached! ':'\uD83C\uDFAF ')+icon+' '+esc(s.goal_gift)+' <b>'+Math.min(n,s.goal_target)+'/'+s.goal_target+'</b></div><div class="gl-bar"><i style="width:'+Math.min(100,Math.round(n*100/s.goal_target))+'%"></i></div>';
+  }catch(e){}finally{busy=false}
+}
+setInterval(setupTick,500);
+setInterval(pollGoal,6000);setTimeout(pollGoal,1500);
+window.addEventListener("hashchange",function(){hide();setTimeout(pollGoal,800)});
+})();
+
+</script>
 </body>
 </html>
