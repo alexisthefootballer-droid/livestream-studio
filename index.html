@@ -3068,7 +3068,32 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
           location.hash = "#/profile";
         } else {
           const { error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) { msg(nice(error.message)); return; }
+          if (error) {
+            if (/banned/i.test(String(error.message || ""))) {
+              let info = null; try { const r = await sb.rpc("ban_info", { p_login: email }); info = r.data; } catch (x) { /* ignore */ }
+              if (info && info.banned) {
+                let card = $("#sus", view); if (!card) { card = document.createElement("div"); card.id = "sus"; card.className = "authcard"; $("#af", view).after(card); }
+                const E2 = LS.esc, until = info.until ? "until " + new Date(info.until).toLocaleString() : "permanently";
+                const sent = info.appeal_status === "open";
+                card.innerHTML = "<h3>Account suspended</h3><small>Your account is suspended " + until + ".<br><b>Reason:</b> " + E2(info.reason || "Breaking the rules") + "</small>"
+                  + (info.appeal_status === "rejected" && info.appeal_reply ? "<p style=\"margin:10px 0 0\"><b>Our answer:</b> " + E2(info.appeal_reply) + "</p>" : "")
+                  + (sent ? "<p style=\"margin:12px 0 0\">Your review request was sent. We will answer you soon.</p>"
+                    : "<textarea id=\"susT\" maxlength=\"1000\" placeholder=\"Write to us if you think this is a mistake\" style=\"width:100%;min-height:90px;margin-top:12px;border-radius:12px;border:1px solid #3a3a42;background:#15151b;color:#fff;padding:10px;box-sizing:border-box\"></textarea><button class=\"btn big\" id=\"susB\" type=\"button\" style=\"margin-top:8px\">Ask for a review</button><div class=\"formmsg\" id=\"susM\"></div>");
+                msg("");
+                const sb2 = $("#susB", card);
+                if (sb2) sb2.addEventListener("click", async () => {
+                  const t = $("#susT", card).value.trim(), m2 = $("#susM", card);
+                  if (t.length < 5) { m2.textContent = "Write a few words first."; return; }
+                  sb2.disabled = true;
+                  const r = await sb.rpc("submit_appeal", { p_login: email, p_message: t });
+                  if (r.error) { sb2.disabled = false; m2.textContent = /already_sent/.test(r.error.message) ? "You already sent a request. Please wait." : /too_many/.test(r.error.message) ? "Too many requests today. Try again tomorrow." : "Could not send. Try again."; return; }
+                  card.innerHTML = "<h3>Request sent</h3><small>We will review your account and answer you. Try logging in again later.</small>";
+                });
+                return;
+              }
+            }
+            msg(nice(error.message)); return;
+          }
           location.hash = "#/profile";
         }
       } catch (err) {
@@ -14911,7 +14936,7 @@ async function E(b){var r=await sb.functions.invoke("admin-action",{body:b});if(
 var admUid=null,admOk=false,admChecked=false;
 async function checkAdmin(){var u=LS.user&&LS.user.id||null;if(!u){admOk=false;admUid=null;return false}if(admUid===u&&admChecked)return admOk;try{admOk=(await R("is_admin"))===true}catch(e){admOk=false}admUid=u;admChecked=true;return admOk}
 var ov=null,tab="overview",sub="open",cfg={};
-var TABS=[["overview","Overview"],["reports","Reports"],["live","Live now"],["users","Users"],["support","Support"],["log","Log"]];
+var TABS=[["overview","Overview"],["reports","Reports"],["live","Live now"],["users","Users"],["support","Support"],["appeals","Appeals"],["log","Log"]];
 async function openAdmin(){
  if(ov)return;
  if(!(await checkAdmin())){toast("Admins only");return}
@@ -14928,7 +14953,7 @@ async function draw(){
  if(!ov)return;tabsDraw();var bd=ov.querySelector("#adBd");bd.innerHTML='<div class="ad-empty">Loading…</div>';
  try{
   if(tab==="overview")await vOverview(bd);else if(tab==="reports")await vReports(bd);else if(tab==="live")await vLive(bd);
-  else if(tab==="users")await vUsers(bd,"");else if(tab==="support")await vSupport(bd);else await vLog(bd)
+  else if(tab==="users")await vUsers(bd,"");else if(tab==="support")await vSupport(bd);else if(tab==="appeals")await vAppeals(bd);else await vLog(bd)
  }catch(e){bd.innerHTML='<div class="ad-empty">Could not load. '+esc(e&&e.message||"")+'</div>'}}
 async function vOverview(bd){
  var o=await R("admin_overview");cfg=o.cfg||{};var ai=cfg.mode==="ai";var st=null;try{st=await E({action:"status"})}catch(e){}
@@ -14970,6 +14995,9 @@ async function vSupport(bd){
  var s=sub==="ans"?"answered":"open";var rows=await R("admin_list_tickets",{p_status:s});
  var chips='<div class="ad-chips">'+[["open","Waiting"],["ans","Answered"]].map(function(c){return'<button data-a="sub" data-s="'+c[0]+'" class="'+(c[0]===sub?"on":"")+'">'+c[1]+'</button>'}).join("")+'</div>';
  bd.innerHTML=chips+(rows.length?rows.map(function(t){return'<div class="ad-card"><div class="ad-h"><b>'+esc(t.topic||"Help")+'</b><small>'+ago(t.created_at)+'</small></div><p class="ad-p">@'+esc(t.username||"?")+': '+esc(t.body)+'</p>'+(t.reply?'<p class="ad-p">↪ '+esc(t.reply)+'</p>':'')+(s==="open"?'<textarea class="ad-ta" id="adR'+t.id+'" placeholder="Write your reply"></textarea><div class="ad-acts"><button class="ad-b" data-a="reply" data-id="'+t.id+'">Send reply</button></div>':'')+'</div>'}).join(""):'<div class="ad-empty">Nothing here.</div>')}
+async function vAppeals(bd){
+ var rows=await R("admin_list_appeals",{p_status:"open"});
+ bd.innerHTML=rows.length?rows.map(function(t){return'<div class="ad-card"><div class="ad-h"><b>@'+esc(t.username||"?")+'</b><small>'+ago(t.created_at)+'</small></div><p class="ad-p"><b>Suspended for:</b> '+esc(t.reason||"Rule violation")+(t.until?' (until '+new Date(t.until).toLocaleString()+')':' (permanent)')+'</p><p class="ad-p">“'+esc(t.message)+'”</p><textarea class="ad-ta" id="adA'+t.id+'" placeholder="Reply to the member (optional)"></textarea><div class="ad-acts"><button class="ad-b" data-a="appok" data-id="'+t.id+'" data-u="'+t.user_id+'">Restore account</button><button class="ad-b red" data-a="appno" data-id="'+t.id+'" data-u="'+t.user_id+'">Keep suspended</button></div></div>'}).join(""):'<div class="ad-empty">No review requests.</div>'}
 async function vLog(bd){
  var rows=await R("admin_log",{p_limit:80});
  bd.innerHTML=rows.length?rows.map(function(a){return'<div class="ad-card"><div class="ad-h"><b>'+esc(a.action.replace(/_/g," "))+'</b><small>'+ago(a.created_at)+'</small></div><p class="ad-p">'+(a.actor==="ai"?"\u{1F916} AI":"\u{1F9D1}‍\u{1F4BC} "+esc(a.actor_name))+(a.target?" · @"+esc(a.target):"")+(a.note?"<br>"+esc(a.note):"")+'</p>'+((a.can_unban||a.can_unhide)?'<div class="ad-acts">'+(a.can_unban?'<button class="ad-b" data-a="unban" data-u="'+a.target_user+'">Undo (restore account)</button>':'')+(a.can_unhide?'<button class="ad-b" data-a="hide" data-v="'+a.target_id+'" data-h="0">Undo (unhide video)</button>':'')+'</div>':'')+'</div>'}).join(""):'<div class="ad-empty">No actions yet.</div>'}
@@ -14986,8 +15014,9 @@ async function onClick(e){
   if(a==="hide"){await R("admin_hide_video",{p_video:b.dataset.v,p_hidden:b.dataset.h==="1"});toast(b.dataset.h==="1"?"Video hidden":"Video restored")}
   else if(a==="delvid"){if(!confirm("Delete this video for good?")){b.disabled=false;return}await R("admin_delete_video",{p_video:b.dataset.v});toast("Video deleted")}
   else if(a==="dismiss"){await R("admin_dismiss_report",{p_id:b.dataset.id});toast("Dismissed")}
-  else if(a==="susp"){if(!confirm("Suspend this account for "+(cfg.suspend_hours||24)+" hours?")){b.disabled=false;return}await E({action:"ban",user_id:b.dataset.u,hours:cfg.suspend_hours||24,reason:"Suspended by admin"});toast("Account suspended")}
-  else if(a==="ban"){if(!confirm("Ban this account permanently?")){b.disabled=false;return}await E({action:"ban",user_id:b.dataset.u,reason:"Banned by admin"});toast("Account banned")}
+  else if(a==="susp"){var why=prompt("Suspend for "+(cfg.suspend_hours||24)+" hours. Tell the member why (they will see this):","Breaking the community rules");if(why===null){b.disabled=false;return}await E({action:"ban",user_id:b.dataset.u,hours:cfg.suspend_hours||24,reason:why.trim()||"Breaking the community rules"});toast("Account suspended")}
+  else if(a==="ban"){var why2=prompt("Ban permanently. Tell the member why (they will see this):","Breaking the community rules");if(why2===null){b.disabled=false;return}await E({action:"ban",user_id:b.dataset.u,reason:why2.trim()||"Breaking the community rules"});toast("Account banned")}
+  else if(a==="appok"||a==="appno"){var ta=ov.querySelector("#adA"+b.dataset.id);var rp=ta?ta.value.trim():"";if(a==="appok")await E({action:"unban",user_id:b.dataset.u});await R("admin_resolve_appeal",{p_id:b.dataset.id,p_accept:a==="appok",p_reply:rp});toast(a==="appok"?"Account restored":"Kept suspended")}
   else if(a==="unban"){await E({action:"unban",user_id:b.dataset.u});toast("Account restored")}
   else if(a==="endlive"){if(!confirm("End this LIVE now?")){b.disabled=false;return}await R("admin_end_stream",{p_stream:b.dataset.id});toast("LIVE ended")}
   else if(a==="reply"){var t=ov.querySelector("#adR"+b.dataset.id).value.trim();if(t.length<2){toast("Write a reply first");b.disabled=false;return}await R("admin_reply_ticket",{p_id:+b.dataset.id,p_reply:t});toast("Reply sent")}
