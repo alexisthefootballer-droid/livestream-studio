@@ -19081,5 +19081,29 @@ setInterval(tick,500);
 })();
 
 </script>
+<script id="tt-pg1js">
+
+(function(){
+var LS=window.LS;if(!LS||!LS.GIFTS||!LS.GIFT_GROUPS)return;
+var NAME="\uD83D\uDD25 Popular";
+var pa=LS.autoFx;
+if(pa&&!pa.__pg){LS.autoFx=function(g){if(g&&g.pop)g=Object.assign({},g,{group:g.pop});var a=[].slice.call(arguments);a[0]=g;return pa.apply(this,a)};LS.autoFx.__pg=1}
+var FALL=["Rose","Finger Heart","Hearts","Coffee","Cap","GG","Bravo","Confetti","Ice Cream Cone","Heart Me","Cake Slice","Perfume"];
+function build(names){
+  LS.GIFTS=LS.GIFTS.filter(function(g){return !g.pop});
+  var seen={},pick=[];
+  names.concat(FALL).forEach(function(n){if(!seen[n]&&pick.length<20){seen[n]=1;pick.push(n)}});
+  var items=[];
+  pick.forEach(function(n){var o=null;for(var i=0;i<LS.GIFTS.length;i++){if(LS.GIFTS[i].name===n){o=LS.GIFTS[i];break}}
+    if(o)items.push({icon:o.icon,name:o.name,big:o.big,group:NAME,cost:o.cost,pop:o.group})});
+  LS.GIFTS=items.concat(LS.GIFTS);
+}
+build([]);
+(async function(){
+  try{if(!LS.sb)return;var r=await LS.sb.rpc("popular_gifts");if(r.error||!r.data)return;build(r.data.map(function(x){return x.gift}))}catch(e){}
+})();
+})();
+
+</script>
 </body>
 </html>
