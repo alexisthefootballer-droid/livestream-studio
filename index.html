@@ -3005,7 +3005,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
     Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("Saving took too long. Check your internet and tap Save again.")), ms))]);
   const nice = (m) => {
     m = String(m || "");
-    if (/invalid login/i.test(m)) return "Wrong email or password.";
+    if (/invalid login/i.test(m)) return "Wrong email or password."; if (/under_18/i.test(m)) return "Sorry, you must be 18 or older to create a MingleDeck account.";
     if (/already registered|already been registered/i.test(m)) return "That email already has an account. Log in instead.";
     if (/rate limit/i.test(m)) return "Too many tries. Wait a few minutes and try again.";
     if (/password/i.test(m) && /6/.test(m)) return "Use a password with at least 6 characters.";
@@ -3032,6 +3032,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       <div class="seg wide" id="mode"><button data-m="signup" class="on">Sign up</button><button data-m="login">Log in</button></div>
       <form class="pad" id="af" autocomplete="on">
         <label class="field" id="unwrap">Username<input id="au" maxlength="20" autocapitalize="none" autocomplete="username" placeholder="letters, numbers, _"></label>
+        <label class="field" id="dobwrap">Date of birth (you must be 18 or older)<input id="adob" type="date" autocomplete="bday" max="2100-01-01"></label>
         <label class="field">Email<input id="ae" type="email" autocomplete="email" placeholder="you@example.com" required></label>
         <label class="field">Password<input id="ap" type="password" autocomplete="current-password" minlength="6" placeholder="at least 6 characters" required></label>
         <div class="formmsg" id="am" role="status"></div>
@@ -3045,7 +3046,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       if (!b) return;
       mode = b.dataset.m;
       $$("#mode button", view).forEach((x) => x.classList.toggle("on", x === b));
-      $("#unwrap", view).classList.toggle("hidden", mode === "login");
+      $("#unwrap", view).classList.toggle("hidden", mode === "login"); $("#dobwrap", view).classList.toggle("hidden", mode === "login");
       $("#asub", view).textContent = mode === "signup" ? "Create account" : "Log in";
       $("#ap", view).autocomplete = mode === "signup" ? "new-password" : "current-password";
       msg("");
@@ -3060,9 +3061,16 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
         if (mode === "signup") {
           const username = cleanName($("#au", view).value);
           if (username.length < 3) { msg("Pick a username with at least 3 letters or numbers."); return; }
+          const dob = $("#adob", view).value;
+          if (!dob) { msg("Enter your date of birth."); return; }
+          const bd = new Date(dob + "T00:00:00"), now = new Date();
+          if (isNaN(bd.getTime()) || bd.getFullYear() < 1900 || bd > now) { msg("Enter a real date of birth."); return; }
+          let age = now.getFullYear() - bd.getFullYear(); const md = now.getMonth() - bd.getMonth();
+          if (md < 0 || (md === 0 && now.getDate() < bd.getDate())) age--;
+          if (age < 18) { msg("Sorry, you must be 18 or older to create a MingleDeck account."); return; }
           const { data: taken } = await sb.from("profiles").select("id").eq("username", username).maybeSingle();
           if (taken) { msg("That username is taken. Try another one."); return; }
-          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username, dob } } });
           if (error) { msg(nice(error.message)); return; }
           if (!data.session) { msg("Account created. Check your email for a confirmation link, then come back and log in.", true); return; }
           location.hash = "#/profile";
