@@ -14985,7 +14985,25 @@ async function vOverview(bd){
  +'<p class="ad-p">'+(ai?"AI auto is ON. New reports are reviewed automatically. It only hides a video or suspends a user when at least 2 different people reported it. Unclear cases wait here for you. Everything it does is in the Log and can be undone.":"Manual is ON. You review every report yourself. You still get a notification for each new report.")+'</p>'
  +(ai?'<div class="ad-row2"><label>Reports needed (no AI)<input type="number" id="adTh" min="2" max="20" value="'+(cfg.threshold||3)+'"></label><label>Suspend hours<input type="number" id="adHr" min="1" max="720" value="'+(cfg.suspend_hours||24)+'"></label></div><button class="ad-b" data-a="savecfg">Save settings</button>':"")
  +'<p class="ad-p">'+(st?(st.ai_key?"✅ AI reviewer connected.":"⚠️ AI key not found. AI auto will use report counts only."):"")+'</p></div>'
- +'<div class="ad-grid">'+[["Users",o.users],["Live now",o.live],["Videos",o.videos],["Open reports",o.open_reports],["Open support",o.open_tickets],["Banned now",o.banned],["AI actions 24h",o.ai_actions_24h]].map(function(x){return'<div class="ad-st"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join("")+'</div>'}
+ +'<div class="ad-grid">'+[["Users",o.users],["Live now",o.live],["Videos",o.videos],["Open reports",o.open_reports],["Open support",o.open_tickets],["Banned now",o.banned],["AI actions 24h",o.ai_actions_24h]].map(function(x){return'<div class="ad-st"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join("")+'</div>';
+ try{var dd=await R("admin_dashboard");admRole=dd.role;bd.insertAdjacentHTML("beforeend",dashHtml(dd))}catch(e){}}
+var admRole=null;
+function nf(n){return Number(n||0).toLocaleString()}
+function usd(m){return"$"+(Number(m||0)/1e6).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function usd0(v){return"$"+Number(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function secH(t,items){return'<b class="ad-t" style="display:block;margin:16px 0 8px">'+t+'</b><div class="ad-grid">'+items.map(function(x){return'<div class="ad-st"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join("")+'</div>'}
+function dashHtml(d){
+ var h='<div class="ad-p" style="margin-top:14px">Your role: <b>'+esc(d.role)+'</b></div>';
+ h+=secH("People",[["Registered users",nf(d.users)],["Active 24h",nf(d.active_24h)],["Active 7 days",nf(d.active_7d)],["New today",nf(d.new_24h)],["New 7 days",nf(d.new_7d)],["New 30 days",nf(d.new_30d)]]);
+ h+=secH("Live and calls",[["Live now",nf(d.live_now)],["Watching now",nf(d.viewers_now)],["Lives 24h",nf(d.lives_24h)],["Calls active",nf(d.calls_active)],["Calls ringing",nf(d.calls_ringing)],["Calls 24h",nf(d.calls_24h)]]);
+ h+=secH("Engagement (24h)",[["Video likes",nf(d.likes_24h)],["Video comments",nf(d.comments_24h)],["Live chat",nf(d.chat_24h)],["Direct messages",nf(d.dms_24h)],["New follows",nf(d.follows_24h)]]);
+ h+=secH("Safety",[["Open reports",nf(d.open_reports)],["Banned or suspended",nf(d.banned)],["Open appeals",nf(d.appeals_open)],["Open support",nf(d.tickets_open)]]);
+ var m=d.money;
+ if(m){
+  h+=secH("Money (USD)",[["Coin sales 30d",usd0(m.coin_sales_30d)],["Coin sales all time",usd0(m.coin_sales_all)],["Coin orders 30d",nf(m.coin_orders_30d)],["Shop commission 30d",usd0(m.shop_commission_30d)],["Collab commission 30d",usd0(m.collab_commission_30d)],["Enigma subscribers",nf(m.enigma_active)]]);
+  h+=secH("Gifts and creators",[["Gifts sent 30d",nf(m.gifts_30d)],["Gift coins 30d",nf(m.gift_coins_30d)],["Creators earned (all time)",usd(m.creator_earned_micro)],["Creator balances now",usd(m.creator_balance_micro)],["Withdrawals pending",nf(m.withdraw_pending)],["Pending amount",usd(m.withdraw_pending_micro)],["Withdrawals paid",usd(m.withdraw_paid_micro)]]);
+ }
+ return h}
 function repCard(r){
  var media=r.kind==="video"&&(r.thumb_path||r.video_path)?(r.thumb_path?'<img class="ad-th" src="'+esc(vurl(r.thumb_path))+'" alt="">':'<video class="ad-th" muted preload="metadata" src="'+esc(vurl(r.video_path))+'#t=0.5"></video>'):"";
  var btn='';
