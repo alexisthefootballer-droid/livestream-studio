@@ -19198,5 +19198,62 @@ window.addEventListener("hashchange",function(){var el=document.getElementById("
 })();
 
 </script>
+<style id="tt-ag1">
+#agOv{position:fixed;inset:0;z-index:3000;background:#0b0b0f;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.ag-c{width:100%;max-width:380px;text-align:center}
+.ag-c h2{margin:0 0 10px;font-size:24px}.ag-c p{color:#ffffffbb;font-size:16px;line-height:1.5;margin:0 0 18px}
+#agD{width:100%;box-sizing:border-box;background:#2a2a2e;border:0;color:#fff;border-radius:12px;padding:14px;font-size:18px;margin-bottom:10px}
+#agM{min-height:22px;color:#ff8fa8;font-size:14px;margin-bottom:8px}
+#agGo{width:100%;border:0;border-radius:26px;padding:14px;font-size:17px;font-weight:800;color:#fff;background:#fe2c55}
+#agGo:disabled{opacity:.6}
+#agOut{margin-top:14px;background:none;border:0;color:#ffffff99;font-size:15px;text-decoration:underline}
+</style>
+<script id="tt-ag1js">
+
+(function(){
+if(!window.LS)return;
+var done=false,busy=false,shown=false;
+function sbc(){return LS.sb}
+async function need(){
+  try{
+    var u=LS.user;if(!u||!sbc())return false;
+    var r=await sbc().from("profiles").select("birth_year").eq("id",u.id).maybeSingle();
+    if(r.error)return false;
+    var by=r.data&&r.data.birth_year;
+    if(by&&(new Date().getFullYear()-by)>=18)return false;
+    try{var a=await sbc().rpc("is_admin");if(a&&a.data===true)return false}catch(e){}
+    return true;
+  }catch(e){return false}
+}
+function show(){
+  if(shown)return;shown=true;
+  var ov=document.createElement("div");ov.id="agOv";
+  ov.innerHTML='<div class="ag-c"><h2>One quick step</h2><p>MingleDeck is for people aged <b>18 and older</b>. Enter your date of birth to keep using your account.</p><input id="agD" type="date" max="2100-01-01"><div id="agM"></div><button type="button" id="agGo">Continue</button><button type="button" id="agOut">Log out</button></div>';
+  document.body.appendChild(ov);
+  var m=ov.querySelector("#agM"),inp=ov.querySelector("#agD"),go=ov.querySelector("#agGo");
+  ov.querySelector("#agOut").onclick=async function(){try{await sbc().auth.signOut()}catch(e){}location.hash="#/auth";location.reload()};
+  go.onclick=async function(){
+    var v=inp.value;
+    if(!v){m.textContent="Enter your date of birth.";return}
+    var d=new Date(v+"T00:00:00"),n=new Date();
+    if(isNaN(d.getTime())||d.getFullYear()<1900||d>n){m.textContent="Enter a real date of birth.";return}
+    go.disabled=true;m.textContent="Checking\u2026";
+    try{
+      var r=await sbc().functions.invoke("age-gate",{body:{dob:v}});
+      if(r.error||!r.data||!r.data.ok)throw new Error("x");
+      if(r.data.adult){ov.remove();done=true;return}
+      ov.querySelector(".ag-c").innerHTML='<h2>Sorry</h2><p>MingleDeck is for people aged 18 and older. Your account has been closed.</p>';
+      setTimeout(async function(){try{await sbc().auth.signOut()}catch(e){}location.hash="#/auth";location.reload()},4000);
+    }catch(e){go.disabled=false;m.textContent="Could not check. Try again."}
+  };
+}
+async function tick(){
+  if(done||busy||shown)return;busy=true;
+  try{if(await need())show();else if(LS.user)done=true}finally{busy=false}
+}
+setInterval(tick,2500);setTimeout(tick,1500);
+})();
+
+</script>
 </body>
 </html>
