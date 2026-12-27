@@ -2583,7 +2583,8 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
       if (t != null) gTab = t;
       const big = gSec === "big" || gSec === "excl";
       let list = [];
-      LS.GIFTS.forEach((g, idx) => { const ex = g.name === "Level Up Ship"; if (gSec === "excl") { if (ex) list.push({ g, idx }); } else if (!ex && (g.cost >= BIG_MIN) === big) list.push({ g, idx }); });
+      const seenG = new Set();
+      LS.GIFTS.forEach((g, idx) => { const ex = g.name === "Level Up Ship"; if (gSec === "excl") { if (ex) list.push({ g, idx }); } else if (!ex && (g.cost >= BIG_MIN) === big) { if (big && g.pop) return; const key = (g.pop ? "P|" : "") + g.name; if (seenG.has(key)) return; seenG.add(key); list.push({ g, idx }); } });
       const tabs = $("#giftTabs", view);
       if (big) {
         tabs.style.display = "none";
