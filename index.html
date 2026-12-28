@@ -3273,6 +3273,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
 
   /* ---------- AI chat moderation ---------- */
   LS.moderate = async function (text, where, streamId) {
+    if (where === "dm" && /^::stk::https:\/\/media\d*\.giphy\.com\/[^\s]+$/.test(String(text||"").trim())) return { allowed: true };
     const fail = streamId ? { allowed: false, message: "Could not send. Try again." } : { allowed: true };
     if (!sb) return fail;
     try {
