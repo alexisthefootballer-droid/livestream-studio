@@ -8472,7 +8472,8 @@ window.LSQR=function(text){for(var t=2;t<=30;t++){try{var q=new Q(t,EC.M);q.addD
       if (!v || busy || !other) return;
       busy = true;
       try {
-        const mod = await LS.moderate(v, "dm");
+        const isStk = /^::stk::https:\/\/media\d*\.giphy\.com\//.test(v);
+        const mod = isStk ? { allowed: true } : await LS.moderate(v, "dm");
         if (mod && mod.allowed === false) { note("Message not sent. " + (mod.message || "It breaks the chat rules.")); return; }
         const r = await sb.rpc("send_dm", { p_to: other.id, p_body: v });
         if (r.error) { note(errText(r.error)); return; }
@@ -16454,7 +16455,7 @@ function ui(){
       var im=e.target.closest("img");if(!im)return;
       var prev=m.value;m.value="::stk::"+im.dataset.u;
       send.click();
-      setTimeout(function(){if(m.value===""&&prev)m.value=prev;if(!m.value.trim()&&!pinned)bar.classList.add("hid")},700);
+      setTimeout(function(){if((m.value===""||m.value.indexOf("::stk::")===0)&&true)m.value=prev||"";if(!m.value.trim()&&!pinned)bar.classList.add("hid")},900);
     });
   }
   return bar;
