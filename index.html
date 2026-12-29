@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0b12">
+  <meta name="theme-color" content="#0a1a4f">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -529,6 +529,10 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
 <div id="msplash" aria-hidden="true"><style>
 #msplash{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 42%,#1c1530 0%,#0b0b0f 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease}
 #msplash.out{opacity:0;pointer-events:none}
+#msplash{background:radial-gradient(circle at 50% 42%,#16328f 0%,#0a1a4f 55%,#050d2b 100%)!important}
+#msplash .lg{width:min(68vw,300px);height:auto;opacity:0;transform:scale(.8);animation:mslogo .9s cubic-bezier(.2,.8,.2,1) .1s forwards}
+@keyframes mslogo{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#msplash .lg{animation:none;opacity:1;transform:none}}
 #msplash svg{width:132px;height:132px;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,190,60,.35))}
 #msplash .ln{fill:none;stroke:url(#msg);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;animation:msdraw 1.5s cubic-bezier(.6,.1,.3,1) .15s forwards}
 #msplash .fl{fill:url(#msg);opacity:0;animation:msfill .7s ease 1.45s forwards}
@@ -543,10 +547,7 @@ button.tl-val { background: none; border: 0; cursor: pointer; }
 @keyframes msdot{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-6px);opacity:1}}
 @media (prefers-reduced-motion:reduce){#msplash .ln{animation:none;stroke-dashoffset:0}#msplash .fl,#msplash .wm,#msplash .dots{animation:none;opacity:1}#msplash .dots i{animation:none}}
 </style>
-<svg viewBox="0 0 100 100"><defs><linearGradient id="msg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#ffb62e"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient></defs>
-<path class="fl" d="M18 80V22l32 34 32-34v58H70V50L50 72 30 50v30z"/>
-<path class="ln" d="M18 80V22l32 34 32-34v58"/></svg>
-<div class="wm">Mingle<b>Deck</b></div><div class="dots"><i></i><i></i><i></i></div>
+<img class="lg" src="/logo-navy.svg" alt="MingleDeck"><div class="dots"><i></i><i></i><i></i></div>
 <script>(function(){var t0=Date.now(),el=document.getElementById("msplash"),done=false;
 function hide(){if(done)return;done=true;try{el.classList.add("out");setTimeout(function(){try{el.remove()}catch(e){}},520)}catch(e){}}
 function ready(){var v=document.getElementById("view");return document.readyState==="complete"&&v&&v.children.length>0}
