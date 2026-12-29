@@ -19509,5 +19509,87 @@ async function decorate(){
 setInterval(decorate,1200);
 })();
 </script>
+<style id="tt-gs2">
+html.gl-setup .preview:not(.pin) ~ .pad{left:0 !important;right:0 !important;bottom:0 !important;border-radius:0 !important;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.82) 28%) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;padding:70px 12px calc(8px + env(safe-area-inset-bottom)) !important}
+html.gl-setup #gsTools{display:grid !important;grid-template-columns:repeat(5,1fr);row-gap:16px;margin:0 0 16px !important}
+html.gl-setup #gsTools button{min-width:0 !important;font-size:13px !important;font-weight:600;gap:6px}
+html.gl-setup #gsTools i{font-size:0 !important;line-height:0 !important}
+html.gl-setup #gsTools i svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+html.gl-setup #gsTools [data-k="fx"]{order:1}html.gl-setup #gsTools #btBtn{order:2}html.gl-setup #gsTools #fcBtn{order:3}html.gl-setup #gsTools [data-k="flip"]{order:4}html.gl-setup #gsTools [data-k="cam"]{order:5}html.gl-setup #gsTools [data-k="mic"]{order:6}html.gl-setup #gsTools [data-k="set"]{order:7}
+#gsCard{display:contents}
+html.gl-setup #gsCard{display:block;background:#1c1c1e;border-radius:24px;padding:16px 16px 14px}
+html.gl-setup #gsCard > label.field{margin:0 !important;font-size:0 !important;display:block}
+html.gl-setup #gsCard > label.field input{font-size:22px !important;font-weight:600;height:44px !important;background:transparent !important;border:0 !important;padding:0 !important;color:#fff;outline:none}
+html.gl-setup #gsCard > label.field input::placeholder{color:#8a8a90}
+#gsCatRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+#gsCat{background:none;border:0;color:#fff;font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px;padding:6px 0;min-width:0}
+#gsCat b{font-size:24px;color:#fff;font-weight:700}
+#gsCat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+#gsCatRow #glRow{margin:0 !important}
+#gsCatRow #glBtn{width:auto !important;background:none !important;padding:6px 0 !important;font-size:18px !important;gap:8px !important}
+#gsCatRow #glBtn em{display:none !important}
+html.gl-setup #gsCard #go{margin:0 !important;border-radius:30px;height:58px;font-size:20px;font-weight:700;background:#fe2c55 !important}
+html.gl-setup #srcBox{margin:12px 0 0 !important}
+html.gl-setup #srcBox .src-row button{font-size:16px !important;opacity:.55;font-weight:600}
+html.gl-setup #srcBox .src-row button.on{border-bottom:0 !important;opacity:1}
+html.gl-setup .pad > label.field[data-gscat]{display:none !important}
+.gsc-ov{position:fixed;inset:0;background:#0009;z-index:600;display:flex;align-items:flex-end}
+.gsc-sh{width:100%;max-height:70vh;overflow:auto;background:#161618;color:#fff;border-radius:20px 20px 0 0;padding:14px 8px calc(14px + env(safe-area-inset-bottom))}
+.gsc-sh h3{margin:4px 14px 8px;font-size:18px}
+.gsc-sh button{display:flex;justify-content:space-between;width:100%;background:none;border:0;color:#fff;font-size:17px;padding:14px;text-align:left}
+.gsc-sh button.on{color:#fe2c55;font-weight:700}
+</style>
+<script id="tt-gs2js">
+(function(){
+var P={
+ flip:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+ beauty:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+ fx:'<polygon points="12 2.5 14.9 9 22 9.6 16.6 14.2 18.3 21 12 17.3 5.7 21 7.4 14.2 2 9.6 9.1 9"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ cam:'<path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ heart:'<path d="M12 20s-7-4.4-9-9.2C1.8 7 4 4 7 4c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3 0 5.2 3 4 6.8-2 4.8-9 9.2-9 9.2z"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+};
+function svg(k){return'<svg viewBox="0 0 24 24">'+P[k]+'</svg>'}
+function setIcon(b,k){var i=b.querySelector("i");if(i&&i.dataset.sv!==k){i.dataset.sv=k;i.innerHTML=svg(k)}}
+function openCat(sel){
+  if(document.querySelector(".gsc-ov"))return;
+  var ov=document.createElement("div");ov.className="gsc-ov";
+  var cur=sel.value;
+  ov.innerHTML='<div class="gsc-sh"><h3>Choose a topic</h3>'+[].map.call(sel.options,function(o){return'<button type="button" data-v="'+o.value.replace(/"/g,"&quot;")+'" class="'+(o.value===cur?"on":"")+'"><span>'+o.textContent+'</span><span>'+(o.value===cur?"✓":"")+'</span></button>'}).join("")+'</div>';
+  ov.addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(b){sel.value=b.dataset.v;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));var t=document.querySelector("#gsCat span");if(t)t.textContent=sel.value}
+    if(b||e.target===ov)ov.remove()});
+  document.body.appendChild(ov);
+}
+function tick(){
+  var setup=document.documentElement.classList.contains("gl-setup");
+  var back=document.querySelector(".topbar .icon-btn");
+  if(back){if(setup&&back.textContent!=="✕"){back.dataset.o=back.textContent;back.textContent="✕"}else if(!setup&&back.textContent==="✕"&&back.dataset.o){back.textContent=back.dataset.o}}
+  if(!setup)return;
+  var t=document.getElementById("gsTools");if(!t)return;
+  [["flip","flip"],["fx","fx"],["mic","mic"],["cam","cam"],["set","gear"]].forEach(function(p){var b=t.querySelector('[data-k="'+p[0]+'"]');if(b)setIcon(b,p[1])});
+  var bt=document.getElementById("btBtn");if(bt)setIcon(bt,"beauty");
+  var fc=document.getElementById("fcBtn");if(fc)setIcon(fc,"heart");
+  var pad=document.querySelector(".preview:not(.pin) ~ .pad"),go=document.getElementById("go");if(!pad||!go)return;
+  var title=document.getElementById("title"),sel=document.getElementById("cat");if(!title||!sel)return;
+  var tl=title.closest("label"),cl=sel.closest("label");
+  if(cl)cl.setAttribute("data-gscat","1");
+  title.setAttribute("placeholder","Add a title");
+  var card=document.getElementById("gsCard");
+  if(!card){
+    card=document.createElement("div");card.id="gsCard";pad.insertBefore(card,tl);
+    card.appendChild(tl);
+    var row=document.createElement("div");row.id="gsCatRow";row.innerHTML='<button type="button" id="gsCat"><b>#</b><span></span></button>';card.appendChild(row);
+    row.querySelector("span").textContent=sel.value;row.firstChild.onclick=function(){openCat(sel)};
+    card.appendChild(go);
+    var sb=document.getElementById("srcBox");if(sb){sb.dataset.gs="1";card.insertAdjacentElement("afterend",sb)}
+  }
+  var gl=document.getElementById("glRow"),rw=document.getElementById("gsCatRow");
+  if(gl&&rw&&gl.parentNode!==rw)rw.appendChild(gl);
+  var sb2=document.getElementById("srcBox");if(sb2&&card&&sb2.previousElementSibling!==card&&sb2.parentNode===pad){sb2.dataset.gs="1";card.insertAdjacentElement("afterend",sb2)}
+}
+setInterval(tick,300);
+})();
+</script>
 </body>
 </html>
