@@ -19384,22 +19384,53 @@ function gb(){try{var k=localStorage.getItem(BK);return BUB[k]?k:"default"}catch
 function applyB(){var k=gb();st.textContent=k==="default"?"":".dmchat .bubble.me{background:"+BUB[k]+"!important"+(k==="gold"?";color:#1a1405":"")+"}"}
 applyB();
 var esc=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-var other=null,prefs={pinned:false,starred:false};
+var DEF={pinned:false,starred:false,muted:false,mute_calls:false,tone:"default"};var other=null,prefs=Object.assign({},DEF);
 async function loadOther(un){
   if(other&&other.username===un)return other;
   var r=await sb.from("profiles").select("*").eq("username",un).maybeSingle();other=r&&r.data||null;
-  prefs={pinned:false,starred:false};
-  if(other&&LSx.user){var q=await sb.from("chat_prefs").select("pinned,starred").eq("user_id",LSx.user.id).eq("other_id",other.id).maybeSingle();if(q&&q.data)prefs=q.data}
+  prefs=Object.assign({},DEF);
+  if(other&&LSx.user){var q=await sb.from("chat_prefs").select("pinned,starred,muted,mute_calls,tone").eq("user_id",LSx.user.id).eq("other_id",other.id).maybeSingle();if(q&&q.data)prefs=Object.assign({},DEF,q.data)}
   return other;
 }
 async function setPref(k,v){
   if(!other||!LSx.user)return false;
   prefs[k]=v;
-  var row={user_id:LSx.user.id,other_id:other.id,pinned:!!prefs.pinned,starred:!!prefs.starred,updated_at:new Date().toISOString()};
+  var row={user_id:LSx.user.id,other_id:other.id,pinned:!!prefs.pinned,starred:!!prefs.starred,muted:!!prefs.muted,mute_calls:!!prefs.mute_calls,tone:prefs.tone||"default",updated_at:new Date().toISOString()};
   var r=await sb.from("chat_prefs").upsert(row,{onConflict:"user_id,other_id"});
-  if(r.error){prefs[k]=!v;return false}return true;
+  if(r.error){prefs[k]=(k==="tone")?"default":!v;return false}if(window.__cmReload)window.__cmReload();return true;
 }
 function toast(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:99999;font-size:14px";document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+var TONES={default:["Default",[[880,.0,.12],[1175,.14,.16]]],pop:["Pop",[[620,0,.06],[930,.07,.09]]],chime:["Chime",[[1047,0,.18],[1319,.16,.18],[1568,.32,.28]]],bell:["Bell",[[1568,0,.35],[1175,.18,.4]]],drop:["Drop",[[1200,0,.05],[700,.06,.08],[420,.14,.14]]],none:["None",[]]};
+var AC=null;
+function playTone(k){
+  var t=TONES[k]||TONES.default;if(!t[1].length)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+    var now=AC.currentTime;t[1].forEach(function(n){var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=n[0];
+      g.gain.setValueAtTime(0.0001,now+n[1]);g.gain.exponentialRampToValueAtTime(0.35,now+n[1]+0.01);g.gain.exponentialRampToValueAtTime(0.0001,now+n[1]+n[2]+0.08);
+      o.connect(g);g.connect(AC.destination);o.start(now+n[1]);o.stop(now+n[1]+n[2]+0.12)})}catch(e){}
+}
+function toneSheet(){
+  var ov=document.createElement("div");ov.className="cm-ov";
+  function draw(){ov.innerHTML='<div class="cm-top"><button type="button" data-x="1">←</button><b style="align-self:center;font-size:18px">Alert tones</b><span style="width:42px"></span></div>'
+    +Object.keys(TONES).map(function(k){return'<button class="cm-row" data-k="'+k+'"><span class="ic">'+(k==="none"?"🔇":"🎵")+'</span>'+TONES[k][0]+'<span class="cm-sw'+(prefs.tone===k?" on":"")+'" style="width:26px;height:26px;border-radius:50%"></span></button>'}).join("")
+    +'<p style="color:#9a9aa3;margin:12px 20px;font-size:14.5px;line-height:1.4">Plays when this person messages you while MingleDeck is open. Tap a tone to hear it.</p>'}
+  ov.addEventListener("click",async function(e){if(e.target.closest("[data-x]")){ov.remove();var m=document.querySelector(".cm-ov");return}var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;playTone(k);var ok=await setPref("tone",k);if(!ok)toast("Could not save. Try again.");draw()});
+  document.body.appendChild(ov);draw();
+}
+/* play the chosen tone for new messages (not for muted chats, not while that chat is open) */
+var tp={},uname={};
+async function reloadTp(){if(!LSx.user)return;try{var q=await sb.from("chat_prefs").select("other_id,muted,tone").eq("user_id",LSx.user.id);tp={};(q&&q.data||[]).forEach(function(x){tp[x.other_id]=x})}catch(e){}}
+window.__cmReload=reloadTp;
+var tpOn=false;
+setInterval(function(){
+  if(tpOn||!LSx.user)return;tpOn=true;reloadTp();
+  try{sb.channel("dm-tone-"+Math.random().toString(36).slice(2,7)).on("postgres_changes",{event:"INSERT",schema:"public",table:"dm_messages",filter:"recipient_id=eq."+LSx.user.id},async function(pl){
+    var m=pl.new;if(!m)return;var f=tp[m.sender_id]||{};if(f.muted)return;
+    var un=uname[m.sender_id];if(!un){var r=await sb.from("profiles").select("username").eq("id",m.sender_id).maybeSingle();un=uname[m.sender_id]=(r&&r.data&&r.data.username)||"?"}
+    if(location.hash==="#/chat/"+un&&!document.hidden)return;
+    playTone(f.tone||"default");
+  }).subscribe()}catch(e){}
+},3000);
 function openSearch(){
   var v=document.querySelector(".dmchat");if(!v)return;
   var ex=v.querySelector(".cmsearch");if(ex){ex.querySelector("input").focus();return}
@@ -19427,6 +19458,9 @@ async function openMenu(){
     +'<div class="cm-act"><button type="button" data-a="prof"><i>👤</i>View profile</button><button type="button" data-a="srch"><i>🔍</i>Search</button></div>'
     +'<button class="cm-row" data-a="bub"><span class="ic">🎨</span>Chat bubble<span class="g">›</span></button>'
     +'<button class="cm-row" data-a="wall"><span class="ic">🖌️</span>Wallpaper<span class="g">›</span></button>'
+    +'<button class="cm-row" data-a="tone"><span class="ic">🔔</span>Alert tones<span class="g" style="font-size:15px">'+(TONES[prefs.tone]?TONES[prefs.tone][0]:"Default")+' ›</span></button>'
+    +'<button class="cm-row" data-a="mute"><span class="ic">🔕</span>Mute messages'+sw(prefs.muted)+'</button>'
+    +'<button class="cm-row" data-a="mcall"><span class="ic">📵</span>Mute calls'+sw(prefs.mute_calls)+'</button>'
     +'<button class="cm-row" data-a="pin"><span class="ic">📌</span>Pin to top'+sw(prefs.pinned)+'</button>'
     +'<button class="cm-row" data-a="star"><span class="ic">'+(prefs.starred?"⭐":"☆")+'</span>Star</button>'
     +'<button class="cm-row" data-a="rep"><span class="ic">🚩</span>Report<span class="g">›</span></button>';
@@ -19438,6 +19472,9 @@ async function openMenu(){
     else if(k==="srch"){ov.remove();openSearch()}
     else if(k==="bub")bubbleSheet();
     else if(k==="wall"){if(LSx.openWallpaper)LSx.openWallpaper()}
+    else if(k==="tone")toneSheet();
+    else if(k==="mute"){var o1=await setPref("muted",!prefs.muted);if(!o1)toast("Could not save. Try again.");draw()}
+    else if(k==="mcall"){var o2=await setPref("mute_calls",!prefs.mute_calls);if(!o2)toast("Could not save. Try again.");draw()}
     else if(k==="pin"){var ok=await setPref("pinned",!prefs.pinned);if(!ok)toast("Could not save. Try again.");draw()}
     else if(k==="star"){var ok2=await setPref("starred",!prefs.starred);if(!ok2)toast("Could not save. Try again.");draw()}
     else if(k==="rep"){ov.remove();if(LSx.reportSheet)LSx.reportSheet({uid:p.id,uname:p.username})}
