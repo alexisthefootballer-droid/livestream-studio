@@ -20017,6 +20017,7 @@ setInterval(function(){
     var pv=document.querySelector(".preview.pin")||document.querySelector(".preview"),hs=document.getElementById("hostslots");
     var room=document.querySelector(".room"),g=room&&room.querySelector(":scope > .guests");
     function on(el,n,top,maxH){
+      if(el.hasAttribute("data-battle"))return{ph:0,th:1,rest:0};
       var W=el.clientWidth,H=el.clientHeight,ph=Math.round(Math.min(W*0.91,H-top-240)),rest=n-1;
       var th=rest<1?1:rest>4?0.52:0.56;
       el.style.setProperty("--pt",top+"px");el.style.setProperty("--ph",ph+"px");el.style.setProperty("--th",Math.round(ph*th-4)+"px");
@@ -20037,7 +20038,7 @@ setInterval(function(){
     }else off(room);
   }
   LS.partyBottom=function(){
-    var el=document.querySelector(".room[data-party]")||document.querySelector(".preview[data-party]");
+    var el=document.querySelector("[data-battle]")||document.querySelector(".room[data-party]")||document.querySelector(".preview[data-party]");
     if(!el)return 0;
     return (parseFloat(el.style.getPropertyValue("--pt"))||0)+(parseFloat(el.style.getPropertyValue("--ph"))||0);
   };
@@ -20153,6 +20154,198 @@ html.gl-live .preview.pin{-webkit-user-select:none;user-select:none;-webkit-tap-
     busy=false;paint();
   }
   setInterval(sync,900);
+})();
+</script>
+<style id="tt-battle">
+.preview[data-battle] #hostslots,.room[data-battle] > .guests{display:none !important}
+html .preview.pin[data-battle] #stage{position:absolute !important;inset:auto !important;left:0 !important;top:var(--pt) !important;width:50% !important;height:var(--ph) !important;border:0 !important;border-radius:0 !important;overflow:hidden}
+html .preview.pin[data-battle] #stage video,html .preview.pin[data-battle] #stage canvas{width:100% !important;height:100% !important;object-fit:cover}
+html .room[data-battle] > .stagebox{position:absolute !important;left:0 !important;right:auto !important;bottom:auto !important;top:var(--pt) !important;width:50% !important;height:var(--ph) !important;overflow:hidden}
+html .room[data-battle] > .stagebox video,html .room[data-battle] > .stagebox canvas{width:100% !important;height:100% !important;object-fit:cover}
+.room[data-battle] > .chat{max-height:calc(100% - var(--pt) - var(--ph) - 130px) !important}
+.preview[data-battle] #hostfeed{max-height:calc(100% - var(--pt) - var(--ph) - 150px) !important}
+.bt-ui{position:absolute;inset:0;pointer-events:none;z-index:8;color:#fff;font-family:system-ui}
+.bt-opp{position:absolute;right:0;top:var(--pt);width:50%;height:var(--ph);background:#111;overflow:hidden;border-left:2px solid #fff;box-sizing:border-box}
+.bt-opp video{width:100%;height:100%;object-fit:cover}
+.bt-opp p{position:absolute;left:8px;right:8px;top:45%;margin:0;text-align:center;font-size:13px;color:#bbb}
+.bt-bar{position:absolute;left:0;right:0;top:calc(var(--pt) - 26px);height:26px;display:flex;font:800 14px/26px system-ui}
+.bt-bar i{font-style:normal;padding:0 10px;white-space:nowrap;transition:flex-grow .6s;flex-basis:60px;min-width:0}
+.bt-bar i:first-child{background:#ff3d71}.bt-bar i:last-child{background:#2aa8ff;text-align:right}
+.bt-time{position:absolute;left:50%;transform:translateX(-50%);top:var(--pt);background:#000c;border-radius:0 0 12px 12px;padding:3px 12px;font:800 14px system-ui;z-index:2;white-space:nowrap}
+.bt-n{position:absolute;top:calc(var(--pt) + var(--ph) - 30px);max-width:44%;background:#000a;border-radius:999px;padding:4px 10px;font:700 12px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-n.a{left:6px}.bt-n.b{right:6px}
+.bt-res{position:absolute;top:calc(var(--pt) + var(--ph) * .42);width:50%;text-align:center;font:900 30px system-ui;text-shadow:0 2px 10px #000}
+.bt-res.a{left:0}.bt-res.b{right:0}
+.bt-end{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pt) + var(--ph) + 8px);pointer-events:auto;background:#000a;color:#fff;border:1px solid #fff6;border-radius:999px;padding:7px 16px;font:700 13px system-ui}
+.bt-ov{position:fixed;inset:0;z-index:100003;background:#0008;display:flex;align-items:flex-end}
+.bt-sh{width:100%;max-height:70%;overflow:auto;background:#17171c;color:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
+.bt-sh h4{margin:0 0 12px;text-align:center;font-size:18px}
+.bt-row{display:flex;align-items:center;gap:10px;padding:8px 0}
+.bt-row .av{flex:none;width:44px;height:44px;border-radius:50%;background:#3a3550 center/cover;display:flex;align-items:center;justify-content:center;font-weight:800}
+.bt-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-btn{border:0;border-radius:999px;background:#fe2c55;color:#fff;font:700 14px system-ui;padding:10px 18px}
+.bt-btn.g{background:#33333d}.bt-btn:disabled{opacity:.55}
+#hbBattle{font-size:20px}
+html body #hostBar{gap:3px !important;padding-left:6px !important;padding-right:6px !important;box-sizing:border-box}
+html body #hostBar > button{width:40px !important;min-width:0 !important;height:40px !important;flex:0 1 40px !important;padding:0 !important}
+html body #hostBar .hb-sp{flex:1 1 40px !important;min-width:0 !important}
+html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !important;max-width:100%}
+</style>
+<script id="tt-battlejs">
+(function(){
+  if(!window.LS)return;
+  var board=null,off=0,sid=null,ui=null,opp=null,oppKey="",invite=0,asked=null,busy=false,popId=0;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function fmt(v){return v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(v);}
+  function say(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#000e;color:#fff;padding:13px 18px;border-radius:14px;z-index:100004;font:600 15px system-ui;max-width:84%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove();},2800);}
+  function box(){
+    var r=document.querySelector(".room");if(r)return{el:r,host:false};
+    var p=document.querySelector(".preview.pin");
+    return p&&p.clientHeight&&LS.hostStreamId?{el:p,host:true}:null;
+  }
+  function streamId(b){
+    if(!b)return null;
+    if(b.host)return LS.hostStreamId;
+    return (LS.curLive&&LS.curLive.streamId)||(location.hash.match(/#\/live\/([0-9a-f-]{36})/)||[])[1]||null;
+  }
+  /* second connection: only to watch the other streamer */
+  function leaveOpp(){
+    oppKey="";if(!opp)return;
+    try{opp.room.disconnect();}catch(e){}
+    opp.audio.forEach(function(a){a.remove();});opp.video.remove();opp=null;
+  }
+  async function joinOpp(side){
+    var LK=window.LivekitClient;if(!LK)return;
+    leaveOpp();oppKey=side.room;
+    var o={room:new LK.Room(),video:document.createElement("video"),audio:[],studio:false};
+    o.video.autoplay=true;o.video.muted=true;o.video.playsInline=true;o.video.setAttribute("playsinline","");
+    opp=o;
+    function on(track,pub,p){
+      var id=p&&p.identity;if(id!==side.uid&&id!==side.uid+":studio")return;
+      if(track.kind==="video"){
+        if(id===side.uid&&o.studio)return;if(id!==side.uid)o.studio=true;
+        track.attach(o.video);var pr=o.video.play();if(pr&&pr.catch)pr.catch(function(){});
+      }else if(track.kind==="audio"){var a=track.attach();a.setAttribute("playsinline","");a.style.display="none";document.body.appendChild(a);o.audio.push(a);}
+    }
+    o.room.on(LK.RoomEvent.TrackSubscribed,on);
+    try{
+      var r=await LS.sb.functions.invoke("livekit-token",{body:{roomName:side.room,asHost:false}});
+      if(r.error||!r.data||!r.data.token)throw new Error("token");
+      await o.room.connect(LS.LK_URL,r.data.token);
+      if(opp!==o){o.room.disconnect();return;}
+      o.room.remoteParticipants.forEach(function(p){p.trackPublications.forEach(function(pub){if(pub.track)on(pub.track,pub,p);});});
+    }catch(e){if(opp===o){o.failed=true;}}
+  }
+  document.addEventListener("click",function(){if(opp){try{opp.room.startAudio();}catch(e){}opp.audio.forEach(function(a){var p=a.play&&a.play();if(p&&p.catch)p.catch(function(){});});}},true);
+  function clear(){
+    if(ui){ui.remove();ui=null;}
+    [].forEach.call(document.querySelectorAll("[data-battle]"),function(e){e.removeAttribute("data-battle");});
+    leaveOpp();
+  }
+  function draw(){
+    var b=box();
+    if(!b||!board||!board.sides||board.sides.length<2){if(ui||opp)clear();return;}
+    var left=Math.max(0,Math.round((new Date(board.ends_at).getTime()-(Date.now()+off))/1000));
+    var running=board.status==="running"&&left>0;
+    if(!running&&(Date.now()+off)-new Date(board.ends_at).getTime()>14000){board=null;clear();return;}
+    var el=b.el,H=el.clientHeight,W=el.clientWidth,top=b.host?182:164,ph=Math.round(Math.min(W*0.86,H-top-250));
+    el.style.setProperty("--pt",top+"px");el.style.setProperty("--ph",ph+"px");
+    el.setAttribute("data-battle","1");el.removeAttribute("data-party");
+    if(!ui||ui.parentNode!==el){
+      if(ui)ui.remove();
+      ui=document.createElement("div");ui.className="bt-ui";
+      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div>'+(b.host?'<button type="button" class="bt-end">End battle</button>':'');
+      el.appendChild(ui);
+      var end=ui.querySelector(".bt-end");
+      if(end)end.onclick=async function(e){e.stopPropagation();end.disabled=true;var r=await LS.sb.rpc("battle_end",{p_stream:sid});if(r.error){say("Could not end it. Try again.");end.disabled=false;}else tick();};
+    }
+    var me=board.sides[0],he=board.sides[1];
+    var bar=ui.querySelectorAll(".bt-bar i");
+    bar[0].textContent=fmt(me.score);bar[1].textContent=fmt(he.score);
+    bar[0].style.flexGrow=me.score||1;bar[1].style.flexGrow=he.score||1;
+    if(!me.score&&!he.score){bar[0].style.flexGrow=1;bar[1].style.flexGrow=1;}
+    ui.querySelector(".bt-n.a").textContent=me.name;ui.querySelector(".bt-n.b").textContent=he.name;
+    ui.querySelector(".bt-time").textContent=running?"⚔️ "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0"):"⚔️ Finished";
+    var ra=ui.querySelector(".bt-res.a"),rb=ui.querySelector(".bt-res.b");
+    ra.textContent=running?"":me.score>he.score?"🏆 WIN":me.score<he.score?"LOSE":"DRAW";
+    rb.textContent=running?"":he.score>me.score?"🏆 WIN":he.score<me.score?"LOSE":"DRAW";
+    var eb=ui.querySelector(".bt-end");if(eb)eb.style.display=running?"":"none";
+    if(oppKey!==he.room)joinOpp(he);
+    var pane=ui.querySelector(".bt-opp");
+    if(opp){
+      if(opp.video.parentNode!==pane){pane.appendChild(opp.video);var p=opp.video.play();if(p&&p.catch)p.catch(function(){});}
+      var msg=pane.querySelector("p");if(msg)msg.textContent=opp.failed?"Their video can't be shown":opp.video.readyState>1?"":"Connecting…";
+      var mute=!b.host&&LS.audio&&!LS.audio.on;opp.audio.forEach(function(a){a.muted=!!mute;});
+    }
+  }
+  function sheet(html){
+    var old=document.querySelector(".bt-ov");if(old)old.remove();
+    var ov=document.createElement("div");ov.className="bt-ov";ov.innerHTML='<div class="bt-sh">'+html+'</div>';
+    document.body.appendChild(ov);return ov;
+  }
+  function row(name,avatar,btns){return '<div class="bt-row"><span class="av" style="'+(avatar?'background-image:url(&quot;'+esc(avatar)+'&quot;)':'')+'">'+(avatar?'':esc(String(name).charAt(0).toUpperCase()))+'</span><b>'+esc(name)+'</b>'+btns+'</div>';}
+  async function openList(){
+    if(!LS.hostStreamId){say("Go LIVE first.");return;}
+    if(board&&board.status==="running"){say("You are already in a battle.");return;}
+    var ov=sheet('<h4>⚔️ Battle another streamer</h4><div class="bt-list" style="text-align:center;color:#999;padding:14px">Loading…</div>');
+    var list=ov.querySelector(".bt-list");
+    ov.addEventListener("click",async function(e){
+      if(e.target===ov){ov.remove();return;}
+      var btn=e.target.closest("[data-b]");if(!btn)return;
+      btn.disabled=true;var r=await LS.sb.rpc("battle_invite",{p_stream:LS.hostStreamId,p_other:btn.dataset.b});
+      if(r.error){say(/busy/.test(r.error.message)?"That streamer is already in a battle.":"Could not invite. Try again.");btn.disabled=false;return;}
+      asked=r.data;invite=Date.now();ov.remove();say("Invite sent. Waiting for them to accept…");
+    });
+    var r=await LS.sb.rpc("battle_live_list",{p_stream:LS.hostStreamId});
+    if(r.error){list.textContent="Could not load. Close and try again.";return;}
+    var d=r.data||[];
+    if(!d.length){list.textContent="No other streamer is live right now.";return;}
+    list.style.cssText="";
+    list.innerHTML=d.map(function(x){return row(x.name,x.avatar,'<button type="button" class="bt-btn" data-b="'+x.stream_id+'"'+(x.busy?" disabled":"")+'>'+(x.busy?"In battle":"Invite")+'</button>');}).join("");
+  }
+  function pop(inv){
+    popId=inv.id;
+    var ov=sheet('<h4>⚔️ Battle invite</h4>'+row(inv.name,inv.avatar,'')+'<p style="margin:4px 0 14px;color:#bbb;text-align:center">wants a 5 minute battle with you</p><div style="display:flex;gap:10px"><button type="button" class="bt-btn g" data-a="0" style="flex:1;padding:14px">Decline</button><button type="button" class="bt-btn" data-a="1" style="flex:1;padding:14px">Accept</button></div>');
+    var timer=setTimeout(function(){ov.remove();},35000);
+    ov.addEventListener("click",async function(e){
+      var b=e.target.closest("[data-a]");if(!b)return;
+      clearTimeout(timer);ov.remove();
+      var r=await LS.sb.rpc("battle_answer",{p_id:inv.id,p_accept:b.dataset.a==="1"});
+      if(r.error||r.data==="expired")say("That invite is no longer open.");else tick();
+    });
+  }
+  async function tick(){
+    var b=box(),id=streamId(b);
+    if(id!==sid){sid=id;board=null;asked=null;clear();}
+    if(!id||!LS.sb||!LS.user||busy)return;
+    busy=true;
+    try{
+      var r=await LS.sb.rpc("battle_board",{p_stream:id});
+      if(!r.error&&id===sid){board=r.data||null;if(board)off=new Date(board.now).getTime()-Date.now();}
+      var running=board&&board.status==="running";
+      if(b.host&&!running){
+        if(asked){
+          var s=await LS.sb.rpc("battle_status",{p_id:asked});
+          if(s.data==="declined"){say("They declined the battle.");asked=null;}
+          else if(Date.now()-invite>45000){say("No answer to your invite.");asked=null;}
+          else if(s.data&&s.data!=="pending")asked=null;
+        }
+        var i=await LS.sb.rpc("battle_inbox",{p_stream:id});
+        if(i.data&&i.data.id!==popId)pop(i.data);
+      }else if(running)asked=null;
+    }catch(e){}
+    busy=false;draw();
+  }
+  setInterval(tick,3000);
+  setInterval(function(){
+    draw();
+    var bar=document.getElementById("hostBar"),gift=document.getElementById("hbGift");
+    if(bar&&gift&&!document.getElementById("hbBattle")){
+      var btn=document.createElement("button");btn.type="button";btn.id="hbBattle";btn.setAttribute("aria-label","Battle another streamer");btn.textContent="⚔️";
+      btn.onclick=openList;gift.insertAdjacentElement("afterend",btn);
+    }
+  },800);
+  LS.battleSheet=openList;
 })();
 </script>
 <script id="tt-fullmark">window.__mdFull=1;</script>
