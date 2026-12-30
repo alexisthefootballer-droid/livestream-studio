@@ -19730,6 +19730,7 @@ html.gl-setup #gsTools #plBtn{order:4}html.gl-setup #gsTools [data-k="flip"]{ord
 #plCard .f{color:#bbb;font-size:12px;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
 #plCard .f button{background:#fe2c55;border:0;color:#fff;border-radius:12px;padding:4px 10px;font-weight:700}
 #plCard.min{width:auto;cursor:pointer;padding:6px 12px;font-weight:700}
+#plCard[data-new]{display:none !important}
 </style>
 <script id="tt-pl1js">
 (function(){
@@ -19950,6 +19951,7 @@ function items(){
   if(live?el("lkFab"):document.querySelector('#gsTools [data-k="fx"]'))l.push(["look","\u2728","Effects"]);
   if(live&&el("seatfab")){var n=parseInt((el("seatbadge")||{}).textContent,10);l.push(["seat","\uD83E\uDEC2","Guests"+(n>0?" ("+n+")":"")])}
   if(live?el("stuFab"):document.querySelector('[data-src="studio"]'))l.push(["stu","\uD83C\uDFAE","LIVE Studio"]);
+  if(live&&el("plCard")&&el("plCard").dataset.new)l.push(["poll","\uD83D\uDCCA","New poll"]);
   return l;
 }
 function run(k){
@@ -19958,6 +19960,7 @@ function run(k){
   else if(k==="look")t=live?el("lkFab"):document.querySelector('#gsTools [data-k="fx"]');
   else if(k==="seat")t=el("seatfab");
   else if(k==="stu")t=live?el("stuFab"):document.querySelector('[data-src="studio"]');
+  else if(k==="poll")t=el("plCard");
   if(t)t.click();
 }
 function card(){
