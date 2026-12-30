@@ -20162,7 +20162,7 @@ html .preview.pin[data-battle] #stage{position:absolute !important;inset:auto !i
 html .preview.pin[data-battle] #stage video,html .preview.pin[data-battle] #stage canvas{width:100% !important;height:100% !important;object-fit:cover}
 html .room[data-battle] > .stagebox{position:absolute !important;left:0 !important;right:auto !important;bottom:auto !important;top:var(--pt) !important;width:50% !important;height:var(--ph) !important;overflow:hidden}
 html .room[data-battle] > .stagebox video,html .room[data-battle] > .stagebox canvas{width:100% !important;height:100% !important;object-fit:cover}
-.room[data-battle] > .chat{max-height:calc(100% - var(--pt) - var(--ph) - 130px) !important}
+.room[data-battle] > .chat{max-height:calc(100% - var(--pt) - var(--ph) - 160px) !important}
 .preview[data-battle] #hostfeed{max-height:calc(100% - var(--pt) - var(--ph) - 150px) !important}
 .bt-ui{position:absolute;inset:0;pointer-events:none;z-index:8;color:#fff;font-family:system-ui}
 .bt-opp{position:absolute;right:0;top:var(--pt);width:50%;height:var(--ph);background:#111;overflow:hidden;border-left:2px solid #fff;box-sizing:border-box}
@@ -20177,6 +20177,12 @@ html .room[data-battle] > .stagebox video,html .room[data-battle] > .stagebox ca
 .bt-res{position:absolute;top:calc(var(--pt) + var(--ph) * .42);width:50%;text-align:center;font:900 30px system-ui;text-shadow:0 2px 10px #000}
 .bt-res.a{left:0}.bt-res.b{right:0}
 .bt-end{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pt) + var(--ph) + 8px);pointer-events:auto;background:#000a;color:#fff;border:1px solid #fff6;border-radius:999px;padding:7px 16px;font:700 13px system-ui}
+.bt-x2{position:absolute;top:calc(var(--pt) + 34px);width:50%;display:flex;justify-content:center;align-items:center;gap:4px;font:900 15px system-ui;text-shadow:0 1px 4px #000}
+.bt-x2.a{left:0}.bt-x2.b{right:0}
+.bt-x2 svg{width:34px;height:34px}
+.bt-glove{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pt) + var(--ph) + 8px);pointer-events:auto;display:flex;align-items:center;gap:8px;background:#0b1f4d;color:#fff;border:2px solid #ffd54a;border-radius:999px;padding:4px 16px 4px 5px;font:800 13px system-ui;white-space:nowrap}
+.bt-glove svg{width:36px;height:36px;flex:none}
+.bt-glove:disabled{opacity:.55}
 .bt-ov{position:fixed;inset:0;z-index:100003;background:#0008;display:flex;align-items:flex-end}
 .bt-sh{width:100%;max-height:70%;overflow:auto;background:#17171c;color:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
 .bt-sh h4{margin:0 0 12px;text-align:center;font-size:18px}
@@ -20194,6 +20200,8 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
 <script id="tt-battlejs">
 (function(){
   if(!window.LS)return;
+  var GLOVE='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b1f4d" stroke="#ffd54a" stroke-width="3"/><path d="M19 27c0-8 6-13 14-13s14 5 14 13v7c0 4-2 7-5 9H23c-3-2-4-5-4-8z" fill="#19c9b7"/><path d="M19 29c-5-2-9 1-8 6 1 4 5 7 11 7z" fill="#12a597"/><rect x="22" y="44" width="21" height="9" rx="3" fill="#fff"/><path d="M27 23c3-3 9-3 12 0" stroke="#d7fffa" stroke-width="3" fill="none" stroke-linecap="round"/><text x="33" y="39" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="900" fill="#0b1f4d">×2</text></svg>';
+  var boostEnd=[0,0],sure=0,using=false;
   var board=null,off=0,sid=null,ui=null,opp=null,oppKey="",invite=0,asked=null,busy=false,popId=0;
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function fmt(v){return v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(v);}
@@ -20254,8 +20262,20 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     if(!ui||ui.parentNode!==el){
       if(ui)ui.remove();
       ui=document.createElement("div");ui.className="bt-ui";
-      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div>'+(b.host?'<button type="button" class="bt-end">End battle</button>':'');
+      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div><div class="bt-x2 a"></div><div class="bt-x2 b"></div>'+(b.host?'<button type="button" class="bt-end">End battle</button>':'<button type="button" class="bt-glove">'+GLOVE+'<span></span></button>');
       el.appendChild(ui);
+      var gl=ui.querySelector(".bt-glove");
+      if(gl)gl.onclick=async function(e){
+        e.stopPropagation();
+        if(!LS.user){location.hash="#/auth";return;}
+        if(Date.now()-sure>4000){sure=Date.now();draw();return;}
+        sure=0;using=true;draw();
+        var r=await LS.sb.rpc("battle_glove",{p_stream:sid});
+        using=false;
+        if(r.error){var m=r.error.message||"";say(/not_enough_coins/.test(m)?"Not enough coins. Recharge first.":/already_on/.test(m)?"Gloves are already on.":/no_battle/.test(m)?"The battle has ended.":/viewers_only/.test(m)?"Only visitors can use the gloves.":"Could not use the gloves. Try again.");}
+        else{LS.coins=r.data;boostEnd[0]=Date.now()+30000;say("Boosting Gloves on! Points count double for 30 seconds.");}
+        draw();
+      };
       var end=ui.querySelector(".bt-end");
       if(end)end.onclick=async function(e){e.stopPropagation();end.disabled=true;var r=await LS.sb.rpc("battle_end",{p_stream:sid});if(r.error){say("Could not end it. Try again.");end.disabled=false;}else tick();};
     }
@@ -20270,6 +20290,18 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     ra.textContent=running?"":me.score>he.score?"🏆 WIN":me.score<he.score?"LOSE":"DRAW";
     rb.textContent=running?"":he.score>me.score?"🏆 WIN":he.score<me.score?"LOSE":"DRAW";
     var eb=ui.querySelector(".bt-end");if(eb)eb.style.display=running?"":"none";
+    [".bt-x2.a",".bt-x2.b"].forEach(function(q,i){
+      var x=ui.querySelector(q),s=Math.max(0,Math.ceil((boostEnd[i]-Date.now())/1000));
+      if(!running||!s){if(x.innerHTML)x.innerHTML="";return;}
+      if(!x.firstChild)x.innerHTML=GLOVE+"<span></span>";
+      x.lastChild.textContent="×2 · "+s+"s";
+    });
+    var gb=ui.querySelector(".bt-glove");
+    if(gb){
+      var on=boostEnd[0]>Date.now();
+      gb.style.display=running?"":"none";gb.disabled=using||on;
+      gb.lastChild.textContent=using?"Please wait…":on?"Gloves on":Date.now()-sure<4000?"Tap again: 100 coins":"Boosting Gloves · 🪙 100";
+    }
     if(oppKey!==he.room)joinOpp(he);
     var pane=ui.querySelector(".bt-opp");
     if(opp){
@@ -20321,7 +20353,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     busy=true;
     try{
       var r=await LS.sb.rpc("battle_board",{p_stream:id});
-      if(!r.error&&id===sid){board=r.data||null;if(board)off=new Date(board.now).getTime()-Date.now();}
+      if(!r.error&&id===sid){board=r.data||null;if(board){off=new Date(board.now).getTime()-Date.now();boostEnd=(board.sides||[]).map(function(x){return x.boost?Date.now()+x.boost*1000:0;});}}
       var running=board&&board.status==="running";
       if(b.host&&!running){
         if(asked){
