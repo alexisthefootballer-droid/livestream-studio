@@ -19903,6 +19903,56 @@ setInterval(function(){
   });
 },300);
 </script>
+<style id="tt-side1">
+.preview #musFab,.preview #lkFab,.preview #seatfab,#stuFab{display:none !important}
+.mv-card{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 12px}
+.ls-sh .mv-card{margin:10px 0}
+.mv-card button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;border-radius:14px;padding:12px 4px;background:rgba(128,128,128,.16);color:inherit;font:600 12px/1.2 system-ui;cursor:pointer}
+.mv-card i{font-style:normal;font-size:24px}
+</style>
+<script id="tt-side1js">
+/* The round side buttons now live inside Settings (LIVE and Go LIVE page). */
+(function(){
+function el(id){return document.getElementById(id)}
+function items(){
+  var live=!!document.querySelector(".preview.pin"),l=[];
+  if(el("musFab"))l.push(["mus","\uD83C\uDFB5","Music"]);
+  if(live?el("lkFab"):document.querySelector('#gsTools [data-k="fx"]'))l.push(["look","\u2728","Effects"]);
+  if(live&&el("seatfab")){var n=parseInt((el("seatbadge")||{}).textContent,10);l.push(["seat","\uD83E\uDEC2","Guests"+(n>0?" ("+n+")":"")])}
+  if(live?el("stuFab"):document.querySelector('[data-src="studio"]'))l.push(["stu","\uD83C\uDFAE","LIVE Studio"]);
+  return l;
+}
+function run(k){
+  var live=!!document.querySelector(".preview.pin"),t=null;
+  if(k==="mus")t=el("musFab");
+  else if(k==="look")t=live?el("lkFab"):document.querySelector('#gsTools [data-k="fx"]');
+  else if(k==="seat")t=el("seatfab");
+  else if(k==="stu")t=live?el("stuFab"):document.querySelector('[data-src="studio"]');
+  if(t)t.click();
+}
+function card(){
+  var d=document.createElement("div");d.className="mv-card";
+  d.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-mv]");e.stopPropagation();if(!b)return;e.preventDefault();
+    var ls=d.closest(".ls-sh"),ts=el("toolsheet");
+    if(ls&&ls.parentNode)ls.parentNode.remove();else if(ts)ts.classList.add("hidden");
+    setTimeout(function(){run(b.dataset.mv)},60);
+  });
+  return d;
+}
+function fill(d){
+  var h=items().map(function(x){return '<button type="button" data-mv="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join("");
+  if(d.dataset.h!==h){d.dataset.h=h;d.innerHTML=h}
+}
+setInterval(function(){
+  [[document.querySelector(".ls-sh"),".ls-ic"],[el("toolsheet"),".tl-icons"]].forEach(function(p){
+    var box=p[0];if(!box)return;var after=box.querySelector(p[1]);if(!after)return;
+    var d=box.querySelector(".mv-card");if(!d){d=card();after.parentNode.insertBefore(d,after.nextSibling)}
+    fill(d);
+  });
+},150);
+})();
+</script>
 <script id="tt-fullmark">window.__mdFull=1;</script>
 </body>
 </html>
