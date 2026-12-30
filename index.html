@@ -18891,6 +18891,7 @@ function blackStream(wantAudio){
  if(wantAudio){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();var d=ctx.createMediaStreamDestination();d.stream.getAudioTracks().forEach(function(t){out.addTrack(t)})}catch(e){}}
  return out}
 md.getUserMedia=async function(c){
+ if(window.LSdesk&&window.LSdesk.on&&c&&c.video)return window.LSdesk.stream(c.audio,orig);
  if((mode==="studio"||(mode==="game"&&window.LSgame&&window.LSgame.pick==="other"))&&c&&c.video)return blackStream(!!c.audio);
  if(mode==="game"&&c&&c.video&&window.LSgame)return window.LSgame.stream(c.audio,orig);
  if(mode==="voice"&&c&&c.video&&window.LSvoice)return window.LSvoice.stream(c.audio,orig);
@@ -20864,7 +20865,7 @@ setInterval(function(){
 #sdlCard b{display:block;font-size:14px}
 #sdlCard div{display:flex;gap:8px;margin-top:6px}
 #sdlCard a,#sdlCard button{flex:1;border:0;border-radius:99px;padding:8px;font:700 13px system-ui,sans-serif;color:#fff;text-decoration:none;background:#3a3a46}
-#sdlCard a{background:#fe2c55}
+#sdlCard button{background:#fe2c55}
 </style>
 <script id="tt-sdl1js">
 /* LIVE Studio: download link for the free computer software, shown before going LIVE. */
@@ -20876,11 +20877,92 @@ setInterval(function(){
   if(!on){if(c)c.remove();return}
   if(c)return;
   c=document.createElement("div");c.id="sdlCard";
-  c.innerHTML='<b>\uD83D\uDDA5 Free LIVE Studio for your PC (OBS)</b><div><a href="'+URL_DL+'" target="_blank" rel="noopener">\u2B07 Download</a><button type="button">\uD83D\uDD17 Get link</button></div>';
+  var pc=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&innerWidth>=900,MINE=location.origin+"/?studio=1#/golive";
+  c.innerHTML='<b>\uD83D\uDDA5 MingleDeck LIVE Studio (for your computer)</b><div><button type="button">'+(pc?"Open Studio":"Send to my PC")+'</button><a href="'+URL_DL+'" target="_blank" rel="noopener">\u2B07 Or get OBS</a></div>';
   c.querySelector("button").onclick=function(){var b=this;
-    if(navigator.share){navigator.share({title:"OBS Studio download",url:URL_DL}).catch(function(){});return}
-    navigator.clipboard.writeText(URL_DL).then(function(){b.textContent="Link copied"},function(){b.textContent=URL_DL})};
+    if(pc){location.href=MINE;return}
+    if(navigator.share){navigator.share({title:"MingleDeck LIVE Studio",text:"Open this on your computer",url:MINE}).catch(function(){});return}
+    navigator.clipboard.writeText(MINE).then(function(){b.textContent="Link copied"},function(){b.textContent=MINE})};
   document.body.appendChild(c);
+},400);
+})();
+</script>
+<style id="tt-desk1">
+#dsk{position:fixed;left:0;top:0;bottom:0;width:340px;z-index:9400;background:#101017;border-right:1px solid #2a2a35;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:14px;box-sizing:border-box;overflow-y:auto}
+#dsk h3{margin:0 0 10px;font-size:17px}#dsk h3 span{color:#fe2c55}
+#dsk canvas{display:block;height:46vh;max-width:100%;margin:0 auto;border-radius:12px;background:#000}
+#dsk button{border:0;border-radius:12px;background:#2a2a36;color:#fff;font:700 13px system-ui,sans-serif;padding:11px 8px;cursor:pointer}
+#dsk button.on{background:#fe2c55}
+#dsk .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#dsk .l{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+#dsk input{width:100%;box-sizing:border-box;margin-top:8px;border:0;border-radius:10px;background:#1d1d27;color:#fff;padding:10px;font:14px system-ui,sans-serif}
+#dsk p{margin:8px 0 0;opacity:.7;font-size:12px}
+@media(max-width:899px){#dsk{display:none}}
+@media(min-width:900px){
+html.md-studio .preview.pin,html.md-studio.gl-setup .topbar,html.md-studio.gl-setup .preview,html.md-studio.gl-setup .preview:not(.pin) ~ .pad{left:340px !important;right:0 !important;width:auto !important;max-width:none !important;margin-left:0 !important}
+html.md-studio body{padding-left:340px;box-sizing:border-box}
+html.md-studio #srcBox,html.md-studio #sdlCard,html.md-studio #gsTools [data-k="flip"],html.md-studio #gsTools [data-k="fx"],html.md-studio #gsTools [data-k="cam"],html.md-studio #gsTools #btBtn{display:none !important}}
+</style>
+<script id="tt-desk1js">
+/* MingleDeck LIVE Studio: our own computer studio (open with ?studio=1). Screen, camera and mic are mixed into the LIVE video. */
+(function(){
+if(!/[?&]studio=1/.test(location.search))return;
+var md=navigator.mediaDevices;if(!md||!md.getDisplayMedia||!HTMLCanvasElement.prototype.captureStream)return;
+var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href="/studio.webmanifest";
+var W=720,H=1280,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+var screen=null,cam=null,mic=null,ac=null,mix=null,micSrc=null,micOn=true,layout="both",title="",orig=null,installEv=null,dock=null,msg="";
+function vid(s){var v=document.createElement("video");v.muted=true;v.playsInline=true;v.srcObject=s;v.play().catch(function(){});return v}
+function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();mix=ac.createGain()}if(ac.state==="suspended")ac.resume().catch(function(){});return ac}
+function fit(v,px,py,w,h,cover){if(!v||!v.videoWidth)return false;var s=Math[cover?"max":"min"](w/v.videoWidth,h/v.videoHeight),dw=v.videoWidth*s,dh=v.videoHeight*s;
+  x.save();x.beginPath();x.rect(px,py,w,h);x.clip();x.drawImage(v,px+(w-dw)/2,py+(h-dh)/2,dw,dh);x.restore();return true}
+function text(t,px,py,size,color){x.textAlign="center";x.textBaseline="middle";x.font="bold "+size+"px system-ui,sans-serif";x.fillStyle=color||"#fff";x.fillText(t,px,py,W-40)}
+function draw(){var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1b1248");g.addColorStop(1,"#07070d");x.fillStyle=g;x.fillRect(0,0,W,H);
+  var sv=screen&&screen.v,cm=cam&&cam.v;
+  if(layout==="camera"){if(!fit(cm,0,0,W,H,true))text("Turn on your camera",W/2,H/2,38,"#b9b9c2")}
+  else{var both=layout==="both"&&!!cam,sh=both?520:H,sy=both?120:0;
+    if(!fit(sv,0,sy,W,sh,false))text("Add your screen or game",W/2,sy+sh/2,38,"#b9b9c2");
+    if(both)fit(cm,0,640,W,640,true)}
+  if(title)text(title,W/2,70,40)}
+function loop(){var w;try{w=new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},33)"],{type:"text/javascript"})));w.onmessage=tick}catch(e){setInterval(tick,33)}}
+function tick(){draw();if(dock){var p=dock.querySelector("canvas");if(p)p.getContext("2d").drawImage(cv,0,0,p.width,p.height)}}
+async function getMic(){if(mic)return;var get=orig||md.getUserMedia.bind(md);
+  try{mic=await get({audio:{echoCancellation:true,noiseSuppression:true}});audio();micSrc=ac.createMediaStreamSource(mic);if(micOn)micSrc.connect(mix)}catch(e){msg="Allow the microphone to be heard."}}
+function drop(o){if(!o)return;o.s.getTracks().forEach(function(t){t.stop()});if(o.a)try{o.a.disconnect()}catch(e){}}
+async function toggleScreen(){
+  if(screen){drop(screen);screen=null;paint();return}
+  try{var s=await md.getDisplayMedia({video:{frameRate:30},audio:true});var o={s:s,v:vid(s),a:null};
+    if(s.getAudioTracks().length){audio();o.a=ac.createMediaStreamSource(new MediaStream(s.getAudioTracks()));o.a.connect(mix)}
+    s.getVideoTracks()[0].addEventListener("ended",function(){if(screen===o){drop(o);screen=null;paint()}});screen=o;msg=""}
+  catch(e){msg="Screen sharing was not started."}paint()}
+async function toggleCam(){
+  if(cam){drop(cam);cam=null;paint();return}
+  try{var get=orig||md.getUserMedia.bind(md),s=await get({video:{width:{ideal:1280},height:{ideal:720}}});cam={s:s,v:vid(s)};msg=""}catch(e){msg="Could not open the camera."}paint()}
+function toggleMic(){micOn=!micOn;if(micSrc){try{if(micOn)micSrc.connect(mix);else micSrc.disconnect()}catch(e){}}if(micOn)getMic();paint()}
+window.LSdesk={on:true,canvas:cv,get state(){return{screen:!!screen,cam:!!cam,mic:micOn,layout:layout}},
+  stream:async function(wantAudio,o){orig=o;var out=cv.captureStream(30),vt=out.getVideoTracks()[0];vt.__stu=true;
+    if(wantAudio){audio();if(micOn)await getMic();var d=ac.createMediaStreamDestination();mix.connect(d);var at=d.stream.getAudioTracks()[0],stopA=at.stop.bind(at);at.stop=function(){try{mix.disconnect(d)}catch(e){}stopA()};out.addTrack(at)}
+    return out}};
+function btn(k,label,on){return '<button type="button" data-k="'+k+'"'+(on?' class="on"':'')+'>'+label+'</button>'}
+function paint(){if(!dock)return;
+  dock.querySelector(".g").innerHTML=btn("screen",screen?"\uD83D\uDDA5 Stop screen":"\uD83D\uDDA5 Add screen / game",!!screen)+btn("cam",cam?"\uD83D\uDCF7 Camera on":"\uD83D\uDCF7 Add camera",!!cam)+btn("mic",micOn?"\uD83C\uDFA4 Mic on":"\uD83D\uDD07 Mic off",micOn)+(installEv?btn("install","\u2B07 Install on this PC"):"");
+  dock.querySelector(".l").innerHTML=btn("l:both","Screen + camera",layout==="both")+btn("l:screen","Screen only",layout==="screen")+btn("l:camera","Camera only",layout==="camera");
+  dock.querySelector("p").textContent=msg||"Press Go LIVE on the right when you are ready. To send game sound, tick \u201CShare audio\u201D when you choose the screen."}
+function build(){
+  dock=document.createElement("div");dock.id="dsk";
+  dock.innerHTML='<h3>MingleDeck <span>LIVE Studio</span></h3><canvas width="360" height="640"></canvas><div class="g"></div><div class="l"></div><input maxlength="30" placeholder="Text on your video (optional)"><p></p>';
+  document.body.appendChild(dock);
+  dock.querySelector("input").value=title;dock.querySelector("input").oninput=function(){title=this.value};
+  dock.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;audio();
+    if(k==="screen")toggleScreen();else if(k==="cam")toggleCam();else if(k==="mic")toggleMic();
+    else if(k==="install"&&installEv){installEv.prompt();installEv=null;paint()}else if(k.indexOf("l:")===0){layout=k.slice(2);paint()}});
+  paint()}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEv=e;paint()});
+loop();
+setInterval(function(){
+  var want=(document.documentElement.classList.contains("gl-setup")||!!document.querySelector(".preview.pin"))&&innerWidth>=900;
+  document.documentElement.classList.toggle("md-studio",want);
+  if(want&&!dock)build();
+  if(!want&&dock&&!document.querySelector(".preview.pin")){dock.remove();dock=null;drop(screen);screen=null;drop(cam);cam=null}
 },400);
 })();
 </script>
