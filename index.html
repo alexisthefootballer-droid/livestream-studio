@@ -924,14 +924,15 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     const layer = document.createElement("div");
     layer.className = "gfx gfx-video";
     const banner = opts.fit === "banner";
-    if (!chroma && !banner) layer.style.background = "#000";
+    const panel = !chroma;
     const v = document.createElement("video");
     v.src = src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
     v.crossOrigin = "anonymous";
     const FADE = "linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent)";
+    const TOPFADE = "linear-gradient(to bottom, transparent, #000 24%)";
     v.style.cssText = chroma ? "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"
-      : banner ? `position:absolute;left:-8%;width:116%;height:auto;top:46%;transform:translateY(-50%);-webkit-mask-image:${FADE};-webkit-mask-composite:source-in;mask-image:${FADE};mask-composite:intersect`
-      : "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
+      : `position:absolute;left:0;bottom:0;width:100%;height:56%;object-fit:cover;object-position:50% 40%;-webkit-mask-image:${TOPFADE};mask-image:${TOPFADE}`;
+    if (panel) v.addEventListener("loadedmetadata", () => { if (v.videoWidth > v.videoHeight) { v.style.height = "auto"; v.style.bottom = "9%"; const m = "linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent)"; v.style.webkitMaskImage = m; v.style.maskImage = m; } });
     v.volume = who === "You" ? 1 : 0.5;
     v.muted = !(LS.audio && LS.audio.on);
     layer.appendChild(v);
@@ -981,10 +982,6 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         raf = requestAnimationFrame(draw);
       };
       raf = requestAnimationFrame(draw);
-    } else if (!chroma && !banner) {
-      const vg = document.createElement("div");
-      vg.style.cssText = "position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%);pointer-events:none";
-      layer.appendChild(vg);
     }
     layer.style.opacity = 0;
     root.appendChild(layer);
@@ -999,6 +996,14 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     const guard = setTimeout(() => end(!v.currentTime), 60000);
     const slow = setTimeout(() => { if (!v.currentTime) end(true); }, 40000);
     v.addEventListener("ended", () => end(false));
+    let flashed = false;
+    v.addEventListener("timeupdate", () => {
+      if (flashed || !panel || !v.duration || v.duration - v.currentTime > 0.8) return; flashed = true;
+      const f = document.createElement("div");
+      f.style.cssText = "position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(to bottom,transparent,rgba(255,226,170,.95) 45%,#fff8e8);opacity:0";
+      layer.appendChild(f);
+      f.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.55 }, { opacity: 0 }], { duration: 800, fill: "forwards" });
+    });
     v.addEventListener("error", () => end(true));
     v.addEventListener("playing", () => { layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: "forwards" }); });
     /* sound for gift videos that have no audio track (or were forced muted): play a built-in effect so every gift is heard */
@@ -13871,6 +13876,7 @@ html body .room .room-bottom.typing > #sendMsg{width:48px !important;min-width:4
 html body .room .room-bottom #sendMsg svg,html body .room .room-bottom #emoBtn svg,html body .room .room-bottom #hrtIns svg{overflow:visible !important;display:block;flex:none}
 html body .room .room-bottom #sendMsg svg{width:30px !important;height:30px !important}
 .gfx,.gfx *,.gfx-video,.gfx-video *{pointer-events:none !important}
+.gfx.gfx-video{z-index:2}
 .tb-wrap{z-index:40 !important}
 </style>
 <script>
