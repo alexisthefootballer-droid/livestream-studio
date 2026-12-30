@@ -20203,8 +20203,8 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
 <script id="tt-battlejs">
 (function(){
   if(!window.LS)return;
-  var GLOVE='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b1f4d" stroke="#ffd54a" stroke-width="3"/><path d="M19 27c0-8 6-13 14-13s14 5 14 13v7c0 4-2 7-5 9H23c-3-2-4-5-4-8z" fill="#19c9b7"/><path d="M19 29c-5-2-9 1-8 6 1 4 5 7 11 7z" fill="#12a597"/><rect x="22" y="44" width="21" height="9" rx="3" fill="#fff"/><path d="M27 23c3-3 9-3 12 0" stroke="#d7fffa" stroke-width="3" fill="none" stroke-linecap="round"/><text x="33" y="39" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="900" fill="#0b1f4d">×2</text></svg>';
-  var boostEnd=[0,0],sure=0,using=false;
+  var GLOVE='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b1f4d" stroke="#ffd54a" stroke-width="3"/><path d="M19 27c0-8 6-13 14-13s14 5 14 13v7c0 4-2 7-5 9H23c-3-2-4-5-4-8z" fill="#19c9b7"/><path d="M19 29c-5-2-9 1-8 6 1 4 5 7 11 7z" fill="#12a597"/><rect x="22" y="44" width="21" height="9" rx="3" fill="#fff"/><path d="M27 23c3-3 9-3 12 0" stroke="#d7fffa" stroke-width="3" fill="none" stroke-linecap="round"/><text x="33" y="39" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="900" fill="#0b1f4d">×5</text></svg>';
+  var boostEnd=[0,0],mine=0,glove=null,using=false;
   var board=null,off=0,sid=null,ui=null,opp=null,oppKey="",invite=0,asked=null,busy=false,popId=0;
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function fmt(v){return v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(v);}
@@ -20271,12 +20271,14 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       if(gl)gl.onclick=async function(e){
         e.stopPropagation();
         if(!LS.user){location.hash="#/auth";return;}
-        if(Date.now()-sure>4000){sure=Date.now();draw();return;}
-        sure=0;using=true;draw();
+        if(!glove||!glove.owner){say("Gloves go to the top 3 gifters of this live. Send gifts here to get one.");return;}
+        if(!glove.unlocked){say("Gloves are locked. A Doughnut 🍩 sent in this live unlocks them.");return;}
+        if(glove.used||using){say("You already used your glove in this battle.");return;}
+        using=true;draw();
         var r=await LS.sb.rpc("battle_glove",{p_stream:sid});
         using=false;
-        if(r.error){var m=r.error.message||"";say(/not_enough_coins/.test(m)?"Not enough coins. Recharge first.":/already_on/.test(m)?"Gloves are already on.":/no_battle/.test(m)?"The battle has ended.":/viewers_only/.test(m)?"Only visitors can use the gloves.":"Could not use the gloves. Try again.");}
-        else{LS.coins=r.data;boostEnd[0]=Date.now()+30000;say("Boosting Gloves on! Points count double for 30 seconds.");}
+        if(r.error){var m=r.error.message||"";say(/no_glove/.test(m)?"Only the top 3 gifters of this live have a glove.":/locked/.test(m)?"A Doughnut 🍩 must be sent first.":/used/.test(m)?"You already used your glove.":/no_battle/.test(m)?"The battle has ended.":"Could not use the glove. Try again.");}
+        else{glove.used=true;mine=Date.now()+30000;boostEnd[0]=mine;say("Glove on! Your gifts count 5 times for 30 seconds.");}
         draw();
       };
       var end=ui.querySelector(".bt-end");
@@ -20297,13 +20299,14 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       var x=ui.querySelector(q),s=Math.max(0,Math.ceil((boostEnd[i]-Date.now())/1000));
       if(!running||!s){if(x.innerHTML)x.innerHTML="";return;}
       if(!x.firstChild)x.innerHTML=GLOVE+"<span></span>";
-      x.lastChild.textContent="×2 · "+s+"s";
+      x.lastChild.textContent="🥊 "+s+"s";
     });
     var gb=ui.querySelector(".bt-glove");
     if(gb){
-      var on=boostEnd[0]>Date.now();
-      gb.style.display=running?"":"none";gb.disabled=using||on;
-      gb.lastChild.textContent=using?"Please wait…":on?"Gloves on":Date.now()-sure<4000?"Tap again: 100 coins":"Boosting Gloves · 🪙 100";
+      var g=glove||{},ml=Math.max(0,Math.ceil((mine-Date.now())/1000));
+      gb.style.display=running?"":"none";
+      gb.style.opacity=g.owner&&g.unlocked&&(!g.used||ml)?"1":".65";
+      gb.lastChild.textContent=using?"Please wait…":ml?"Your gifts ×5 · "+ml+"s":!g.owner?"Glove: top 3 gifters":g.used?"Glove used":!g.unlocked?"Locked · needs 🍩 Doughnut":"Use your glove ×5";
     }
     if(oppKey!==he.room)joinOpp(he);
     var pane=ui.querySelector(".bt-opp");
@@ -20356,7 +20359,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     busy=true;
     try{
       var r=await LS.sb.rpc("battle_board",{p_stream:id});
-      if(!r.error&&id===sid){board=r.data||null;if(board){off=new Date(board.now).getTime()-Date.now();boostEnd=(board.sides||[]).map(function(x){return x.boost?Date.now()+x.boost*1000:0;});}}
+      if(!r.error&&id===sid){board=r.data||null;if(board){off=new Date(board.now).getTime()-Date.now();boostEnd=(board.sides||[]).map(function(x){return x.boost?Date.now()+x.boost*1000:0;});glove=board.glove||null;mine=glove&&glove.left?Date.now()+glove.left*1000:0;}}
       var running=board&&board.status==="running";
       if(b.host&&!running){
         if(asked){
