@@ -21186,5 +21186,31 @@ new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.added
 })();
 </script>
 <style id="tt-gsec1">#gmPick h5{margin:16px 0 0;font:700 15px system-ui,sans-serif}#gmPick .row img{width:44px;height:44px;border-radius:11px;flex:none;background:#333}#gmPick em{font:400 12px system-ui,sans-serif;opacity:.6;white-space:nowrap}</style>
+<style id="tt-gfind1">#gmPick .gm-find{position:sticky;top:-16px;z-index:2;background:#17171d;padding:8px 0}#gmPick .gm-find input{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#26262f;color:#fff;font:400 16px system-ui,sans-serif;padding:12px 14px;outline:0}#gmPick .gm-none{margin:14px 0 4px;font:400 14px system-ui,sans-serif;opacity:.7}#gmPick .gm-hide{display:none !important}</style>
+<script id="tt-gfind1js">
+(function(){
+function norm(t){return t.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,"")}
+function mount(o){
+  var sh=o.querySelector(".sh"),title=sh&&sh.querySelector("b");if(!title||sh.querySelector(".gm-find"))return;
+  var box=document.createElement("div");box.className="gm-find";box.innerHTML='<input type="search" placeholder="\uD83D\uDD0D Search games" aria-label="Search games" autocomplete="off">';
+  title.after(box);
+  var none=document.createElement("div");none.className="gm-none gm-hide";none.textContent="No game with that name. You can still use Another game on my phone below.";
+  sh.insertBefore(none,sh.lastElementChild);
+  box.firstChild.addEventListener("input",function(){
+    var q=norm(this.value),head=null,any=false,found=false;
+    [].forEach.call(sh.children,function(el){
+      if(el===title||el===box||el===none||el===sh.lastElementChild)return;
+      if(el.tagName==="H4"){el.classList.toggle("gm-hide",!!q);return}
+      if(el.tagName==="H5"){if(head)head.classList.toggle("gm-hide",!any);head=el;any=false;return}
+      var n=el.querySelector("span"),ok=!q||norm((n&&n.firstChild?n.firstChild.textContent:el.textContent)).indexOf(q)>-1;
+      el.classList.toggle("gm-hide",!ok);if(ok){any=true;found=true}
+    });
+    if(head)head.classList.toggle("gm-hide",!any);
+    none.classList.toggle("gm-hide",found);
+  });
+}
+new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.id==="gmPick")mount(n)})})}).observe(document.body,{childList:true});
+})();
+</script>
 </body>
 </html>
