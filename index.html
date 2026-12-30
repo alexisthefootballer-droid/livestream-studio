@@ -19776,5 +19776,45 @@ window.addEventListener("hashchange",function(){remove();setTimeout(refresh,300)
   },1000);
 })();
 </script>
+<style id="tt-gs3">
+html.gl-setup #gsTools i svg{display:none !important}
+html.gl-setup #gsTools i{display:flex;align-items:center;justify-content:center;height:36px}
+html.gl-setup #gsTools i::after{font-size:30px;line-height:36px}
+#gsTools [data-k="fx"] i::after{content:"\2728"}
+#gsTools #btBtn i::after{content:"\1FA84"}
+#gsTools #fcBtn i::after{content:"\1F49C"}
+#gsTools #plBtn i::after{content:"\1F4CA"}
+#gsTools [data-k="flip"] i::after{content:"\1F504"}
+#gsTools [data-k="cam"] i::after{content:"\1F4F7"}
+#gsTools [data-k="mic"] i::after{content:"\1F3A4"}
+#gsTools #shBtn i::after{content:"\2197\FE0F"}
+#gsTools [data-k="set"] i::after{content:"\2699\FE0F"}
+#gsTools #prBtn i::after{content:"\1F525"}
+html.gl-setup #gsCard{background:rgba(24,24,30,.94);border-radius:26px}
+html.gl-setup #srcBox .src-row{gap:16px !important}
+html.gl-setup #srcBox .src-row button{font-size:17px !important}
+#gsModes,#gsRew{display:none}
+html.gl-setup .pad > #gsModes{display:flex !important;justify-content:center;gap:40px;margin:10px -12px 0;padding:12px 0 2px;background:#000}
+#gsModes button{background:none;border:0;color:#8a8a94;font:800 17px system-ui,sans-serif;padding:4px}
+#gsModes button.on{color:#fff}
+html.gl-setup #gsRew{display:flex;position:fixed;right:14px;top:calc(env(safe-area-inset-top) + 14px);z-index:59;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:0;border-radius:99px;padding:9px 14px;color:#fff;font:600 15px system-ui,sans-serif}
+</style>
+<script id="tt-gs3js">
+(function(){
+  setInterval(function(){
+    var setup=document.documentElement.classList.contains("gl-setup"),go=document.getElementById("go");
+    var pad=setup&&go&&go.closest(".pad"),rew=document.getElementById("gsRew");
+    if(!pad){if(rew)rew.remove();return}
+    var box=document.getElementById("srcBox");
+    if(box){[["camera","Device camera"],["screen","Share screen"],["studio","LIVE Studio"]].forEach(function(p){var b=box.querySelector('[data-src="'+p[0]+'"]');if(b&&b.textContent!==p[1])b.textContent=p[1]})}
+    if(!rew){rew=document.createElement("button");rew.type="button";rew.id="gsRew";rew.textContent="\uD83D\uDC8E LIVE Rewards";rew.onclick=function(){location.hash="#/earnings"};document.body.appendChild(rew)}
+    var m=document.getElementById("gsModes");
+    if(!m){m=document.createElement("div");m.id="gsModes";
+      m.innerHTML='<button type="button" class="on">LIVE</button><button type="button" data-m="cam">CAMERA</button><button type="button" data-m="new">CREATE</button>';
+      m.addEventListener("click",function(e){var b=e.target.closest("[data-m]"),L=window.LS;if(!b||!L)return;var f=b.dataset.m==="cam"?L.openCamera:L.openCreateSheet;if(f)f()})}
+    if(m.parentNode!==pad||pad.lastElementChild!==m)pad.appendChild(m);
+  },300);
+})();
+</script>
 </body>
 </html>
