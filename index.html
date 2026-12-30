@@ -16921,7 +16921,7 @@ setTimeout(check,5000);setInterval(check,60000);
 <script id="tt-wheel1js">
 (function(){
 var SEG=[1,2,3,5,10,20,50,1,2,3],rot=0,spinning=false,fab,left=null;
-function S(){return (typeof sb!=="undefined"&&sb)||window.sb}
+function S(){return (window.LS&&window.LS.sb)||window.sb}
 function inLive(){return /^#\/live\/[0-9a-f-]{20,}/i.test(location.hash)}
 function mk(){
   if(!fab){fab=document.createElement("button");fab.id="whFab";fab.type="button";fab.textContent="\uD83C\uDFA1";fab.setAttribute("aria-label","Lucky wheel");document.body.appendChild(fab);fab.onclick=open}
