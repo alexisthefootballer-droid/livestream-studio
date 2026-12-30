@@ -939,7 +939,9 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     /* gift zone: the lower part of the screen, under the boxes and above the buttons; the whole video is shown inside it */
     const bar = root.querySelector(":scope > .room-bottom") || document.getElementById("hostBar");
     let B = 104; if (bar && bar.offsetHeight) { const t = bar.getBoundingClientRect().top - root.getBoundingClientRect().top; if (t > H / 2) B = Math.round(H - t); }
-    const ZH = Math.round(Math.min(H - B, H * 0.42));
+    let ZH = Math.round(Math.min(H - B, H * 0.42));
+    const pb = LS.partyBottom ? LS.partyBottom() : 0;
+    if (pb) ZH = Math.max(150, Math.min(ZH, Math.round(H - B - pb)));
     const zone = document.createElement("div");
     zone.className = "gfx-zone";
     zone.style.cssText = `position:absolute;left:0;right:0;bottom:${B}px;height:${ZH}px;overflow:hidden`;
@@ -3704,13 +3706,14 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         if (seen.has(m.id) || stopped) return;
         seen.add(m.id);
         if (m.id > lastId) lastId = m.id;
-        onMsg(m, live, m.user_id === (LS.user && LS.user.id) ? "You" : names[m.user_id] || "user");
+        LS._giftTo = m.kind === "gift" ? m.to_user || null : null;
+        try { onMsg(m, live, m.user_id === (LS.user && LS.user.id) ? "You" : names[m.user_id] || "user"); } finally { LS._giftTo = null; }
       });
     }
     async function load() {
       try { await LS.loadBw(); } catch (e) { /* ignore */ }
       try {
-        const { data } = await sb.from("messages").select("id,user_id,body,kind,gift,created_at").eq("stream_id", streamId).order("id", { ascending: false }).limit(25);
+        const { data } = await sb.from("messages").select("id,user_id,body,kind,gift,created_at,to_user").eq("stream_id", streamId).order("id", { ascending: false }).limit(25);
         await deliver((data || []).reverse(), false);
       } catch (e) { /* ignore */ }
       ready = true;
@@ -3718,7 +3721,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     async function pollNow() {
       if (!ready || stopped) return;
       try {
-        const { data } = await sb.from("messages").select("id,user_id,body,kind,gift,created_at").eq("stream_id", streamId).gt("id", lastId).order("id", { ascending: true }).limit(50);
+        const { data } = await sb.from("messages").select("id,user_id,body,kind,gift,created_at,to_user").eq("stream_id", streamId).gt("id", lastId).order("id", { ascending: true }).limit(50);
         await deliver(data || [], true);
       } catch (e) { /* ignore */ }
     }
@@ -3742,6 +3745,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
   /* ---------- seat slots on the live screen (empty seat = "+", guest = camera box) ---------- */
   function guestTiles(box) {
     const slotEls = [], tr = new Map(), pos = new Map(), els = new Map();
+    let people = {};
     let tap = null, gtap = null, n = 0;
     box.addEventListener("click", (e) => {
       const el = e.target.closest(".gslot");
@@ -3754,6 +3758,11 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       if (t) return t;
       const info = tr.get(id);
       const wrap = document.createElement("div");
+      if (!info) {
+        const l0 = document.createElement("span"); l0.textContent = names[id] || "Guest"; wrap.appendChild(l0);
+        ensureNames([id]).then(() => { l0.textContent = names[id] || "Guest"; });
+        t = { wrap, v: null, l: l0 }; els.set(id, t); return t;
+      }
       const v = document.createElement("video");
       v.autoplay = true; v.muted = true; v.setAttribute("playsinline", "");
       v.srcObject = info.override || info.ms;
@@ -3768,6 +3777,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     const spk = new Set();
     function paint() {
       const ids = Array.from(tr.keys()), used = new Set();
+      if (n > 0) Object.keys(people).forEach((x) => { if (!tr.has(x)) ids.push(x); });
       ids.forEach((id) => { const q = pos.get(id); if (q == null || used.has(q)) pos.delete(id); else used.add(q); });
       ids.forEach((id) => { if (!pos.has(id)) { let q = 0; while (used.has(q)) q++; pos.set(id, q); used.add(q); } });
       let cap = n;
@@ -3779,7 +3789,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         if (id) {
           const t = tileEl(id);
           el.className = "gslot gtile" + (spk.has(id) ? " speak" : ""); el.dataset.id = id; el.dataset.slot = i;
-          if (t.wrap.parentNode !== el) { el.innerHTML = ""; el.appendChild(t.wrap); t.wrap.style.display = "contents"; if (t.v.paused) { const pr = t.v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
+          if (t.wrap.parentNode !== el) { el.innerHTML = ""; el.appendChild(t.wrap); t.wrap.style.display = "contents"; if (t.v && t.v.paused) { const pr = t.v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
         } else {
           el.className = "gslot"; el.innerHTML = "<i>+</i>"; delete el.dataset.id; delete el.dataset.slot;
         }
@@ -3807,12 +3817,15 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         if (api.onChange) api.onChange();
       },
       remove(id) { if (!tr.has(id)) return; tr.delete(id); els.delete(id); pos.delete(id); paint(); if (api.onChange) api.onChange(); },
+      muted(id, off) { slotEls.forEach((el) => { if (el.dataset.id === id) el.classList.toggle("camoff", !!off); }); },
       setSlots(map) {
-        let changed = false;
+        let changed = JSON.stringify(map) !== JSON.stringify(people);
+        Object.keys(people).forEach((id) => { if (!(id in map) && !tr.has(id)) { pos.delete(id); els.delete(id); } });
+        people = Object.assign({}, map);
         Object.keys(map).forEach((id) => { if (map[id] != null && pos.get(id) !== map[id]) { pos.set(id, map[id]); changed = true; } });
         if (changed) { Array.from(pos.keys()).forEach((id) => { if (!(id in map) && !tr.has(id)) pos.delete(id); }); paint(); }
       },
-      clear() { slotEls.forEach((el) => el.remove()); slotEls.length = 0; tr.clear(); els.clear(); pos.clear(); if (api.onChange) api.onChange(); },
+      clear() { slotEls.forEach((el) => el.remove()); slotEls.length = 0; tr.clear(); els.clear(); pos.clear(); people = {}; if (api.onChange) api.onChange(); },
     };
     return api;
   }
@@ -4053,7 +4066,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     function mainHtml() {
       const pend = sorted(), acc = rows.filter((r) => r.status === "accepted");
       return `<div class="sp-top"><b>Seats</b><button class="sp-gear" id="spgear" type="button">⚙️ Settings</button></div>
-        <div class="sp-row"><span class="sp-lbl">Number of seats</span><select id="spn">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}" ${n === (open || want || 1) ? "selected" : ""}>${n}</option>`).join("")}</select><button class="btn" id="spgo">${open > 0 ? "Close seats" : "Open seats"}</button></div>
+        <div class="sp-row"><span class="sp-lbl">Number of seats</span><select id="spn">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<option value="${n}" ${n === (open || want || 1) ? "selected" : ""}>${n}</option>`).join("")}</select><button class="btn" id="spgo">${open > 0 ? "Close seats" : "Open seats"}</button></div>
         <div class="sp-msg" id="spmsg"></div>` + (open > 0 ? `
         <div class="sp-h">Requests (${pend.length})</div>` + (pend.length ? pend.map((r) => `<div class="sp-item"><span>${esc(names[r.user_id] || "user")}${(coins[r.user_id] || 0) > 0 ? ` <em class="sp-coin${(coins[r.user_id] || 0) >= cfg.min ? " vip" : ""}">🎁 ${(coins[r.user_id] || 0).toLocaleString()}</em>` : ""}</span><button class="btn" data-act="acc" data-id="${r.id}">Accept</button><button class="btn ghost" data-act="dec" data-id="${r.id}">Decline</button></div>`).join("") : `<div class="sp-none">No requests yet.</div>`) + `
         <div class="sp-h">On stage (${acc.length}/${open})</div>` + (acc.length ? acc.map((r) => `<div class="sp-item"><span>${esc(names[r.user_id] || "user")}</span><button class="btn ghost" data-act="rem" data-id="${r.id}" data-uid="${r.user_id}">Remove</button></div>`).join("") : `<div class="sp-none">Nobody yet.</div>`) : "");
@@ -4337,6 +4350,8 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       if (/poor|lost/i.test(LS.lkQuality)) { LS.devIssues.unshift({ t: Date.now(), m: "Connection " + LS.lkQuality }); LS.devIssues.length = Math.min(LS.devIssues.length, 8); }
     });
     room.on(LK.RoomEvent.Reconnecting, () => { LS.devIssues.unshift({ t: Date.now(), m: "Connection lost, reconnecting" }); LS.devIssues.length = Math.min(LS.devIssues.length, 8); });
+    room.on(LK.RoomEvent.TrackMuted, (pub, p) => { if (gtiles && pub.kind === "video") gtiles.muted(p.identity, true); });
+    room.on(LK.RoomEvent.TrackUnmuted, (pub, p) => { if (gtiles && pub.kind === "video") gtiles.muted(p.identity, false); });
     room.on(LK.RoomEvent.ActiveSpeakersChanged, (sp) => { if (gtiles) gtiles.speaking((sp || []).map((x) => x.identity)); });
     room.on(LK.RoomEvent.TrackSubscribed, (track, pub, p) => {
       if (p && String(p.identity).endsWith(":studio")) return;
@@ -4553,6 +4568,8 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
           let mySeat = null, seatCount = st.seat_count || 0, onStage = false, localStream = null, seatCam = st.seat_cam !== false;
           const count = () => { const n = roomEl.remoteParticipants ? roomEl.remoteParticipants.size : 0; if (vc) vc.textContent = "👁 " + fmtN(n); };
           let studioOn = false;
+          roomEl.on(LK.RoomEvent.TrackMuted, (pub, p) => { if (pub.kind === "video") tiles.muted(p.identity, true); });
+          roomEl.on(LK.RoomEvent.TrackUnmuted, (pub, p) => { if (pub.kind === "video") tiles.muted(p.identity, false); });
           const onTrack = (track, p) => {
             const id = p && p.identity;
             if (track.kind === "video") {
@@ -18780,7 +18797,7 @@ function rects(l,n){var o=[];function B(a,b,c,d){o.push({l:a,t:b,w:c,h:d})}
 n=n||4;
 /* host box first, then one box per seat; together they always fill the whole area */
 function rows(count,max,top,h){var r=Math.ceil(count/max),k=0;for(var y=0;y<r;y++){var c=Math.min(max,count-k);for(var x=0;x<c;x++,k++)B(x*(100/c),top+y*(h/r),100/c,h/r)}}
-if(l==="side"){var g=n-1,th=g<1?100:g>4?34:56;if(n<1){B(0,0,100,100);return o}B(0,0,50,th);B(50,0,50,th);if(g>0)rows(g,4,th,100-th);return o}
+if(l==="side"){var g=n-1,th=g<1?100:g>4?52:56;if(n<1){B(0,0,100,100);return o}B(0,0,50,th);B(50,0,50,th);if(g>0)rows(g,4,th,100-th);return o}
 if(l==="spot"){var t=n>4?44:62;B(0,0,100,t);rows(n,4,t,100-t);return o}
 if(l==="round1"||l==="round2"){var sw=l==="round1"?22:30,L=Math.ceil(n/2),R=n-L,a=0,b=0;B(sw,0,100-sw*2,100);for(var j=0;j<n;j++){if(j%2===0){B(0,a*(100/L),sw,100/L);a++}else{B(100-sw,b*(100/R),sw,100/R);b++}}return o}
 if(l==="grid"){var N=n+1;rows(N,N<=4?2:3,0,100);return o}
@@ -19964,6 +19981,109 @@ setInterval(function(){
     fill(d);
   });
 },150);
+})();
+</script>
+<style id="tt-party">
+.preview[data-party] #hostslots.guests.host[data-gbl]{bottom:auto !important;height:var(--ph) !important}
+.preview[data-gb=side][data-party] #stage{height:var(--th) !important}
+.room[data-party] > .stagebox{position:absolute !important;left:2px !important;right:auto !important;bottom:auto !important;top:var(--pt) !important;width:calc(50% - 3px) !important;height:var(--th) !important;border:2px solid #d9b13b;border-radius:10px;overflow:hidden;box-sizing:border-box}
+.room[data-party] > .stagebox video,.room[data-party] > .stagebox canvas{width:100% !important;height:100% !important;object-fit:cover}
+.room[data-party] > .guests.lay-sbs{top:var(--pt) !important;bottom:auto !important;height:var(--ph) !important;grid-template-rows:var(--rows);grid-auto-rows:1fr;gap:2px !important;padding:0 2px !important;box-sizing:border-box;overflow:visible}
+.room[data-party] > .guests.lay-sbs > :nth-child(n){grid-column:span 1}
+.room[data-party] > .guests.lay-sbs > :nth-child(1){grid-column:3 / 5;grid-row:1}
+.room[data-party] > .guests.lay-sbs > .gslot{margin:0 !important;border-radius:10px !important}
+.room[data-party] > .chat{max-height:calc(100% - var(--pt) - var(--ph) - 96px) !important}
+.preview[data-party] #hostfeed{max-height:calc(100% - var(--pt) - var(--ph) - 112px) !important}
+.guests .gslot.gtile{container-type:size;overflow:hidden}
+.guests .gtile .gav{position:absolute;z-index:0;left:50%;top:44%;transform:translate(-50%,-50%);width:min(52cqw,52cqh);height:min(52cqw,52cqh);border-radius:50%;overflow:hidden;background:#3a3550;display:flex;align-items:center;justify-content:center;color:#fff;font:800 min(20cqw,20cqh) system-ui;pointer-events:none}
+.guests .gtile .gav img{width:100%;height:100%;object-fit:cover}
+.guests .gtile video{z-index:1}
+.guests .gtile.camoff video{visibility:hidden}
+.guests .gtile span{z-index:2;position:absolute !important;left:5px !important;right:5px !important;bottom:4px !important;margin:0 !important;padding:2px 8px !important;background:rgba(0,0,0,.5) !important;border-radius:999px !important;text-align:center;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+.guests .gtile > .gcoin{position:absolute !important;z-index:3;left:4px !important;top:4px !important;right:auto !important;bottom:auto !important;transform:none !important;margin:0 !important;width:auto !important;height:auto !important}
+.room[data-party] > .guests.lay-sbs::before{content:"" !important;display:block !important;grid-column:1 / 3;grid-row:1;pointer-events:none}
+.gpop{position:absolute;inset:0;z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center;animation:gpop .35s ease-out}
+.gpop b{font-size:min(56cqw,56cqh);line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}
+.gpop video{position:absolute;inset:0;width:100% !important;height:100% !important;object-fit:contain !important;visibility:visible !important}
+.gpop em{position:absolute;right:4px;top:4px;font:800 11px system-ui;font-style:normal;color:#fff;background:#ff3d71;border-radius:999px;padding:2px 7px}
+@keyframes gpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+<script id="tt-partyjs">
+(function(){
+  if(!window.LS)return;
+  var prof={};
+  /* boxes: host top-left, first guest top-right, the others four in a row */
+  function place(){
+    var pv=document.querySelector(".preview.pin")||document.querySelector(".preview"),hs=document.getElementById("hostslots");
+    var room=document.querySelector(".room"),g=room&&room.querySelector(":scope > .guests");
+    function on(el,n,top,maxH){
+      var W=el.clientWidth,H=el.clientHeight,ph=Math.round(Math.min(W*0.91,H-top-240)),rest=n-1;
+      var th=rest<1?1:rest>4?0.52:0.56;
+      el.style.setProperty("--pt",top+"px");el.style.setProperty("--ph",ph+"px");el.style.setProperty("--th",Math.round(ph*th-4)+"px");
+      if(!el.hasAttribute("data-party"))el.setAttribute("data-party","1");
+      return{ph:ph,th:th,rest:rest};
+    }
+    function off(el){if(el&&el.hasAttribute("data-party"))el.removeAttribute("data-party");}
+    var n=hs?hs.querySelectorAll(":scope > .gslot").length:0;
+    if(pv&&n&&hs.getAttribute("data-gbl")==="side"&&pv.clientHeight){
+      on(pv,n,hs.offsetTop||112);
+    }else off(pv);
+    var m=g?g.querySelectorAll(":scope > .gslot").length:0;
+    if(g&&m&&g.classList.contains("lay-sbs")&&room.clientHeight){
+      var r=on(room,m,134),rows=r.rest<1?"1fr":Math.round(r.th*100)+"fr";
+      var more=Math.ceil(Math.max(r.rest,0)/4);
+      for(var i=0;i<more;i++)rows+=" "+((100-Math.round(r.th*100))/more)+"fr";
+      room.style.setProperty("--rows",rows);
+    }else off(room);
+  }
+  LS.partyBottom=function(){
+    var el=document.querySelector(".room[data-party]")||document.querySelector(".preview[data-party]");
+    if(!el)return 0;
+    return (parseFloat(el.style.getPropertyValue("--pt"))||0)+(parseFloat(el.style.getPropertyValue("--ph"))||0);
+  };
+  /* profile picture in the middle of each guest box */
+  function faces(){
+    var ts=[].slice.call(document.querySelectorAll(".guests .gslot.gtile[data-id]")),need=[];
+    ts.forEach(function(el){
+      var id=el.dataset.id,p=prof[id],a=el.querySelector(":scope > .gav");
+      if(!p){if(p===undefined){need.push(id);prof[id]=null;}return;}
+      if(a&&a.dataset.u===id)return;
+      if(a)a.remove();
+      a=document.createElement("div");a.className="gav";a.dataset.u=id;
+      a.textContent=(p.n||"?").charAt(0).toUpperCase();
+      if(p.a){var img=new Image();img.alt="";img.onload=function(){a.textContent="";a.appendChild(img);};img.src=p.a;}
+      el.appendChild(a);
+    });
+    if(need.length&&LS.sb)LS.sb.from("profiles").select("id,display_name,username,avatar_url").in("id",need).then(function(r){
+      (r.data||[]).forEach(function(x){prof[x.id]={n:x.display_name||x.username,a:x.avatar_url};});
+    },function(){need.forEach(function(i){delete prof[i];});});
+  }
+  setInterval(function(){try{place();faces();}catch(e){}},500);
+  /* a gift for a guest plays inside that guest's box */
+  function pop(tile,g){
+    var old=tile.querySelector(":scope > .gpop");if(old)old.remove();
+    var d=document.createElement("div");d.className="gpop";
+    var qty=LS._qty>1?LS._qty:0,fx=LS.VIDEO_FX&&LS.VIDEO_FX[g.name],done=false;
+    function end(){if(done)return;done=true;d.remove();}
+    function icon(){var b=document.createElement("b");b.textContent=g.icon||"🎁";d.appendChild(b);try{if(LS.audio&&LS.audio.on)LS.sfx("pop",0.8);}catch(e){}setTimeout(end,3200);}
+    if(fx&&fx.src&&fx.fit!=="chroma"){
+      var v=document.createElement("video");v.src=fx.src;v.playsInline=true;v.setAttribute("playsinline","");v.muted=!(LS.audio&&LS.audio.on);
+      v.onended=end;v.onerror=function(){v.remove();icon();};
+      d.appendChild(v);var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){v.remove();icon();});});
+      setTimeout(end,12000);
+    }else icon();
+    if(qty){var em=document.createElement("em");em.textContent="×"+qty;d.appendChild(em);}
+    tile.appendChild(d);
+  }
+  var prev=LS.giftFx;
+  if(prev)LS.giftFx=function(root,g,who,skipVideo){
+    var to=LS._giftTo||(who==="You"&&LS.giftTo)||null;
+    if(to&&g&&!skipVideo){
+      var tile=document.querySelector('.guests .gslot.gtile[data-id="'+to+'"]');
+      if(tile){try{if(root&&LS.giftBanner)LS.giftBanner(root,g,who);}catch(e){}pop(tile,g);return true;}
+    }
+    return prev.apply(this,arguments);
+  };
 })();
 </script>
 <script id="tt-fullmark">window.__mdFull=1;</script>
