@@ -18805,10 +18805,10 @@ var orig=md.getUserMedia.bind(md);
 var mode="camera",canScreen=!!md.getDisplayMedia;
 function SB(){return window.LS&&window.LS.sb}
 function blackStream(wantAudio){
- var c=document.createElement("canvas");c.width=640;c.height=360;var x=c.getContext("2d");
- function p(){x.fillStyle="#000";x.fillRect(0,0,640,360);x.fillStyle="#9a9aa3";x.textAlign="center";x.font="bold 26px system-ui,sans-serif";x.fillText("LIVE Studio is on",320,170);x.font="18px system-ui,sans-serif";x.fillText("The video comes from your streaming app",320,205)}
+ var c=document.createElement("canvas");c.width=360;c.height=640;var x=c.getContext("2d");
+ function p(){x.fillStyle="#000";x.fillRect(0,0,360,640);x.textAlign="center";x.fillStyle="#fff";x.font="bold 28px system-ui,sans-serif";x.fillText("LIVE Studio is on",180,290);x.fillStyle="#b9b9c2";x.font="19px system-ui,sans-serif";x.fillText("The video comes from",180,334);x.fillText("your streaming app",180,362)}
  p();var out=c.captureStream(5);var iv=setInterval(p,500);
- var vt=out.getVideoTracks()[0],os=vt.stop.bind(vt);vt.stop=function(){clearInterval(iv);os()};
+ var vt=out.getVideoTracks()[0],os=vt.stop.bind(vt);vt.__stu=true;vt.stop=function(){clearInterval(iv);os()};
  if(wantAudio){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();var d=ctx.createMediaStreamDestination();d.stream.getAudioTracks().forEach(function(t){out.addTrack(t)})}catch(e){}}
  return out}
 md.getUserMedia=async function(c){
@@ -19873,6 +19873,17 @@ setInterval(function(){
   if(r&&keep&&keep.parentNode!==r)r.insertBefore(keep,r.firstChild);
 },400);
 })();
+</script>
+<script id="tt-noflip">
+/* Text screens and screen shares must never be mirrored (only the camera is). */
+setInterval(function(){
+  document.querySelectorAll(".preview video").forEach(function(v){
+    var t=v.srcObject&&v.srcObject.getVideoTracks&&v.srcObject.getVideoTracks()[0],stu=!!(t&&(t.__stu||(t.canvas&&t.canvas.width===360&&t.canvas.height===640))),scr=false;
+    try{scr=!!(t&&t.getSettings().displaySurface)}catch(e){}
+    if(stu||scr){v.dataset.noflip="1";v.style.setProperty("transform","none","important");v.style.setProperty("object-fit","contain","important")}
+    else if(v.dataset.noflip){delete v.dataset.noflip;v.style.removeProperty("transform");v.style.removeProperty("object-fit")}
+  });
+},300);
 </script>
 </body>
 </html>
