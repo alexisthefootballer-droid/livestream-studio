@@ -929,9 +929,9 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     v.src = src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
     v.crossOrigin = "anonymous";
     const FADE = "linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent)";
-    const TOPFADE = "linear-gradient(to bottom, transparent, #000 24%)";
+    const TOPFADE = "linear-gradient(to bottom, transparent, #000 9%)";
     v.style.cssText = chroma ? "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"
-      : `position:absolute;left:0;bottom:0;width:100%;height:56%;object-fit:cover;object-position:50% 40%;-webkit-mask-image:${TOPFADE};mask-image:${TOPFADE}`;
+      : `position:absolute;left:0;bottom:0;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:${TOPFADE};mask-image:${TOPFADE}`;
     if (panel) v.addEventListener("loadedmetadata", () => { if (v.videoWidth > v.videoHeight) { v.style.height = "auto"; v.style.bottom = "9%"; const m = "linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent)"; v.style.webkitMaskImage = m; v.style.maskImage = m; } });
     v.volume = who === "You" ? 1 : 0.5;
     v.muted = !(LS.audio && LS.audio.on);
