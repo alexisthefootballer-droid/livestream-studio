@@ -20271,13 +20271,13 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       if(gl)gl.onclick=async function(e){
         e.stopPropagation();
         if(!LS.user){location.hash="#/auth";return;}
-        if(!glove||!glove.owner){say("Gloves go to the top 3 gifters of this live. Send gifts here to get one.");return;}
+        if(!glove||!glove.owner){say("Gloves go to the top 3 gifters of this live, or to anyone with 5,000 likes here. Your likes: "+(((glove&&glove.have)||{}).likes||0)+".");return;}
         if(!glove.unlocked){say("Gloves are locked. A Doughnut 🍩 sent in this live unlocks them.");return;}
         if(glove.used||using){say("You already used your glove in this battle.");return;}
         using=true;draw();
         var r=await LS.sb.rpc("battle_glove",{p_stream:sid});
         using=false;
-        if(r.error){var m=r.error.message||"";say(/no_glove/.test(m)?"Only the top 3 gifters of this live have a glove.":/locked/.test(m)?"A Doughnut 🍩 must be sent first.":/used/.test(m)?"You already used your glove.":/no_battle/.test(m)?"The battle has ended.":"Could not use the glove. Try again.");}
+        if(r.error){var m=r.error.message||"";say(/no_glove/.test(m)?"Be a top 3 gifter here, or reach 5,000 likes.":/locked/.test(m)?"A Doughnut 🍩 must be sent first.":/used/.test(m)?"You already used your glove.":/no_battle/.test(m)?"The battle has ended.":"Could not use the glove. Try again.");}
         else{glove.used=true;mine=Date.now()+30000;boostEnd[0]=mine;say("Glove on! Your gifts count 5 times for 30 seconds.");}
         draw();
       };
@@ -20306,7 +20306,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       var g=glove||{},ml=Math.max(0,Math.ceil((mine-Date.now())/1000));
       gb.style.display=running?"":"none";
       gb.style.opacity=g.owner&&g.unlocked&&(!g.used||ml)?"1":".65";
-      gb.lastChild.textContent=using?"Please wait…":ml?"Your gifts ×5 · "+ml+"s":!g.owner?"Glove: top 3 gifters":g.used?"Glove used":!g.unlocked?"Locked · needs 🍩 Doughnut":"Use your glove ×5";
+      gb.lastChild.textContent=using?"Please wait…":ml?"Your gifts ×5 · "+ml+"s":!g.owner?"Glove: top 3 gifters or ❤️ "+((g.have||{}).likes||0)+"/5000":g.used?"Glove used":!g.unlocked?"Locked · needs 🍩 Doughnut":"Use your glove ×5";
     }
     if(oppKey!==he.room)joinOpp(he);
     var pane=ui.querySelector(".bt-opp");
