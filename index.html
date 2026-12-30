@@ -18757,7 +18757,14 @@ html.gl-live .preview.pin{position:fixed !important;left:0;right:0;top:0;bottom:
 <script id="tt-gb1js">
 (function(){
 var MAP={full:"full",panel:"float",fluid:"fluid",fixed:"grid",side:"panel",sbs:"side",spot:"spot",rt1:"round1",rt2:"round2"};
-function rects(l){var o=[];function B(a,b,c,d){o.push({l:a,t:b,w:c,h:d})}
+function rects(l,n){var o=[];function B(a,b,c,d){o.push({l:a,t:b,w:c,h:d})}
+n=n||4;
+/* host box first, then one box per seat; together they always fill the whole area */
+function rows(count,max,top,h){var r=Math.ceil(count/max),k=0;for(var y=0;y<r;y++){var c=Math.min(max,count-k);for(var x=0;x<c;x++,k++)B(x*(100/c),top+y*(h/r),100/c,h/r)}}
+if(l==="side"){var g=n-1,th=g<1?100:g>4?34:56;if(n<1){B(0,0,100,100);return o}B(0,0,50,th);B(50,0,50,th);if(g>0)rows(g,4,th,100-th);return o}
+if(l==="spot"){var t=n>4?44:62;B(0,0,100,t);rows(n,4,t,100-t);return o}
+if(l==="round1"||l==="round2"){var sw=l==="round1"?22:30,L=Math.ceil(n/2),R=n-L,a=0,b=0;B(sw,0,100-sw*2,100);for(var j=0;j<n;j++){if(j%2===0){B(0,a*(100/L),sw,100/L);a++}else{B(100-sw,b*(100/R),sw,100/R);b++}}return o}
+if(l==="grid"){var N=n+1;rows(N,N<=4?2:3,0,100);return o}
 if(l==="full")B(0,0,100,100);
 else if(l==="panel"){B(0,0,70,100);for(var i=0;i<3;i++)B(70,i*(100/3),30,100/3)}
 else if(l==="side"){B(0,0,50,34);B(50,0,50,34);for(i=0;i<8;i++)B((i%4)*25,34+Math.floor(i/4)*33,25,33)}
@@ -18769,7 +18776,7 @@ else{B(0,0,100,100);B(72,62,26,17);B(72,81,26,17)}
 return o}
 function sp(el,p){if(!el||!p)return;el.style.setProperty("--lf",p.l/100);el.style.setProperty("--tf",p.t/100);el.style.setProperty("--wf",p.w/100);el.style.setProperty("--hf",p.h/100)}
 function apply(g){
-var m=/lay-(\w+)/.exec(g.className);var k=MAP[m?m[1]:"panel"]||"float";var R=rects(k);
+var m=/lay-(\w+)/.exec(g.className);var k=MAP[m?m[1]:"panel"]||"float";var R=rects(k,g.querySelectorAll(":scope > .gslot").length);
 g.setAttribute("data-gbl",k);var pv=g.closest(".preview");if(pv)pv.setAttribute("data-gb",k);
 sp(pv&&pv.querySelector("#stage"),R[0]);
 var ch=g.children;for(var i=0;i<ch.length;i++){var el=ch[i];if(!el.classList.contains("gslot"))continue;var p=R[i+1];
