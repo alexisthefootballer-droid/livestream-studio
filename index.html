@@ -153,6 +153,8 @@ body.immersive #tabbar { display: none; }
 .msg b { display: block; color: rgba(255,255,255,.7); font-size: 13.5px; font-weight: 600; margin: 0 0 1px; }
 .msg.sys { color: #fff; background: rgba(255,255,255,.14); padding: 10px 12px; border-radius: 14px; text-shadow: none; font-size: 15px; }
 .msg.sys b { display: none; }
+.msg.sys.joinln b { display: inline; margin-right: 4px; }
+.gl-ov .gl-sh{overflow:auto !important}.gl-ov .gl-sh>*{flex-shrink:0}.gl-ov .gl-n{width:auto !important;align-self:stretch}
 .msg.me b { color: #b9f3c5; }
 .msg.gift { background: rgba(255, 61, 113, 0.5); padding: 6px 12px; border-radius: 16px; font-size: 15px; }
 .msg.gift b { color: #fff; }
@@ -4434,6 +4436,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         const ln = await LS.profLine(p.identity);
         const el = document.createElement("div"); el.className = "msg";
         el.innerHTML = `<b>${esc(names[p.identity] || "Someone")}</b> ${esc(ln || "joined")}`;
+        if (LS.gbChat) LS.gbChat(el, p.identity);
         box.appendChild(el); box.scrollTop = box.scrollHeight;
       });
       room.on(LK.RoomEvent.ParticipantConnected, async (p) => {
@@ -4607,11 +4610,12 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
             await ensureNames([p.identity]);
             if (LS.vset && LS.vset.get("joins") === false) return;
             const ln = await LS.profLine(p.identity);
-            addChat(names[p.identity] || "Someone", ln || "joined", "sys");
+            addChat(names[p.identity] || "Someone", ln || "joined", "sys joinln");
+            if (LS.gbChat) LS.gbChat(chat.lastChild, p.identity);
           });
           LS.curLive = { hostId: st.host_id, streamId: st.id, room: roomEl, t0: Date.now() };
           LS.viewRoom = roomEl;
-          if (myId && myId !== st.host_id) { (async () => { try { const ln = await LS.profLine(myId); const me = LS.myProfile || {}; addChat(me.display_name || me.username || "You", ln || "joined", "sys"); } catch (e) { /* ignore */ } })(); }
+          if (myId && myId !== st.host_id) { (async () => { try { const ln = await LS.profLine(myId); const me = LS.myProfile || {}; addChat(me.display_name || me.username || "You", ln || "joined", "sys joinln"); if (LS.gbChat) LS.gbChat(chat.lastChild, myId); } catch (e) { /* ignore */ } })(); }
           let liked = false;
           real.sendLike = () => {
             if (liked) return; liked = true;
@@ -11200,23 +11204,48 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   document.head.appendChild(css);
 })();
   </script>
+  <script id="tt-badges">
+/* MingleDeck's own gifter badges: heart and play in a circle, richer ring as the level grows */
+(function(){
+  var LS=window.LS=window.LS||{};
+  var T=[["#7cc4ff","#4a9df0"],["#3f7bff","#1f4fd6"],["#2f5cf0","#17258f"],["#8b6bff","#4b23b8"],["#c45cff","#7a14c8"],["#ff6fb0","#c4145f"],["#ff8a4c","#c8380a"],["#35e0d0","#06877f"],["#ff4d5e","#8f0620"],["#ffd24d","#a86a00"]];
+  var uid=0;
+  LS.BADGE_COLORS=T;
+  LS.gbadge=function(i,size){
+    i=Math.max(0,Math.min(9,i|0));
+    var c1=T[i][0],c2=T[i][1],ring=i<3?"#eaf4ff":i<9?"#ffe28a":"#fff6c8",id="mdg"+(++uid),k,p;
+    function P(a,r){return [(50+r*Math.cos((a-90)*Math.PI/180)).toFixed(1),(50+r*Math.sin((a-90)*Math.PI/180)).toFixed(1)];}
+    var s='<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" style="vertical-align:middle;overflow:visible;flex:none"><defs><radialGradient id="'+id+'" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></radialGradient></defs>';
+    if(i>=6){var n=i>=8?16:12;for(k=0;k<n;k++){var a=k*360/n,x=P(a,49),l=P(a-7,38),r=P(a+7,38);s+='<path d="M'+l+'L'+x+'L'+r+'Z" fill="'+ring+'"/>';}}
+    if(i===4)for(k=0;k<14;k++){p=P(k*360/14,40);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="'+c2+'" stroke="'+ring+'" stroke-width="2"/>';}
+    s+='<circle cx="50" cy="50" r="40" fill="url(#'+id+')"/>';
+    if(i>=1)s+='<circle cx="50" cy="50" r="39" fill="none" stroke="'+ring+'" stroke-width="'+(i<5?3:5)+'"/>';
+    if(i>=2)s+='<circle cx="50" cy="50" r="31" fill="none" stroke="'+ring+'" stroke-width="2"'+(i===3?' stroke-dasharray="3 5"':'')+'/>';
+    if(i>=5){var m=i<8?4:8;for(k=0;k<m;k++){p=P(45+k*360/m,39);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#fff" stroke="'+c2+'" stroke-width="1.5"/>';}}
+    s+='<path d="M50 72C33 61 27 52 27 43c0-7 5-12 11.5-12 5 0 9 3 11.5 7 2.5-4 6.5-7 11.5-7C68 31 73 36 73 43c0 9-6 18-23 29z" fill="#fff"/><path d="M44 40.5L61 49.5 44 58.5z" fill="'+c2+'"/>';
+    if(i>=5&&i!==6)s+='<path d="M31 20L29 3l12 9 9-12 9 12 12-9-2 17z" fill="'+ring+'" stroke="'+c2+'" stroke-width="2"/>';
+    return s+'</svg>';
+  };
+})();
+  </script>
   <script>
 /* Gifter levels: 1 point for each coin you send in gifts. Badge shows next to your name when you join a LIVE. */
 (function () {
   const LS = window.LS, sb = LS.sb;
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const TIERS = [
-    { n: "I", from: 1, to: 9, ic: "🔺", c: "#6cb8ff", g: "#173a8a,#2a64d8" },
-    { n: "II", from: 10, to: 19, ic: "🔷", c: "#5b8cff", g: "#1c2f8f,#3b55d6" },
-    { n: "III", from: 20, to: 29, ic: "💎", c: "#b36bff", g: "#43157f,#8a3fd1" },
-    { n: "IV", from: 30, to: 39, ic: "🔶", c: "#ffc83d", g: "#6a3d00,#d28a14" },
-    { n: "V", from: 40, to: 49, ic: "⬢", c: "#b05cff", g: "#3d0a7a,#a21de0" },
-    { n: "VI", from: 50, to: 59, ic: "👑", c: "#ff7ab8", g: "#7a0a3d,#e0307a" },
-    { n: "VII", from: 60, to: 69, ic: "🌟", c: "#ffd24d", g: "#5a3b00,#e8a317" },
-    { n: "VIII", from: 70, to: 79, ic: "💠", c: "#4de0ff", g: "#0a3a5a,#12a0d8" },
-    { n: "IX", from: 80, to: 89, ic: "🔮", c: "#d27cff", g: "#3a0a6a,#9a2fd8" },
-    { n: "X", from: 90, to: 100, ic: "🏆", c: "#ffb347", g: "#5a2a00,#e06a10" }
-  ];
+    { n: "I", from: 1, to: 9, c: "#7cc4ff", g: "#17457f,#4a9df0" },
+    { n: "II", from: 10, to: 19, c: "#6f9bff", g: "#14308a,#2f62e6" },
+    { n: "III", from: 20, to: 29, c: "#6f86ff", g: "#101a66,#2a48c8" },
+    { n: "IV", from: 30, to: 39, c: "#a98cff", g: "#2e1478,#6a45d8" },
+    { n: "V", from: 40, to: 49, c: "#d685ff", g: "#3d0a7a,#9a24d8" },
+    { n: "VI", from: 50, to: 59, c: "#ff7ab8", g: "#7a0a3d,#e0307a" },
+    { n: "VII", from: 60, to: 69, c: "#ffa06a", g: "#6a2000,#d8500f" },
+    { n: "VIII", from: 70, to: 79, c: "#4de8d8", g: "#04403c,#0a9a90" },
+    { n: "IX", from: 80, to: 89, c: "#ff7480", g: "#4a0410,#b81230" },
+    { n: "X", from: 90, to: 100, c: "#ffd24d", g: "#4a2c00,#b57600" }
+  ];  TIERS.forEach((t, i) => { t.i = i; t.ic = LS.gbadge(i, "1.25em"); });
+
   const needFor = (lv) => Math.round(845000 / 900 * (lv - 1) * (lv - 1)); // total points needed to reach a level (Lv.31 = 845,000)
   LS.gifterLevel = function (xp) {
     xp = Math.max(0, +xp || 0);
@@ -11224,7 +11253,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     const t = TIERS.find((x) => lv >= x.from && lv <= x.to) || TIERS[0];
     return { lv, tier: t, xp, cur: needFor(lv), next: lv < 100 ? needFor(lv + 1) : null };
   };
-  LS.gifterBadge = (xp) => { const g = LS.gifterLevel(xp); return g.tier.ic + " Lv." + g.lv; };
+  LS.gifterBadge = (xp) => { const g = LS.gifterLevel(xp); return "Lv." + g.lv; };
   const xpCache = {};
   LS.gifterXpOf = async function (uid) {
     if (!sb || !uid) return 0;
@@ -11234,9 +11263,8 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   /* join lines get the badge */
   const prevLine = LS.profLine;
   if (prevLine) LS.profLine = async function (id) {
-    const [base, xp] = await Promise.all([prevLine.apply(this, arguments), LS.gifterXpOf(id)]);
-    const b = LS.gifterBadge(xp);
-    return [b, base].filter(Boolean).join(" · ");
+    const base = await prevLine.apply(this, arguments);
+    return base ? "joined · " + base : "joined";
   };
   LS.gifterSheet = async function () {
     if (!sb || !LS.user) { location.hash = "#/auth"; return; }
@@ -13088,13 +13116,13 @@ html,body{overscroll-behavior-y:contain !important}
 </script>
 <script>
 (function(){var C=["#5f8bff,#3b5bdb","#3fc1d1,#1b8fa3","#37c27a,#1c8f55","#f0b83a,#c88a10","#f58b3a,#d1560f","#ef5170,#c4274a","#d44be0,#9a24ae","#8f63ff,#5a34d1","#4a8bff,#8f4bff","#ffd35a,#ff8a1f"];
-if(!document.getElementById("gpill-css")){var s=document.createElement("style");s.id="gpill-css";s.textContent=".gpill{display:inline-block;border-radius:10px;padding:0 7px 0 5px;margin-right:5px;font-size:11px;font-weight:800;color:#fff;line-height:17px;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffffff44}";document.head.appendChild(s);}
-LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:linear-gradient(135deg,'+C[i]+')">&#9670; '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
+if(!document.getElementById("gpill-css")){var s=document.createElement("style");s.id="gpill-css";s.textContent=".gpill{display:inline-block;border-radius:12px;padding:1px 7px 1px 2px;margin-right:5px;font-size:11px;font-weight:800;color:#fff;line-height:17px;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffffff44}";document.head.appendChild(s);}
+LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:'+LS.BADGE_COLORS[i][1]+'">'+LS.gbadge(i,20)+' '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
 </script>
 <script>
 (function(){var C=["#5f8bff,#3b5bdb","#3fc1d1,#1b8fa3","#37c27a,#1c8f55","#f0b83a,#c88a10","#f58b3a,#d1560f","#ef5170,#c4274a","#d44be0,#9a24ae","#8f63ff,#5a34d1","#4a8bff,#8f4bff","#ffd35a,#ff8a1f"];
-if(!document.getElementById("gpill-css")){var s=document.createElement("style");s.id="gpill-css";s.textContent=".gpill{display:inline-block;border-radius:10px;padding:0 7px 0 5px;margin-right:5px;font-size:11px;font-weight:800;color:#fff;line-height:17px;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffffff44}";document.head.appendChild(s);}
-LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:linear-gradient(135deg,'+C[i]+')">&#9670; '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
+if(!document.getElementById("gpill-css")){var s=document.createElement("style");s.id="gpill-css";s.textContent=".gpill{display:inline-block;border-radius:12px;padding:1px 7px 1px 2px;margin-right:5px;font-size:11px;font-weight:800;color:#fff;line-height:17px;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffffff44}";document.head.appendChild(s);}
+LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:'+LS.BADGE_COLORS[i][1]+'">'+LS.gbadge(i,20)+' '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
 </script>
 <script>
 /* Guardian + Enigma */
@@ -13645,7 +13673,7 @@ ${lvTxt ? `<div class="lb-rule"><span>${lvTxt}</span><i><b style="width:${pct}%"
       const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3), xp = xp0 + (xp1 - xp0) * e, g = LS.gifterLevel(xp);
       if (g.lv !== lastLv) { lastLv = g.lv; el.classList.remove("up"); void el.offsetWidth; el.classList.add("up"); try { LS.sfx("burst", 0.5); } catch (x) { /* ignore */ } }
       const pct = g.next ? (xp - g.cur) / (g.next - g.cur) * 100 : 100;
-      bar.style.width = Math.max(2, pct) + "%"; b.textContent = (g.tier ? g.tier.ic + " " : "") + "Lv." + g.lv;
+      bar.style.width = Math.max(2, pct) + "%"; b.innerHTML = (g.tier ? g.tier.ic + " " : "") + "Lv." + g.lv;
       sm.textContent = g.next ? fmt(xp) + " / " + fmt(g.next) + " points" : "Max level";
       if (p < 1) raf = requestAnimationFrame(step); else hideT = setTimeout(() => el && el.classList.remove("on"), 2200);
     };
