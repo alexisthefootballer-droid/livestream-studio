@@ -779,5 +779,10 @@
  "Blast Drum": {
   "src": "gift-sm-blast-drum.mp4",
   "img": "Blast%20Drum.png"
+ },
+ "Corgi": {
+  "src": "gift-happy-corgi.mp4",
+  "img": "gift-img-happy-corgi.webp",
+  "fit": "chroma"
  }
 }
