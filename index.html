@@ -18854,6 +18854,7 @@ html.gl-setup #srcBox .src-row{justify-content:center;gap:4px}
 html.gl-setup #srcBox .src-row button{background:none !important;border:0 !important;opacity:.6;font-size:14px;padding:6px 10px}
 html.gl-setup #srcBox .src-row button.on{opacity:1;color:#fff;border-bottom:2px solid #fe2c55 !important;border-radius:0}
 html:not(.gl-setup) #gsTools{display:none}
+html.gl-setup .pad > #srcBox{display:block !important}
 </style>
 <script id="tt-gs1js">
 (function(){
@@ -18868,7 +18869,7 @@ function go(){return document.getElementById("go")}
 function groups(){
  var p=pad(),g0=go();if(!p||!g0)return null;
  var kids=[].slice.call(p.children),g=[],cur=null,on=false;
- for(var i=0;i<kids.length;i++){var k=kids[i];if(k===g0)break;
+ for(var i=0;i<kids.length;i++){var k=kids[i];if(k===g0)break;if(k.id==="srcBox")continue;
   if(k.tagName==="H4"&&/Screen layout/i.test(k.textContent))on=true;
   if(!on)continue;
   if(k.tagName==="H4"||!cur){cur={t:k.textContent.trim(),n:[]};g.push(cur)}
