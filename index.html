@@ -1,7 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8"><script id="tt-fullload">
+/* If the phone only received part of the app, load it again (once) instead of showing old screens. */
+window.addEventListener("load",function(){
+  var k="mdReloaded",done=false;
+  if(window.__mdFull){try{sessionStorage.removeItem(k)}catch(e){}return}
+  try{done=!!sessionStorage.getItem(k);sessionStorage.setItem(k,"1")}catch(e){done=true}
+  if(!done){location.reload();return}
+  var b=document.createElement("button");b.textContent="The app did not load fully. Tap to reload.";
+  b.style.cssText="position:fixed;left:12px;right:12px;bottom:90px;z-index:2147483647;padding:14px;border:0;border-radius:14px;background:#fe2c55;color:#fff;font:700 15px system-ui";
+  b.onclick=function(){location.reload()};document.body.appendChild(b);
+});
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a1a4f">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -19892,5 +19903,6 @@ setInterval(function(){
   });
 },300);
 </script>
+<script id="tt-fullmark">window.__mdFull=1;</script>
 </body>
 </html>
