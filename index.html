@@ -20399,6 +20399,13 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   LS.battleSheet=openList;
 })();
 </script>
+<style id="tt-barorder">
+/* viewer bar before joining a box: comment, people, rose, gift, share */
+html body .room .room-bottom:not(.typing) > #friendBtn{order:3 !important}
+html body .room .room-bottom:not(.typing) > #roseBtn{order:4 !important}
+html body .room .room-bottom:not(.typing) > #giftBtn{order:5 !important}
+html body .room .room-bottom:not(.typing) > #shareBtn{order:6 !important}
+</style>
 <style id="tt-guestbar">
 html body .room .room-bottom.onstage:not(.typing){gap:4px !important;padding-left:8px !important;padding-right:8px !important}
 html body .room .room-bottom.onstage:not(.typing) > button.icon-btn:not(#geBtn):not(#tbBtn):not(#emoBtn){width:36px !important;min-width:36px !important;height:36px !important;font-size:18px !important;padding:0 !important}
