@@ -21336,5 +21336,24 @@ setInterval(function(){
 },300);
 })();
 </script>
+<style id="tt-rewtip1">#rwTip{position:fixed;right:12px;left:56px;top:calc(72px + env(safe-area-inset-top));z-index:63;display:flex;gap:10px;align-items:center;background:#26262f;color:#fff;border-radius:14px;padding:10px 6px 10px 14px;font:13px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#rwTip::before{content:"";position:absolute;top:-6px;right:52px;border:6px solid transparent;border-top:0;border-bottom-color:#26262f}
+#rwTip div{flex:1}#rwTip b{display:block;font-size:15px}#rwTip span{opacity:.75}#rwTip button{border:0;background:none;color:#fff;font-size:18px;padding:8px}</style>
+<script id="tt-rewtip1js">
+/* Mobile gaming: Scaled LIVE Rewards pill with a short explanation. Tapping the pill opens Earnings, as before. */
+(function(){
+var KEY="md_rewtip_closed",closed=false;try{closed=localStorage.getItem(KEY)==="1"}catch(e){}
+setInterval(function(){
+  var r=document.getElementById("gsRew"),game=document.documentElement.classList.contains("gl-setup")&&!document.querySelector(".preview.pin")&&!!document.querySelector('#srcBox [data-src="game"].on')&&!document.getElementById("gmPick");
+  var t=document.getElementById("rwTip");
+  if(r){var label=game?"\uD83D\uDC8E Scaled LIVE Rewards":"\uD83D\uDC8E LIVE Rewards";if(r.textContent!==label)r.textContent=label}
+  if(!game||!r||closed){if(t)t.remove();return}
+  if(t)return;
+  t=document.createElement("div");t.id="rwTip";t.innerHTML='<div><b>Scaled LIVE Rewards</b><span>Earn from the gifts viewers send during your LIVE.</span></div><button type="button" aria-label="Close">\u2715</button>';
+  t.querySelector("button").onclick=function(){closed=true;try{localStorage.setItem(KEY,"1")}catch(e){}t.remove()};
+  document.body.appendChild(t);
+},300);
+})();
+</script>
 </body>
 </html>
