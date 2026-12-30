@@ -930,7 +930,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
   try { fetch("gift-videos.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && typeof j === "object") Object.assign(LS.VIDEO_FX, j); }).catch(() => {}); } catch (e) { /* ignore */ }
   LS.videoGift = function (root, g, who, srcOrOpts, fallback) {
     const opts = typeof srcOrOpts === "string" ? { src: srcOrOpts } : srcOrOpts || {};
-    const src = opts.src, chroma = !!opts.chroma || opts.fit === "chroma";
+    const src = opts.src, alpha = opts.fit === "alpha", chroma = !!opts.chroma || opts.fit === "chroma" || alpha; /* alpha: colour on top, transparency below */
     const W = root.clientWidth, H = root.clientHeight;
     if (!W || !H) return false;
     root.querySelectorAll(":scope > .gfx-video").forEach((x) => x.remove());
@@ -984,8 +984,8 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         const sh = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); return o; };
         const pr = gl.createProgram();
         gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
-        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 sc;uniform float fade;" +
-          "void main(){vec2 q=(u-.5)*sc+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.){gl_FragColor=vec4(0.);return;}vec4 c=texture2D(t,q);float gd=c.g-max(c.r,c.b);float a=1.-smoothstep(.10,.34,gd);" +
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 sc;uniform float fade;uniform float am;" +
+          "void main(){vec2 q=(u-.5)*sc+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.){gl_FragColor=vec4(0.);return;}if(am>.5){float o=texture2D(t,vec2(q.x,max(.501,.5+q.y*.5))).g;gl_FragColor=vec4(min(texture2D(t,vec2(q.x,min(.499,q.y*.5))).rgb,vec3(o)),o)*fade;return;}vec4 c=texture2D(t,q);float gd=c.g-max(c.r,c.b);float a=1.-smoothstep(.10,.34,gd);" +
           "c.g=min(c.g,max(c.r,c.b));c.rgb*=1.0+.08*(1.-a);a*=fade;a*=smoothstep(1.,.86,q.y);gl_FragColor=vec4(c.rgb*a,a);}"));
         gl.linkProgram(pr); gl.useProgram(pr);
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -995,6 +995,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         U = { sc: gl.getUniformLocation(pr, "sc"), fade: gl.getUniformLocation(pr, "fade") };
+        gl.uniform1f(gl.getUniformLocation(pr, "am"), alpha ? 1 : 0);
         gl.viewport(0, 0, cv.width, cv.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         zone.appendChild(cv);
       } catch (e) { gl = null; }
@@ -1004,7 +1005,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       const draw = () => {
         if (!layer.isConnected) return;
         if (v.readyState >= 2 && v.videoWidth) {
-          const va = v.videoWidth / v.videoHeight, ca = W / ZH;
+          const va = v.videoWidth / v.videoHeight * (alpha ? 2 : 1), ca = W / ZH;
           gl.uniform2f(U.sc, va > ca ? 1 : ca / va, va > ca ? va / ca : 1); /* whole picture, never cropped */
           const left = v.duration && isFinite(v.duration) ? v.duration - v.currentTime : 9;
           gl.uniform1f(U.fade, Math.min(1, left / 0.4));
@@ -20111,7 +20112,7 @@ setInterval(function(){
     var qty=LS._qty>1?LS._qty:0,fx=LS.VIDEO_FX&&LS.VIDEO_FX[g.name],done=false;
     function end(){if(done)return;done=true;d.remove();}
     function icon(){var b=document.createElement("b");b.textContent=g.icon||"🎁";d.appendChild(b);try{if(LS.audio&&LS.audio.on)LS.sfx("pop",0.8);}catch(e){}setTimeout(end,3200);}
-    if(fx&&fx.src&&fx.fit!=="chroma"){
+    if(fx&&fx.src&&fx.fit!=="chroma"&&fx.fit!=="alpha"){
       var v=document.createElement("video");v.src=fx.src;v.playsInline=true;v.setAttribute("playsinline","");v.muted=!(LS.audio&&LS.audio.on);
       v.onended=end;v.onerror=function(){v.remove();icon();};
       d.appendChild(v);var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){v.remove();icon();});});

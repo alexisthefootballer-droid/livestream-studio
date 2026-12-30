@@ -781,8 +781,38 @@
   "img": "Blast%20Drum.png"
  },
  "Corgi": {
-  "src": "gift-happy-corgi.mp4",
-  "img": "gift-img-happy-corgi.webp",
-  "fit": "chroma"
+  "src": "gift-a-corgi.mp4",
+  "img": "gift-img-a-corgi.webp",
+  "fit": "alpha"
+ },
+ "Heart Me": {
+  "src": "gift-a-heart-me.mp4",
+  "img": "gift-img-a-heart-me.webp",
+  "fit": "alpha"
+ },
+ "Finger Heart": {
+  "src": "gift-a-finger-heart.mp4",
+  "img": "gift-img-a-finger-heart.webp",
+  "fit": "alpha"
+ },
+ "Rose": {
+  "src": "gift-a-rose.mp4",
+  "img": "gift-img-a-rose.webp",
+  "fit": "alpha"
+ },
+ "Infinite Heart": {
+  "src": "gift-a-infinite-heart.mp4",
+  "img": "gift-img-a-infinite-heart.webp",
+  "fit": "alpha"
+ },
+ "Crystal Heart": {
+  "src": "gift-a-crystal-heart.mp4",
+  "img": "gift-img-a-crystal-heart.webp",
+  "fit": "alpha"
+ },
+ "Blooming Heart": {
+  "src": "gift-a-blooming-heart.mp4",
+  "img": "gift-img-a-blooming-heart.webp",
+  "fit": "alpha"
  }
 }
