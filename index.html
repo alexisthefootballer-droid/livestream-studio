@@ -13330,12 +13330,15 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
   }
   LS.tbOpen = openSheet;
   setInterval(() => {
-    const gb = document.getElementById("giftBtn"), ex = document.getElementById("tbBtn");
-    const on = gb && LS.curLive && /#\/live\//.test(location.hash) && LS.curLive.hostId !== me();
+    const gs = document.getElementById("gifts"), ex = document.getElementById("tbBtn");
+    const on = gs && LS.curLive && /#\/live\//.test(location.hash) && LS.curLive.hostId !== me();
     if (!on) { if (ex) ex.remove(); return; }
-    if (ex) return;
-    css(); const b = document.createElement("button"); b.id = "tbBtn"; b.className = "icon-btn glass"; b.type = "button"; b.setAttribute("aria-label", "Treasure box"); b.textContent = "📦";
-    b.addEventListener("click", openSheet); gb.parentNode.insertBefore(b, gb);
+    if (ex && ex.parentNode === gs) return;
+    if (ex) ex.remove();
+    css(); const b = document.createElement("button"); b.id = "tbBtn"; b.type = "button"; b.textContent = "📦 Treasure box ›";
+    b.style.cssText = "flex:none;align-self:flex-start;background:linear-gradient(90deg,#ffd35a,#ff9d2e);color:#1b1204;border:0;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:800";
+    b.addEventListener("click", (e) => { e.stopPropagation(); gs.classList.add("hidden"); openSheet(); });
+    const bal = document.getElementById("giftBal"); if (bal) bal.insertAdjacentElement("afterend", b); else gs.insertBefore(b, gs.firstChild);
   }, 900);
   setInterval(poll, 3000);
   setInterval(render, 1000);
