@@ -936,24 +936,31 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     layer.className = "gfx gfx-video";
     const banner = opts.fit === "banner";
     const panel = !chroma;
+    /* gift zone: the lower part of the screen, under the boxes and above the buttons; the whole video is shown inside it */
+    const bar = root.querySelector(":scope > .room-bottom") || document.getElementById("hostBar");
+    let B = 104; if (bar && bar.offsetHeight) { const t = bar.getBoundingClientRect().top - root.getBoundingClientRect().top; if (t > H / 2) B = Math.round(H - t); }
+    const ZH = Math.round(Math.min(H - B, H * 0.42));
+    const zone = document.createElement("div");
+    zone.className = "gfx-zone";
+    zone.style.cssText = `position:absolute;left:0;right:0;bottom:${B}px;height:${ZH}px;overflow:hidden`;
+    layer.appendChild(zone);
     const v = document.createElement("video");
     v.src = src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
     v.crossOrigin = "anonymous";
     const FADE = "linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent)";
     const TOPFADE = "linear-gradient(to bottom, transparent, #000 9%)";
     v.style.cssText = chroma ? "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"
-      : `position:absolute;left:0;bottom:0;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:${TOPFADE};mask-image:${TOPFADE}`;
-    if (panel) v.addEventListener("loadedmetadata", () => { if (v.videoWidth > v.videoHeight) { v.style.height = "auto"; v.style.bottom = "9%"; const m = "linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent)"; v.style.webkitMaskImage = m; v.style.maskImage = m; } });
+      : "position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%";
     v.volume = who === "You" ? 1 : 0.5;
     v.muted = !(LS.audio && LS.audio.on);
-    layer.appendChild(v);
+    zone.appendChild(v);
     let gl = null, cv = null, raf = 0, tex = null, U = null;
     if (chroma) {
       /* WebGL chroma key: removes the green background so the animal plays right on top of the live screen */
       try {
         cv = document.createElement("canvas");
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        cv.width = Math.round(W * dpr); cv.height = Math.round(ZH * dpr);
         cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
         gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true });
         if (!gl) throw new Error("nogl");
@@ -961,7 +968,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         const pr = gl.createProgram();
         gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
         gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 sc;uniform float fade;" +
-          "void main(){vec2 q=(u-.5)*sc+.5;vec4 c=texture2D(t,q);float gd=c.g-max(c.r,c.b);float a=1.-smoothstep(.10,.34,gd);" +
+          "void main(){vec2 q=(u-.5)*sc+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.){gl_FragColor=vec4(0.);return;}vec4 c=texture2D(t,q);float gd=c.g-max(c.r,c.b);float a=1.-smoothstep(.10,.34,gd);" +
           "c.g=min(c.g,max(c.r,c.b));c.rgb*=1.0+.08*(1.-a);a*=fade;a*=smoothstep(1.,.86,q.y);gl_FragColor=vec4(c.rgb*a,a);}"));
         gl.linkProgram(pr); gl.useProgram(pr);
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -972,7 +979,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         U = { sc: gl.getUniformLocation(pr, "sc"), fade: gl.getUniformLocation(pr, "fade") };
         gl.viewport(0, 0, cv.width, cv.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        layer.appendChild(cv);
+        zone.appendChild(cv);
       } catch (e) { gl = null; }
     }
     const useChroma = chroma && gl;
@@ -980,8 +987,8 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       const draw = () => {
         if (!layer.isConnected) return;
         if (v.readyState >= 2 && v.videoWidth) {
-          const va = v.videoWidth / v.videoHeight, ca = W / H;
-          gl.uniform2f(U.sc, va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
+          const va = v.videoWidth / v.videoHeight, ca = W / ZH;
+          gl.uniform2f(U.sc, va > ca ? 1 : ca / va, va > ca ? va / ca : 1); /* whole picture, never cropped */
           const left = v.duration && isFinite(v.duration) ? v.duration - v.currentTime : 9;
           gl.uniform1f(U.fade, Math.min(1, left / 0.4));
           gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -996,11 +1003,12 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     }
     layer.style.opacity = 0;
     root.appendChild(layer);
+    root.classList.add("mv-gifting");
     let done = false;
     const end = (failed) => {
       if (done) return; done = true;
       clearTimeout(guard); clearTimeout(slow); cancelAnimationFrame(raf);
-      const cleanup = () => { try { const x = gl && gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch (e) { /* ignore */ } layer.remove(); };
+      const cleanup = () => { try { const x = gl && gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch (e) { /* ignore */ } layer.remove(); if (!root.querySelector(":scope > .gfx-video")) root.classList.remove("mv-gifting"); };
       if (failed) { cleanup(); if (fallback) fallback(); return; }
       layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: useChroma ? 150 : 450, fill: "forwards" }).onfinish = cleanup;
     };
@@ -1012,7 +1020,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       if (flashed || !panel || !v.duration || v.duration - v.currentTime > 0.8) return; flashed = true;
       const f = document.createElement("div");
       f.style.cssText = "position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(to bottom,transparent,rgba(255,226,170,.95) 45%,#fff8e8);opacity:0";
-      layer.appendChild(f);
+      zone.appendChild(f);
       f.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.55 }, { opacity: 0 }], { duration: 800, fill: "forwards" });
     });
     v.addEventListener("error", () => end(true));
@@ -13901,7 +13909,7 @@ html body .room .room-bottom.typing > #sendMsg{width:48px !important;min-width:4
 html body .room .room-bottom #sendMsg svg,html body .room .room-bottom #emoBtn svg,html body .room .room-bottom #hrtIns svg{overflow:visible !important;display:block;flex:none}
 html body .room .room-bottom #sendMsg svg{width:30px !important;height:30px !important}
 .gfx,.gfx *,.gfx-video,.gfx-video *{pointer-events:none !important}
-.gfx.gfx-video{z-index:2}
+.gfx.gfx-video{z-index:7} .room.mv-gifting .chat,.room.mv-gifting .room-top{z-index:8}
 .tb-wrap{z-index:40 !important}
 </style>
 <script>
