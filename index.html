@@ -2960,8 +2960,9 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       if (!LS.startBroadcast || !window.LivekitClient) { note("The live video part did not load. Check your internet and reload the page."); return; }
       btn.dataset.busy = "1";
       note("Starting your live…");
+      const goOv = document.createElement("div"); goOv.id = "goOv"; goOv.innerHTML = "<i></i><b>Going LIVE…</b>"; document.body.appendChild(goOv);
       if (!stream) await camOn();
-      if (!stream) { note("Turn on your camera first (allow camera and microphone)."); delete btn.dataset.busy; return; }
+      if (!stream) { goOv.remove(); note("Turn on your camera first (allow camera and microphone)."); delete btn.dataset.busy; return; }
       try {
         bc = await LS.startBroadcast({
           stream,
@@ -2987,6 +2988,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         bc = null;
         note("Could not go live: " + ((err && err.message) || "unknown error"));
       }
+      goOv.remove();
       delete btn.dataset.busy;
     });
 
@@ -10195,7 +10197,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   const prevBc = LS.startBroadcast;
   LS.startBroadcast = async function (o) {
     const bc = await prevBc.apply(this, arguments);
-    try { if (bc && LS.user && o && o.tools) await sb.from("guardian_settings").upsert({ host_id: LS.user.id, enabled: o.tools.guardian !== false, updated_at: new Date().toISOString() }); } catch (e) { /* ignore */ }
+    try { if (bc && LS.user && o && o.tools) sb.from("guardian_settings").upsert({ host_id: LS.user.id, enabled: o.tools.guardian !== false, updated_at: new Date().toISOString() }).then(() => {}, () => {}); } catch (e) { /* ignore */ }
     return bc;
   };
 })();
@@ -10247,7 +10249,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     const bc = await prevBc.apply(this, arguments);
     try {
       if (bc && bc.streamId && o && o.tools && !o.tools.practice) {
-        await sb.from("streams").update({ ai_generated: !!o.tools.ai, disclosure: o.tools.disc || "none" }).eq("id", bc.streamId);
+        sb.from("streams").update({ ai_generated: !!o.tools.ai, disclosure: o.tools.disc || "none" }).eq("id", bc.streamId).then(() => {}, () => {});
       }
     } catch (e) { /* ignore */ }
     return bc;
@@ -18965,7 +18967,7 @@ if(prev&&!prev.__gl){
   LS.startBroadcast=async function(){
     var bc=await prev.apply(this,arguments);
     var g=window.__lsGoal;
-    if(g&&g.gift&&sbc()&&LS.user){try{await sbc().from("streams").update({goal_gift:g.gift,goal_target:g.target}).eq("host_id",LS.user.id).eq("is_live",true)}catch(e){}window.__lsGoal=null;refreshBtn()}
+    if(g&&g.gift&&sbc()&&LS.user){sbc().from("streams").update({goal_gift:g.gift,goal_target:g.target}).eq("host_id",LS.user.id).eq("is_live",true).then(function(){},function(){});window.__lsGoal=null;refreshBtn()}
     return bc};
   LS.startBroadcast.__gl=1;
 }
@@ -19144,7 +19146,7 @@ var prev=LS.startBroadcast;
 if(prev&&!prev.__bd){LS.startBroadcast=async function(){
   var bc=await prev.apply(this,arguments);
   var u={};if(window.__lsBoard!=null)u.board_text=window.__lsBoard||null;if(window.__lsAge!=null)u.age_18=!!window.__lsAge;
-  if(Object.keys(u).length&&sbc()&&LS.user){try{await sbc().from("streams").update(u).eq("host_id",LS.user.id).eq("is_live",true)}catch(e){}window.__lsBoard=null;window.__lsAge=null}
+  if(Object.keys(u).length&&sbc()&&LS.user){sbc().from("streams").update(u).eq("host_id",LS.user.id).eq("is_live",true).then(function(){},function(){});window.__lsBoard=null;window.__lsAge=null}
   return bc};LS.startBroadcast.__bd=1}
 async function myLive(){
   if(!sbc()||!LS.user)return null;
@@ -19692,11 +19694,12 @@ if(prev&&!prev.__pl){
   LSx.startBroadcast=async function(){
     var bc=await prev.apply(this,arguments);
     if(draft&&LSx.user){
-      var d=draft;
+      var d=draft;(async function(){
       try{var r=await sb.from("streams").select("id").eq("host_id",LSx.user.id).eq("is_live",true).order("created_at",{ascending:false}).limit(1);
         var id=r&&r.data&&r.data[0]&&r.data[0].id;
         if(id){var c=await sb.rpc("poll_create",{p_stream:id,p_question:d.q,p_options:d.opts});if(!c.error){draft=null}else toast("Your poll could not start.")}
       }catch(e){toast("Your poll could not start.")}
+    })();
     }
     return bc};
   LSx.startBroadcast.__pl=1;
@@ -19757,6 +19760,19 @@ async function refresh(){
 setInterval(buttons,400);
 setInterval(refresh,3000);
 window.addEventListener("hashchange",function(){remove();setTimeout(refresh,300)});
+})();
+</script>
+<style id="tt-fast">#goOv{position:fixed;inset:0;z-index:100500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0006;color:#fff;font:700 18px sans-serif}#goOv i{width:46px;height:46px;border-radius:50%;border:4px solid #fff4;border-top-color:#fe2c55;animation:goSpin .7s linear infinite}@keyframes goSpin{to{transform:rotate(360deg)}}</style>
+<script id="tt-fastjs">
+(function(){
+  var last=0;
+  setInterval(function(){
+    var L=window.LS,LK=window.LivekitClient;
+    if(!L||!L.sb||!L.user||!LK||!document.getElementById("go")||document.querySelector(".preview.pin")||document.hidden)return;
+    if(Date.now()-last<120000)return; last=Date.now();
+    try{new LK.Room().prepareConnection(L.LK_URL)}catch(e){}
+    try{L.sb.functions.invoke("livekit-token",{body:{roomName:"warm-up",asHost:false}}).then(function(){},function(){})}catch(e){}
+  },1000);
 })();
 </script>
 </body>
