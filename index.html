@@ -13280,10 +13280,10 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
     const inLive = LS.curLive && /#\/live\//.test(location.hash);
     if (!inLive || !boxes.length) { if (wrap) { wrap.remove(); wrap = null; } return; }
     css(); if (!wrap) { wrap = document.createElement("div"); wrap.className = "tb-wrap"; document.body.appendChild(wrap);
-      wrap.addEventListener("click", (e) => { const b = e.target.closest("[data-claim]"); if (b) claim(b.dataset.claim); else if (e.target.closest(".tb-box.open")) tst("Only viewers can open this box. You can't open your own box or the host's."); }); }
+      wrap.addEventListener("click", (e) => { const b = e.target.closest("[data-claim]"); if (b) claim(b.dataset.claim); else if (e.target.closest(".tb-box.open")) tst("The host can't open a viewer's box."); }); }
     const __h = boxes.map((b) => {
       const left = secs(b.opens_at), isOpen = left === 0, cl = (b.claims || []);
-      const can = isOpen && !b.mine && b.sender !== me() && LS.curLive.hostId !== me() && b.claimed < b.slots;
+      const can = isOpen && !b.mine && (b.sender === me() || LS.curLive.hostId !== me()) && b.claimed < b.slots;
       const res = cl.length ? `<div class="tb-res">${cl.slice(-3).map((c) => esc(c.name || "Someone") + " +" + c.amount).join(" · ")}</div>` : "";
       return `<div class="tb-box ${isOpen ? "open" : ""}"><div class="em">${isOpen ? "🎁" : "📦"}</div><div><b>${fmt(b.amount)} coins</b> from ${esc(b.sender_name || "Someone")}<br>${isOpen ? (b.mine ? "You opened it ✓" : b.claimed >= b.slots ? "All taken" : "Opened! " + (b.slots - b.claimed) + " spots left") : "Opens in " + mmss(left)}${res}</div>${can ? `<button class="tb-open" data-claim="${b.id}">Open</button>` : ""}</div>`;
     }).join(""); if (wrap.__h !== __h) { wrap.__h = __h; wrap.innerHTML = __h; }
