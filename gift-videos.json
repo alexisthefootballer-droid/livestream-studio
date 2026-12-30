@@ -814,5 +814,10 @@
   "src": "gift-a-blooming-heart.mp4",
   "img": "gift-img-a-blooming-heart.webp",
   "fit": "alpha"
+ },
+ "MingleDeck Live": {
+  "src": "gift-a-mingledeck-live.mp4",
+  "img": "gift-img-a-mingledeck-live.webp",
+  "fit": "alpha"
  }
 }
