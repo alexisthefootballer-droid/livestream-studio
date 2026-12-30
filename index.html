@@ -14478,7 +14478,7 @@ LS.inviteSheet=function(){
     var on=reqs.filter(function(r){return r.status==="accepted"}).length;
     var meP=profs[me()];
     var h='<div class="gl-top"><b>Go LIVE with guests</b><button class="gl-ic" data-seats="1" aria-label="Seats">🪑</button><button class="gl-ic" data-lay="1" aria-label="Layout">🎨</button><button class="gl-ic" data-gear="1" aria-label="Settings">⚙️</button></div><div class="gl-body">';
-    h+='<div class="gl-note" style="color:#777;font-size:14px;margin:0 4px 10px">'+(seatN>0?on+"/"+seatN+" guests on screen":"Seats are closed. Tap 🪑 to open 4 seats.")+'</div>';
+    h+='<button type="button" data-boxes="1" style="display:block;width:100%;border:0;border-radius:14px;padding:14px;margin:0 0 10px;background:#fe2c55;color:#fff;font:700 15px system-ui">🔳 Change boxes: number and style</button><div class="gl-note" style="color:#777;font-size:14px;margin:0 4px 10px">'+(seatN>0?on+"/"+seatN+" guests on screen":"Seats are closed. Tap 🪑 to open 4 seats.")+'</div>';
     if(pend.length)h+='<div class="gl-card"><h4>Requests ('+pend.length+')</h4>'+pend.map(function(r){return '<div class="gl-row">'+av(profs[r.user_id]&&profs[r.user_id].avatar_url,nm(r.user_id),70)+'<div class="t"><b>'+esc(nm(r.user_id))+'</b></div><button class="gl-btn" data-acc="'+r.id+'" style="padding:12px 18px">Accept</button><button class="gl-btn g" data-dec="'+r.id+'" style="padding:12px 18px">Decline</button></div>'}).join("")+'</div>';
     h+='<div class="gl-card"><h4>Viewers</h4>'+(viewers.length?viewers.map(function(id){return row(id,k(fol[id]||0)+" followers",inviteBtn(id))}).join(""):'<div class="gl-empty">Nobody else is watching yet.</div>')+'</div>';
     h+='<div class="gl-card"><h4>Friends not watching this LIVE</h4>'+(friends.length?friends.map(function(id){return row(id,"",inviteBtn(id))}).join(""):'<div class="gl-empty">Follow each other with friends and they will show here.</div>')+'</div></div>';
@@ -14494,7 +14494,7 @@ LS.inviteSheet=function(){
   sh.addEventListener("click",async function(e){
     var b=e.target.closest("button");if(!b)return;var d=b.dataset;
     if(d.gear){var tf=document.getElementById("toolsfab");if(tf){close();setTimeout(function(){tf.click()},80)}else openSeatPanel(false);return}
-    if(d.lay){openSeatPanel(true);return}
+    if(d.boxes||d.lay){close();if(LS.boxesSheet)LS.boxesSheet();return}
     if(d.seats){
       if(seatN>0){if(!confirm("Close seats? Guests on screen will be removed."))return;var r1=await sb.rpc("host_set_seats",{p_stream:sid,p_count:0});if(r1.error){tst("Could not do that. Try again.");return}seatN=0;tst("Seats closed")}
       else{if(!(await ensureSeats())){tst("Could not open seats.");return}tst("4 seats opened")}
@@ -16823,6 +16823,7 @@ function menu(){
   var ov=document.createElement("div");ov.className="hmn-ov";
   var micOn=(document.getElementById("mic")||{}).textContent||"";
   ov.innerHTML='<div class="hmn-sh">'
+   +'<button data-a="boxes"><span class="i">🔳</span>Multi-guest boxes</button>'
    +'<button data-a="svc"><span class="i">💼</span>Service+</button>'
    +'<button data-a="flip"><span class="i">🔄</span>Flip camera</button>'
    +'<button data-a="mic"><span class="i">🎤</span>Microphone on / off</button>'
@@ -16834,7 +16835,7 @@ function menu(){
     var b=e.target.closest("button[data-a]");
     if(!b){if(e.target===ov)ov.remove();return}
     var a=b.dataset.a;ov.remove();
-    if(a==="svc"){if(window.LS&&LS.serviceSheet)LS.serviceSheet()}else if(a==="flip")click("flip");else if(a==="mic")click("mic");else if(a==="view")click("pv");
+    if(a==="boxes"){if(window.LS&&LS.boxesSheet)LS.boxesSheet()}else if(a==="svc"){if(window.LS&&LS.serviceSheet)LS.serviceSheet()}else if(a==="flip")click("flip");else if(a==="mic")click("mic");else if(a==="view")click("pv");
     else if(a==="rank")click("hostRank");else if(a==="set")click("toolsfab");
   });
 }
@@ -20505,6 +20506,10 @@ html body .room .room-bottom.onstage:not(.typing) > #msg{padding-left:10px !impo
 .s4-ov,#fxOv{position:fixed;inset:0;z-index:100006;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .s4-sh,#fxOv .bt-sh{width:100%;max-width:520px;max-height:74vh;overflow:auto;background:#141418;color:#fff;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
 .s4-sh h3{margin:0 0 4px;font-size:18px}.s4-sh p{margin:0 0 12px;font-size:13px;color:#ffffffaa}
+.s4-h{font:600 13px system-ui;color:#ffffffaa;margin:12px 0 8px}
+.s4-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.s4-st button{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid transparent;border-radius:14px;background:#26262c;color:#fff;font:600 11px system-ui;padding:10px 2px}
+.s4-st svg{width:40px;height:52px;fill:#8a8a92}
 .s4-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .s4-chips button,.s4-row,#fxOv .fx-g button,#fxOv .fx-more{border:2px solid transparent;border-radius:14px;background:#26262c;color:#fff;font:600 14px system-ui}
 .s4-chips button{padding:12px 0}
@@ -20530,10 +20535,53 @@ try{svc=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(m){if(L.toast)return L.toast(m);var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:110px;z-index:100010;background:#222;color:#fff;padding:10px 16px;border-radius:20px;font:600 13px system-ui;max-width:86%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
 function sheet(html){var o=document.createElement("div");o.className="s4-ov";o.innerHTML='<div class="s4-sh">'+html+'</div>';document.body.appendChild(o);o.addEventListener("click",function(e){if(e.target===o||e.target.closest("[data-x]"))o.remove()});return o}
-function guests(){
-  var o=sheet('<h3>Multi-guest</h3><p>How many guest boxes should open when you go LIVE?</p><div class="s4-chips">'+[0,1,2,3,4,5,6,7,8,9].map(function(n){return'<button type="button" data-n="'+n+'" class="'+(n===seats?"on":"")+'">'+(n||"Off")+'</button>'}).join("")+'</div><button type="button" class="s4-alt" data-x="1">Close</button>');
-  o.addEventListener("click",function(e){var b=e.target.closest("[data-n]");if(!b)return;seats=+b.dataset.n;mark();o.remove();toast(seats?seats+" guest box"+(seats>1?"es":"")+" will open when you go LIVE.":"No guest boxes.")});
+var lay="";try{lay=localStorage.getItem("md_layout")||""}catch(e){}
+var STYLES=[
+ ["side","Side list",[[1,1,28,50],[31,1,8,11],[31,14,8,11],[31,27,8,11],[31,40,8,11]]],
+ ["sbs","Side by side",[[1,8,18,18],[21,8,18,18],[1,28,8,9],[11,28,8,9],[21,28,8,9],[31,28,8,9]]],
+ ["spot","Spotlight",[[1,6,38,24],[1,32,8,10],[11,32,8,10],[21,32,8,10],[31,32,8,10]]],
+ ["rt1","Round table 1",[[11,1,18,50],[1,4,8,12],[1,20,8,12],[31,4,8,12],[31,20,8,12]]],
+ ["rt2","Round table 2",[[14,1,12,50],[1,4,11,12],[1,20,11,12],[28,4,11,12],[28,20,11,12]]],
+ ["fluid","Big and small",[[1,1,23,50],[26,1,13,24],[26,27,13,24]]],
+ ["fixed","Equal grid",[[1,6,12,13],[14,6,12,13],[27,6,12,13],[1,20,12,13],[14,20,12,13],[27,20,12,13],[1,34,12,13],[14,34,12,13],[27,34,12,13]]],
+ ["panel","Floating boxes",[[1,1,38,50],[27,30,10,9],[27,41,10,9]]],
+ ["full","Full screen (no boxes)",[[1,1,38,50]]]
+];
+function liveId(){return document.querySelector(".preview.pin")&&L.hostStreamId}
+async function saveLayout(id,k){
+  var r=await L.sb.from("streams").select("seat_allow,seat_auto,seat_cam,seat_gifter_min").eq("id",id).maybeSingle(),d=r.data||{};
+  return L.sb.rpc("host_seat_settings",{p_stream:id,p_layout:k,p_allow:d.seat_allow||"everyone",p_auto:d.seat_auto||"off",p_cam:d.seat_cam!==false,p_min:d.seat_gifter_min||2000});
 }
+async function guests(){
+  var live=liveId(),num=seats,cur=lay||"side";
+  var o=sheet('<h3>Multi-guest</h3><p>'+(live?"Change your boxes at any time.":"These boxes open when you go LIVE. You can change them again while live.")+'</p><div class="s4-h">Number of boxes</div><div class="s4-chips">'+[0,1,2,3,4,5,6,7,8,9].map(function(n){return'<button type="button" data-n="'+n+'">'+(n||"Off")+'</button>'}).join("")+'</div><div class="s4-h">Style</div><div class="s4-st">'+STYLES.map(function(s){return'<button type="button" data-s="'+s[0]+'"><svg viewBox="0 0 40 52">'+s[2].map(function(q){return'<rect x="'+q[0]+'" y="'+q[1]+'" width="'+q[2]+'" height="'+q[3]+'" rx="2"/>'}).join("")+'</svg>'+s[1]+'</button>'}).join("")+'</div><button type="button" class="s4-go" data-x="1">Done</button>');
+  function paint(){
+    [].forEach.call(o.querySelectorAll("[data-n]"),function(b){b.classList.toggle("on",+b.dataset.n===num)});
+    [].forEach.call(o.querySelectorAll("[data-s]"),function(b){b.classList.toggle("on",b.dataset.s===cur)});
+  }
+  paint();
+  if(live){try{var r=await L.sb.from("streams").select("seat_count,seat_layout").eq("id",live).maybeSingle();if(r.data){num=r.data.seat_count||0;cur=r.data.seat_layout||"side";paint()}}catch(e){}}
+  o.addEventListener("click",async function(e){
+    var b=e.target.closest("[data-n],[data-s]");if(!b)return;
+    if(b.dataset.n!=null){
+      var n=+b.dataset.n;
+      if(live){
+        if(n<num&&!confirm(n?"Fewer boxes: the newest guests may leave the screen. Continue?":"Close all boxes? Guests leave the screen."))return;
+        var r1=await L.sb.rpc("host_set_seats",{p_stream:live,p_count:n});if(r1.error){toast("Could not change the boxes. Try again.");return}
+      }else{seats=n;mark()}
+      num=n;
+    }else{
+      var k=b.dataset.s;
+      if(live){
+        var r2=await saveLayout(live,k);if(r2.error){toast("Could not change the style. Try again.");return}
+        var hs=document.getElementById("hostslots");if(hs)hs.className="guests host lay-"+k;
+      }
+      cur=k;lay=k;try{localStorage.setItem("md_layout",k)}catch(e){}
+    }
+    paint();
+  });
+}
+L.boxesSheet=guests;
 async function service(){
   var live=!!document.querySelector(".preview.pin")&&L.hostStreamId;
   var v=svc||{};
@@ -20581,6 +20629,7 @@ if(prev&&!prev.__s4){
     var bc=await prev.apply(this,arguments),id=L.hostStreamId;
     if(id&&L.sb){
       if(seats>0)L.sb.rpc("host_set_seats",{p_stream:id,p_count:seats}).then(function(r){if(r.error)toast("The guest boxes could not open. Open them from Settings.")});
+      if(lay)saveLayout(id,lay).then(function(r){if(r.error)toast("Your box style could not be set.")});
       if(svc)L.sb.from("streams").update({service_title:svc.title,service_url:svc.url}).eq("id",id).then(function(r){if(r.error)toast("Your service link could not be added.")});
       seats=0;
     }
