@@ -12847,7 +12847,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     var HR=room.querySelector("#hearts");
     if(HR){for(var j=0;j<2;j++){(function(j){setTimeout(function(){var q=document.createElement("img");q.src=HEARTS[Math.floor(Math.random()*HEARTS.length)];q.alt="";q.className="heart";q.style.cssText="width:36px;height:36px;right:"+(14+Math.random()*50)+"px;font-size:0";q.style.setProperty("--dx",(Math.random()*60-30).toFixed(0)+"px");HR.appendChild(q);setTimeout(function(){q.remove();},2200);},j*110);})(j);}}
     likes++;
-    var u=room.querySelector(".hm u");if(u)u.style.width=((likes%50)/50*100)+"%";var hn=room.querySelector(".hm .hn");if(hn)hn.textContent=likes;
+    if(window.LS&&LS.likeTap){LS.likeTap();}else{var hn=room.querySelector(".hm .hn");if(hn)hn.textContent=likes;}
     var now=Date.now();
     if(now-last>300){last=now;try{var v0=room.parentNode;if(v0&&v0.__sendLike)v0.__sendLike();}catch(err){}}
     if(!room.dataset.liked){
@@ -16396,7 +16396,7 @@ setInterval(function(){
 </style>
 <script id="tt-hostgift1js">
 (function(){
-var LSx=window.LS,SB=(typeof sb!=="undefined"&&sb)||window.sb;if(!LSx||!SB)return;
+var LSx=window.LS,SB=LSx&&LSx.sb;if(!LSx||!SB)return;
 function say(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:38%;transform:translateX(-50%);background:#000e;color:#fff;padding:14px 20px;border-radius:16px;z-index:100002;font-size:16px;max-width:86%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 async function guests(){
   var q=await SB.from("seat_requests").select("user_id").eq("stream_id",LSx.hostStreamId).eq("status","accepted");
@@ -20084,6 +20084,75 @@ setInterval(function(){
     }
     return prev.apply(this,arguments);
   };
+})();
+</script>
+<style id="tt-likes">
+.lk-heart{position:fixed;z-index:9001;pointer-events:none;width:42px;height:42px;line-height:1;font-size:34px;text-align:center}
+.ht-k{margin-left:6px;font-weight:700}
+html.gl-live .preview.pin{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+</style>
+<script id="tt-likesjs">
+(function(){
+  if(!window.LS)return;
+  /* one like total per live, shared by the host and every viewer */
+  var sid=null,total=0,pending=0,busy=false,lastPoll=0;
+  var HOSTSKIP="button,a,input,textarea,select,label,.gslot,#hostTop,#hostBar,#hostRank,.hq-row,#plCard,#shLiveHost,.tg,[class*='sheet'],[class*='modal'],[role='dialog']";
+  function hostLive(){var p=document.querySelector(".preview.pin");return !!(p&&p.offsetParent!==null||p&&p.clientHeight)&&!!LS.hostStreamId;}
+  function current(){
+    if(document.querySelector(".room"))return (LS.curLive&&LS.curLive.streamId)||(location.hash.match(/#\/live\/([0-9a-f-]{36})/)||[])[1]||null;
+    return hostLive()?LS.hostStreamId:null;
+  }
+  function fmt(v){return v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,"")+"M":v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(v);}
+  function paint(){
+    var v=total+pending;
+    var room=document.querySelector(".room");
+    if(room){
+      var hn=room.querySelector(".hm .hn"),u=room.querySelector(".hm u");
+      if(hn&&hn.textContent!==fmt(v))hn.textContent=fmt(v);
+      if(u)u.style.width=((v%100))+"%";
+    }else{
+      var t=document.querySelector("#hostTop .ht-t small");
+      if(t){var k=t.querySelector(".ht-k");if(!k){k=document.createElement("span");k.className="ht-k";t.appendChild(k);}var s="❤️ "+fmt(v);if(k.textContent!==s)k.textContent=s;}
+    }
+  }
+  function heart(x,y){
+    var h=document.createElement("div");h.className="lk-heart";
+    h.textContent=["❤️","💖","💜","🧡","💙"][Math.floor(Math.random()*5)];
+    h.style.left=(x-21+(Math.random()-.5)*30)+"px";h.style.top=(y-21)+"px";
+    document.body.appendChild(h);
+    var dx=(Math.random()-.5)*90;
+    var a=h.animate([{transform:"translate(0,0) scale(.4)",opacity:1},{transform:"translate("+dx/2+"px,-90px) scale(1.15)",opacity:1,offset:.45},{transform:"translate("+dx+"px,-200px) scale(1.3)",opacity:0}],{duration:1100+Math.random()*400,easing:"ease-out"});
+    a.onfinish=function(){h.remove();};
+  }
+  LS.likeTap=function(){pending++;paint();};
+  /* the host taps the screen to power up their own live */
+  document.addEventListener("click",function(e){
+    var t=e.target;if(!t||!t.closest||!hostLive())return;
+    if(!t.closest(".preview.pin,#hostfeed")||t.closest(HOSTSKIP))return;
+    heart(e.clientX,e.clientY);LS.likeTap();
+  },true);
+  async function sync(){
+    var id=current();
+    if(!id){sid=null;total=0;pending=0;return;}
+    if(id!==sid){sid=id;total=0;pending=0;lastPoll=0;}
+    if(busy||!LS.sb){paint();return;}
+    var now=Date.now();
+    if(!pending&&now-lastPoll<2500){paint();return;}
+    busy=true;lastPoll=now;
+    try{
+      var send=Math.min(40,pending),before=total,r;
+      if(send>0){pending-=send;r=await LS.sb.rpc("add_likes",{p_stream:id,p_n:send});if(r.error)pending+=send;}
+      else r=await LS.sb.rpc("live_likes",{p_stream:id});
+      if(id===sid&&!r.error&&r.data!=null){
+        total=Number(r.data)||0;
+        /* show hearts for taps made on other phones */
+        var others=total-before-send;
+        if(before>0&&others>0){var W=innerWidth,H=innerHeight;for(var i=0;i<Math.min(6,others);i++)(function(i){setTimeout(function(){heart(W-48,H*0.72);},i*160);})(i);}
+      }
+    }catch(e){}
+    busy=false;paint();
+  }
+  setInterval(sync,900);
 })();
 </script>
 <script id="tt-fullmark">window.__mdFull=1;</script>
