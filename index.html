@@ -13260,7 +13260,7 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
 .tb-sh input{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:10px;padding:9px 10px;width:100px;font-size:15px}
 .tb-go{width:100%;margin-top:12px;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:800;background:linear-gradient(90deg,#ffd35a,#ff9d2e);color:#1b1204}
 .tb-go:disabled{opacity:.55}
-.tb-wrap{position:fixed;left:10px;top:200px;z-index:500;display:flex;flex-direction:column;gap:8px;max-width:70%}
+.tb-wrap{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 100px);z-index:500;display:flex;flex-direction:column;gap:8px;max-width:70%}
 .tb-box{background:linear-gradient(135deg,#3b2606ee,#1d1305ee);border:1px solid #ffd35a88;border-radius:16px;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px;font-size:13px}
 .tb-box .em{font-size:34px;line-height:1}.tb-box b{color:#ffd35a}
 .tb-box.open{animation:tbp 1s infinite alternate;border-color:#ffd35a;cursor:pointer}
