@@ -18834,21 +18834,21 @@ n=n||4;
 /* host box first, then one box per seat; together they always fill the whole area */
 function rows(count,max,top,h){var r=Math.ceil(count/max),k=0;for(var y=0;y<r;y++){var c=Math.min(max,count-k);for(var x=0;x<c;x++,k++)B(x*(100/c),top+y*(h/r),100/c,h/r)}}
 if(l==="side"){var g=n-1,th=g<1?100:g>4?52:56;if(n<1){B(0,0,100,100);return o}B(0,0,50,th);B(50,0,50,th);if(g>0)rows(g,4,th,100-th);return o}
-if(l==="spot"){var t=n>4?44:62;B(0,0,100,t);rows(n,4,t,100-t);return o}
-if(l==="round1"||l==="round2"){var sw=l==="round1"?22:30,L=Math.ceil(n/2),R=n-L,a=0,b=0;B(sw,0,100-sw*2,100);for(var j=0;j<n;j++){if(j%2===0){B(0,a*(100/L),sw,100/L);a++}else{B(100-sw,b*(100/R),sw,100/R);b++}}return o}
+if(l==="spot"){var t=n>4?36:56;B(0,0,100,t);rows(n,4,t,100-t);return o}
+if(l==="round1"||l==="round2"){var sw=l==="round1"?27:31,L=Math.ceil(n/2),R=n-L,a=0,b=0;B(sw,0,100-sw*2,100);for(var j=0;j<n;j++){if(j%2===0){B(0,a*(100/L),sw,100/L);a++}else{B(100-sw,b*(100/R),sw,100/R);b++}}return o}
 if(l==="grid"){var N=n+1;rows(N,N<=4?2:3,0,100);return o}
 if(l==="full")B(0,0,100,100);
-else if(l==="panel"){B(0,0,80,100);for(var i=0;i<n;i++)B(80,i*(100/Math.max(n,6)),20,100/Math.max(n,6))}
+else if(l==="panel"){B(0,0,73,100);for(var i=0;i<n;i++)B(73,i*(100/Math.max(n,6)),27,100/Math.max(n,6))}
 else if(l==="side"){B(0,0,50,34);B(50,0,50,34);for(i=0;i<8;i++)B((i%4)*25,34+Math.floor(i/4)*33,25,33)}
 else if(l==="spot"){B(0,0,100,34);for(i=0;i<8;i++)B((i%4)*25,34+Math.floor(i/4)*33,25,33)}
 else if(l==="round1"||l==="round2"){var sd=l==="round1"?22:30;B(sd,0,100-sd*2,100);for(i=0;i<4;i++){B(0,i*25,sd,25);B(100-sd,i*25,sd,25)}}
 else if(l==="fluid"){B(0,0,60,100);B(60,0,40,50);B(60,50,40,50)}
 else if(l==="grid"){for(i=0;i<9;i++)B((i%3)*(100/3),Math.floor(i/3)*(100/3),100/3,100/3)}
-else{B(0,0,100,100);B(72,62,26,17);B(72,81,26,17)}
+else{B(0,0,100,100);B(65,56,33,21);B(65,78,33,21)}
 return o}
 function sp(el,p){if(!el||!p)return;el.style.setProperty("--lf",p.l/100);el.style.setProperty("--tf",p.t/100);el.style.setProperty("--wf",p.w/100);el.style.setProperty("--hf",p.h/100)}
 function apply(g){
-var m=/lay-(\w+)/.exec(g.className);var k=MAP[m?m[1]:"panel"]||"float";var R=rects(k,g.querySelectorAll(":scope > .gslot").length);
+var m=/lay-(\w+)/.exec(g.className);var k=MAP[m?m[1]:"panel"]||"float";var cnt=g.querySelectorAll(":scope > .gslot").length;if(!cnt)k="full";var R=rects(k,cnt);
 g.setAttribute("data-gbl",k);var pv=g.closest(".preview");if(pv)pv.setAttribute("data-gb",k);
 sp(pv&&pv.querySelector("#stage"),R[0]);
 var ch=g.children;for(var i=0;i<ch.length;i++){var el=ch[i];if(!el.classList.contains("gslot"))continue;var p=R[i+1];
@@ -20067,7 +20067,7 @@ setInterval(function(){
     var room=document.querySelector(".room"),g=room&&room.querySelector(":scope > .guests");
     function on(el,n,top,maxH){
       if(el.hasAttribute("data-battle"))return{ph:0,th:1,rest:0};
-      var W=el.clientWidth,H=el.clientHeight,ph=Math.round(Math.min(W*0.91,H-top-240)),rest=n-1;
+      var W=el.clientWidth,H=el.clientHeight,ph=Math.round(Math.min(W*1.15,H-top-190)),rest=n-1;
       var th=rest<1?1:rest>4?0.52:0.56;
       el.style.setProperty("--pt",top+"px");el.style.setProperty("--ph",ph+"px");el.style.setProperty("--th",Math.round(ph*th-4)+"px");
       if(!el.hasAttribute("data-party"))el.setAttribute("data-party","1");
@@ -20669,9 +20669,9 @@ setInterval(async function(){
 .guests.host .gslot:not(.gtile)::after{content:"Invite" !important}
 .guests.host[data-gbl=panel] .gslot:not(.gtile) i,.room>.guests.lay-side .gslot:not(.gtile) i{font-size:24px !important;top:calc(50% - 22px) !important}
 .guests.host[data-gbl=panel] .gslot:not(.gtile)::after,.room>.guests.lay-side .gslot:not(.gtile)::after{font-size:11px !important;top:calc(50% + 4px) !important}
-.room>.guests.lay-side{top:calc(112px + env(safe-area-inset-top)) !important;bottom:calc(84px + env(safe-area-inset-bottom)) !important;right:2px !important;left:auto !important;width:calc(20% - 4px) !important;display:flex !important;flex-direction:column;flex-wrap:nowrap;gap:4px !important;max-height:none !important}
+.room>.guests.lay-side{top:calc(112px + env(safe-area-inset-top)) !important;bottom:calc(84px + env(safe-area-inset-bottom)) !important;right:2px !important;left:auto !important;width:calc(27% - 4px) !important;display:flex !important;flex-direction:column;flex-wrap:nowrap;gap:4px !important;max-height:none !important}
 .room>.guests.lay-side>.gslot{flex:1 1 0;min-height:0 !important;width:100% !important;height:auto !important;max-height:16.6%;margin:0 !important;border-radius:10px !important}
-.room:has(>.guests.lay-side>.gslot):not([data-battle])>.stagebox{top:calc(112px + env(safe-area-inset-top)) !important;bottom:calc(84px + env(safe-area-inset-bottom)) !important;left:2px !important;right:20% !important;border-radius:10px;overflow:hidden}
+.room:has(>.guests.lay-side>.gslot):not([data-battle])>.stagebox{top:calc(112px + env(safe-area-inset-top)) !important;bottom:calc(84px + env(safe-area-inset-bottom)) !important;left:2px !important;right:27% !important;border-radius:10px;overflow:hidden}
 .room:has(>.guests.lay-side>.gslot):not([data-battle])>.stagebox video,.room:has(>.guests.lay-side>.gslot):not([data-battle])>.stagebox canvas{width:100% !important;height:100% !important;object-fit:cover}
 #hbCo svg,#hbPlay svg,#hbFx svg{width:24px;height:24px}
 html body #hostBar #hbBattle{display:none !important}
