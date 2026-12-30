@@ -18939,6 +18939,7 @@ async function openStu(){
   function row(l,v,k){return '<div class="stu-r"><small>'+l+'</small><div class="stu-v"><input readonly value="'+v.replace(/"/g,"&quot;")+'"><button type="button" data-c="'+k+'">Copy</button></div></div>'}
   bd.innerHTML='<p class="stu-st" id="stuSt">⏳ Waiting for your streaming app…</p>'+row("Server",d.url,"u")+row("Stream key (keep it secret)",d.streamKey,"k")+row("Full link (for phone apps)",full,"f")
   +'<div class="stu-g"><b>On a PC (OBS Studio, free)</b><ol><li>Install <a href="https://obsproject.com/" target="_blank" rel="noopener">OBS Studio</a>.</li><li>Settings → Stream → Service: <b>Custom</b>.</li><li>Paste the Server and the Stream key, press OK, then <b>Start Streaming</b>.</li></ol></div>'
+  +'<div class="stu-g"><b>On a PC (Streamlabs Desktop, free)</b><ol><li>Install <a href="https://streamlabs.com/desktop-app" target="_blank" rel="noopener">Streamlabs Desktop</a>.</li><li>Settings → Stream → <b>Stream to custom ingest</b>.</li><li>Paste the Server as the URL and the Stream key, then press <b>Go Live</b>.</li></ol></div>'
   +'<div class="stu-g"><b>On a phone (mobile gaming)</b><ol><li>Install a free app: <a href="https://play.google.com/store/apps/details?id=com.wmspanel.larix_broadcaster" target="_blank" rel="noopener">Larix Broadcaster</a> or <a href="https://play.google.com/store/apps/details?id=com.prism.live" target="_blank" rel="noopener">PRISM Live Studio</a>.</li><li>Add a new RTMP connection and paste the <b>Full link</b>.</li><li>Choose screen or game capture in the app and start.</li></ol></div>';
   if(mode==="game"){ov.querySelector(".stu-h b").textContent="📱 Mobile gaming";bd.innerHTML='<p class="stu-st" id="stuSt">⏳ Waiting for your streaming app…</p>'+row("Full link (keep it secret)",full,"f")+'<div class="stu-g"><ol><li>Install the free app <a href="https://play.google.com/store/apps/details?id=com.prism.live" target="_blank" rel="noopener">PRISM Live Studio</a> (<a href="https://apps.apple.com/app/prism-live-studio/id1319056339" target="_blank" rel="noopener">iPhone</a>).</li><li>In PRISM choose <b>Custom RTMP</b> and paste the <b>Full link</b>.</li><li>Choose <b>screen</b> broadcast, start, then open your game.</li></ol></div>';}
   bd.addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;var i=b.parentNode.querySelector("input");i.select();try{navigator.clipboard.writeText(i.value)}catch(x){document.execCommand("copy")}b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)});
@@ -20868,7 +20869,7 @@ setInterval(function(){
 #sdlCard b{display:block;font-size:14px}
 #sdlCard div{display:flex;gap:8px;margin-top:6px}
 #sdlCard a,#sdlCard button{flex:1;border:0;border-radius:99px;padding:8px;font:700 13px system-ui,sans-serif;color:#fff;text-decoration:none;background:#3a3a46}
-#sdlCard button{background:#fe2c55}
+#sdlCard button{background:#fe2c55}#sdlCard a.sl{background:#128a72}
 </style>
 <script id="tt-sdl1js">
 /* LIVE Studio: download link for the free computer software, shown before going LIVE. */
@@ -20881,7 +20882,7 @@ setInterval(function(){
   if(c)return;
   c=document.createElement("div");c.id="sdlCard";
   var pc=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&innerWidth>=900,MINE=location.origin+"/?studio=1#/golive";
-  c.innerHTML='<b>\uD83D\uDDA5 MingleDeck LIVE Studio (for your computer)</b><div><button type="button">'+(pc?"Open Studio":"Send to my PC")+'</button><a href="'+URL_DL+'" target="_blank" rel="noopener">\u2B07 Or get OBS</a></div>';
+  c.innerHTML='<b>\uD83D\uDDA5 MingleDeck LIVE Studio (for your computer)</b><div><button type="button">'+(pc?"Open Studio":"Send to my PC")+'</button><a href="'+URL_DL+'" target="_blank" rel="noopener">\u2B07 OBS</a><a class="sl" href="https://streamlabs.com/desktop-app" target="_blank" rel="noopener">\u2B07 Streamlabs</a></div>';
   c.querySelector("button").onclick=function(){var b=this;
     if(pc){location.href=MINE;return}
     if(navigator.share){navigator.share({title:"MingleDeck LIVE Studio",text:"Open this on your computer",url:MINE}).catch(function(){});return}
