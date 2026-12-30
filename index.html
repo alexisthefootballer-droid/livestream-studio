@@ -18885,13 +18885,14 @@ var mode="camera",canScreen=!!md.getDisplayMedia;
 function SB(){return window.LS&&window.LS.sb}
 function blackStream(wantAudio){
  var c=document.createElement("canvas");c.width=360;c.height=640;var x=c.getContext("2d");
- function p(){x.fillStyle="#000";x.fillRect(0,0,360,640);x.textAlign="center";x.fillStyle="#fff";x.font="bold 28px system-ui,sans-serif";x.fillText("LIVE Studio is on",180,290);x.fillStyle="#b9b9c2";x.font="19px system-ui,sans-serif";x.fillText("The video comes from",180,334);x.fillText("your streaming app",180,362)}
+ function p(){x.fillStyle="#000";x.fillRect(0,0,360,640);x.textAlign="center";x.fillStyle="#fff";x.font="bold 28px system-ui,sans-serif";x.fillText(mode==="game"?"Mobile gaming is on":"LIVE Studio is on",180,290);x.fillStyle="#b9b9c2";x.font="19px system-ui,sans-serif";x.fillText("The video comes from",180,334);x.fillText("your streaming app",180,362)}
  p();var out=c.captureStream(5);var iv=setInterval(p,500);
  var vt=out.getVideoTracks()[0],os=vt.stop.bind(vt);vt.__stu=true;vt.stop=function(){clearInterval(iv);os()};
  if(wantAudio){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();var d=ctx.createMediaStreamDestination();d.stream.getAudioTracks().forEach(function(t){out.addTrack(t)})}catch(e){}}
  return out}
 md.getUserMedia=async function(c){
- if(mode==="studio"&&c&&c.video)return blackStream(!!c.audio);
+ if((mode==="studio"||mode==="game")&&c&&c.video)return blackStream(!!c.audio);
+ if(mode==="voice"&&c&&c.video&&window.LSvoice)return window.LSvoice.stream(c.audio,orig);
  if(mode==="screen"&&c&&c.video&&md.getDisplayMedia){
   var ds=await md.getDisplayMedia({video:{frameRate:30},audio:true});
   var out=new MediaStream(ds.getVideoTracks()),mic=null,has=false;
@@ -18910,7 +18911,7 @@ function paintBox(box){[].forEach.call(box.querySelectorAll("[data-src]"),functi
 function addBox(){
  var go=document.getElementById("go");if(!go||document.getElementById("srcBox"))return;
  var d=document.createElement("div");d.id="srcBox";d.className="src-box";
- d.innerHTML='<div class="src-t">Stream from</div><div class="src-row"><button type="button" data-src="camera" class="on">📷 Camera</button>'+(canScreen?'<button type="button" data-src="screen">🖥 Share screen</button>':'')+'<button type="button" data-src="studio">🎮 LIVE Studio</button></div>'+(canScreen?'':'<p class="src-n">Phone browsers can not share the screen. For mobile gaming or OBS, choose LIVE Studio.</p>');
+ d.innerHTML='<div class="src-t">Stream from</div><div class="src-row"><button type="button" data-src="voice">🎙 Voice chat</button><button type="button" data-src="camera" class="on">📷 Camera</button>'+(canScreen?'<button type="button" data-src="screen">🖥 Share screen</button>':'')+'<button type="button" data-src="studio">🎮 LIVE Studio</button><button type="button" data-src="game">📱 Mobile gaming</button></div>'+(canScreen?'':'<p class="src-n">Phone browsers can not share the screen. For games choose Mobile gaming; for OBS choose LIVE Studio.</p>');
  go.parentNode.insertBefore(d,go);paintBox(d);
  d.addEventListener("click",function(e){var b=e.target.closest("[data-src]");if(!b)return;if(document.querySelector(".preview.pin"))return;mode=b.dataset.src;paintBox(d);restart()})}
 var shown=false,fab=null,ov=null,pollT=null;
@@ -18934,6 +18935,7 @@ async function openStu(){
   bd.innerHTML='<p class="stu-st" id="stuSt">⏳ Waiting for your streaming app…</p>'+row("Server",d.url,"u")+row("Stream key (keep it secret)",d.streamKey,"k")+row("Full link (for phone apps)",full,"f")
   +'<div class="stu-g"><b>On a PC (OBS Studio, free)</b><ol><li>Install <a href="https://obsproject.com/" target="_blank" rel="noopener">OBS Studio</a>.</li><li>Settings → Stream → Service: <b>Custom</b>.</li><li>Paste the Server and the Stream key, press OK, then <b>Start Streaming</b>.</li></ol></div>'
   +'<div class="stu-g"><b>On a phone (mobile gaming)</b><ol><li>Install a free app: <a href="https://play.google.com/store/apps/details?id=com.wmspanel.larix_broadcaster" target="_blank" rel="noopener">Larix Broadcaster</a> or <a href="https://play.google.com/store/apps/details?id=com.prism.live" target="_blank" rel="noopener">PRISM Live Studio</a>.</li><li>Add a new RTMP connection and paste the <b>Full link</b>.</li><li>Choose screen or game capture in the app and start.</li></ol></div>';
+  if(mode==="game"){ov.querySelector(".stu-h b").textContent="📱 Mobile gaming";bd.innerHTML='<p class="stu-st" id="stuSt">⏳ Waiting for your streaming app…</p>'+row("Full link (keep it secret)",full,"f")+'<div class="stu-g"><ol><li>Install the free app <a href="https://play.google.com/store/apps/details?id=com.prism.live" target="_blank" rel="noopener">PRISM Live Studio</a> (<a href="https://apps.apple.com/app/prism-live-studio/id1319056339" target="_blank" rel="noopener">iPhone</a>).</li><li>In PRISM choose <b>Custom RTMP</b> and paste the <b>Full link</b>.</li><li>Choose <b>screen</b> broadcast, start, then open your game.</li></ol></div>';}
   bd.addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;var i=b.parentNode.querySelector("input");i.select();try{navigator.clipboard.writeText(i.value)}catch(x){document.execCommand("copy")}b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)});
   pollT=setInterval(async function(){try{var s=await sb.functions.invoke("live-studio",{body:{action:"status",roomName:room}});var st=s.data&&s.data.status,el=document.getElementById("stuSt");if(!el)return;
    if(st===1||st===2){el.textContent="✅ Connected. You are live from your streaming app.";el.className="stu-st ok"}else if(st===3){el.textContent="⚠️ The streaming app had a problem. Check the key and try again."}else{el.textContent="⏳ Waiting for your streaming app…";el.className="stu-st"}}catch(e){}},3000);
@@ -18942,7 +18944,7 @@ async function openStu(){
 function tick(){
  addBox();
  var live=liveOn();
- if(live&&mode==="studio"){
+ if(live&&(mode==="studio"||mode==="game")){
   if(!fab){fab=document.createElement("button");fab.type="button";fab.id="stuFab";fab.textContent="🎮";fab.setAttribute("aria-label","LIVE Studio");fab.onclick=openStu;document.body.appendChild(fab)}
   if(!shown){shown=true;openStu()}
  }
@@ -19916,7 +19918,7 @@ html.gl-setup #gsRew{display:flex;position:fixed;right:14px;top:calc(env(safe-ar
     var pad=setup&&go&&go.closest(".pad"),rew=document.getElementById("gsRew");
     if(!pad){if(rew)rew.remove();return}
     var box=document.getElementById("srcBox");
-    if(box){[["camera","Device camera"],["screen","Share screen"],["studio","LIVE Studio"]].forEach(function(p){var b=box.querySelector('[data-src="'+p[0]+'"]');if(b&&b.textContent!==p[1])b.textContent=p[1]})}
+    if(box){[["voice","Voice chat"],["camera","Device camera"],["screen","Share screen"],["studio","LIVE Studio"],["game","Mobile gaming"]].forEach(function(p){var b=box.querySelector('[data-src="'+p[0]+'"]');if(b&&b.textContent!==p[1])b.textContent=p[1]})}
     if(!rew){rew=document.createElement("button");rew.type="button";rew.id="gsRew";rew.textContent="\uD83D\uDC8E LIVE Rewards";rew.onclick=function(){location.hash="#/earnings"};document.body.appendChild(rew)}
     var m=document.getElementById("gsModes");
     if(!m){m=document.createElement("div");m.id="gsModes";
@@ -20673,5 +20675,74 @@ setInterval(async function(){
 html body #hostBar #hbBattle{display:none !important}
 </style>
 <script id="tt-fullmark">window.__mdFull=1;</script>
+<style id="tt-voice1">
+html.gl-setup #srcBox .src-row{gap:0 !important;justify-content:flex-start !important;overflow-x:auto;flex-wrap:nowrap !important;scrollbar-width:none}
+html.gl-setup #srcBox .src-row::-webkit-scrollbar{display:none}
+html.gl-setup #srcBox .src-row button{flex:none !important;white-space:nowrap;font-size:14px !important;padding:6px 9px !important}
+html.gl-setup #srcBox .src-row button:first-child{margin-left:auto}
+html.gl-setup #srcBox .src-row button:last-child{margin-right:auto}
+html.voice-room .guests,html.voice-room .gslot{display:none !important}
+/* camera-only tools are not used in Voice chat */
+html.voice-setup #gsTools [data-k="flip"],html.voice-setup #gsTools [data-k="fx"],html.voice-setup #gsTools [data-k="cam"],html.voice-setup #gsTools #btBtn,html.voice-setup #gsTools #mgBtn{display:none !important}
+</style>
+<script id="tt-voice1js">
+/* Voice chat: a LIVE with microphones only. The picture is a circle for the host and up to 8 guests. */
+(function(){
+var W=360,H=720,people=[],imgs={},names={},host=false,seen={},last=0,busy=false;
+function L(){return window.LS}
+function img(u){if(!u)return null;var i=imgs[u];if(!i){i=imgs[u]=new Image();i.crossOrigin="anonymous";i.src=u}return i.complete&&i.naturalWidth?i:null}
+async function profiles(ids){var need=ids.filter(function(id){return id&&!names[id]});if(!need.length)return;
+  var r=await L().sb.from("profiles").select("id,display_name,username,avatar_url").in("id",need);
+  (r.data||[]).forEach(function(p){names[p.id]={n:p.display_name||p.username||"Guest",a:p.avatar_url||""}})}
+async function refresh(){var l=L();if(!l||!l.sb||!l.user||busy)return;busy=true;
+  try{var ids=[l.user.id];
+    if(document.querySelector(".preview.pin")&&l.hostStreamId){var r=await l.sb.from("seat_requests").select("user_id,slot").eq("stream_id",l.hostStreamId).eq("status","accepted").order("slot");(r.data||[]).forEach(function(x){ids.push(x.user_id)})}
+    await profiles(ids);people=ids.slice(0,9)}catch(e){}busy=false}
+function talking(id){var r=L()&&L().hostRoom;if(!r)return false;return (r.activeSpeakers||[]).some(function(p){return p.identity===id})}
+function draw(x){
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#17123a");g.addColorStop(1,"#05050a");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.textAlign="center";x.fillStyle="#fff";x.font="bold 18px system-ui,sans-serif";x.fillText("\uD83C\uDF99 Voice chat",W/2,140);
+  for(var i=0;i<9;i++){
+    var cx=90+(i%3)*90,cy=200+Math.floor(i/3)*96,id=people[i],p=id&&names[id];
+    x.save();x.beginPath();x.arc(cx,cy,31,0,7);x.fillStyle="#2a2a3a";x.fill();x.clip();
+    var im=p&&img(p.a);
+    if(im){var s=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,cx-31,cy-31,62,62)}
+    else{x.fillStyle=p?"#fff":"#6b6b80";x.font=(p?"bold 24px":"30px")+" system-ui,sans-serif";x.fillText(p?p.n.charAt(0).toUpperCase():"+",cx,cy+(p?9:10))}
+    x.restore();
+    if(id&&talking(id)){x.beginPath();x.arc(cx,cy,35,0,7);x.lineWidth=4;x.strokeStyle="#35e0a0";x.stroke()}
+    x.fillStyle=p?"#fff":"#77778c";x.font="12px system-ui,sans-serif";x.fillText(p?p.n.slice(0,11):"Empty",cx,cy+47)}
+}
+window.LSvoice={on:false,stream:async function(wantAudio,orig){
+  var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  await refresh();draw(x);
+  var out=c.captureStream(10),n=0,iv=setInterval(function(){if(++n%15===0)refresh();draw(x)},200);
+  var vt=out.getVideoTracks()[0],os=vt.stop.bind(vt);vt.__stu=true;vt.__voice=true;vt.stop=function(){clearInterval(iv);os()};
+  if(wantAudio){try{var m=await orig({audio:wantAudio});m.getAudioTracks().forEach(function(t){out.addTrack(t)})}catch(e){vt.stop();throw e}}
+  return out}};
+/* when the host goes live in Voice chat: 8 microphone-only seats */
+function wrap(){var l=L();if(!l||!l.startBroadcast||l.__voiceWrap)return;l.__voiceWrap=1;var prev=l.startBroadcast;
+  l.startBroadcast=async function(o){
+    var t=o&&o.stream&&o.stream.getVideoTracks()[0],voice=!!(document.querySelector('#srcBox [data-src="voice"].on'));
+    if(voice)o.fx=Object.assign({},o.fx,{voice:1});
+    var bc=await prev.apply(this,arguments);
+    host=voice;
+    if(voice){var id=l.hostStreamId;
+      var apply=async function(){try{await l.sb.rpc("host_seat_settings",{p_stream:id,p_layout:"panel",p_allow:"everyone",p_auto:"off",p_cam:false,p_min:2000});await l.sb.rpc("host_set_seats",{p_stream:id,p_count:8})}catch(e){}};
+      await apply();setTimeout(apply,2500);setTimeout(refresh,500)}
+    return bc}}
+/* hide the video guest boxes for the host and for viewers of a Voice chat */
+setInterval(async function(){
+  wrap();
+  var l=L(),on=false;
+  if(document.querySelector(".preview.pin"))on=host;
+  else{host=false;var m=location.hash.match(/#\/live\/([0-9a-f-]{36})/i),c=l&&l.curLive;
+    if(m&&c&&c.streamId&&l.sb){var k=c.streamId;
+      if(seen[k]===undefined){seen[k]=false;try{var r=await l.sb.from("streams").select("effect").eq("id",k).maybeSingle();seen[k]=!!JSON.parse((r.data&&r.data.effect)||"{}").voice}catch(e){delete seen[k]}}
+      on=!!seen[k]}}
+  document.documentElement.classList.toggle("voice-room",on);
+  document.documentElement.classList.toggle("voice-setup",!!document.querySelector('#srcBox [data-src="voice"].on')&&!document.querySelector(".preview.pin"));
+},500);
+})();
+</script>
 </body>
 </html>
