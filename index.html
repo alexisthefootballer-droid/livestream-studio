@@ -14675,7 +14675,7 @@ LS.openCamera=function(){
   var $=function(s){return ov.querySelector(s)};
   var vid=$("#cmV"),stream=null,facing="environment",mode="15",rec=null,chunks=[],recT=0,tick=0,timerSec=0,torch=false,busy=false;
   function stopStream(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
-  function close(){clearInterval(tick);try{if(rec&&rec.state!=="inactive"){rec.onstop=null;rec.stop()}}catch(e){}stopStream();ov.remove()}
+  function close(){if(window.CSND)CSND.clear();clearInterval(tick);try{if(rec&&rec.state!=="inactive"){rec.onstop=null;rec.stop()}}catch(e){}stopStream();ov.remove()}
   async function start(){
     stopStream();$("#cmMsg").textContent="";
     try{
@@ -14699,15 +14699,17 @@ LS.openCamera=function(){
     if(!stream||!window.MediaRecorder){tst("Recording isn't available on this phone. Use Upload instead.");return}
     var maxS=+mode,mime=mimePick(),br=Math.max(5e5,Math.min(6e6,Math.floor(44e6*8/maxS-64e3)));
     chunks=[];
-    try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:br}:{videoBitsPerSecond:br})}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){tst("Recording isn't available on this phone. Use Upload instead.");return}}
+    var src=window.CSND?CSND.stream(stream):stream;
+    try{rec=new MediaRecorder(src,mime?{mimeType:mime,videoBitsPerSecond:br}:{videoBitsPerSecond:br})}catch(e){try{rec=new MediaRecorder(src)}catch(e2){tst("Recording isn't available on this phone. Use Upload instead.");return}}
     rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
     rec.onstop=function(){
+      if(window.CSND)CSND.stop();
       clearInterval(tick);var t=(rec.mimeType||mime||"video/webm").split(";")[0];
       var blob=new Blob(chunks,{type:t});
       if(blob.size<1000){tst("Recording was too short.");resetUi();return}
       toEditor(blob,"recording."+(t==="video/mp4"?"mp4":"webm"));
     };
-    rec.start(1000);recT=Date.now();$("#cmShut").classList.add("rec");$("#cmClock").style.display="block";$("#cmModes").style.visibility="hidden";$("#cmTabs").style.visibility="hidden";
+    rec.start(1000);if(window.CSND)CSND.play();recT=Date.now();$("#cmShut").classList.add("rec");$("#cmClock").style.display="block";$("#cmModes").style.visibility="hidden";$("#cmTabs").style.visibility="hidden";
     tick=setInterval(function(){var s=(Date.now()-recT)/1000;$("#cmClock").textContent=fmt(s);$("#cmRing").style.setProperty("--p",Math.min(100,s/maxS*100)+"%");if(s>=maxS)stopRec()},200);
   }
   function stopRec(){try{if(rec&&rec.state!=="inactive")rec.stop()}catch(e){}}
@@ -21142,6 +21144,44 @@ function mount(ov){
 }
 new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){
   if(n.nodeType===1&&n.classList&&n.classList.contains("cm-ov"))setTimeout(function(){mount(n)},40)})})}).observe(document.body,{childList:true});
+})();
+</script>
+<style id="tt-csnd1">
+.cm-snd{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;max-width:62%;background:rgba(20,20,24,.6);border-radius:22px;color:#fff}
+.cm-snd button{border:0;background:none;color:#fff;font:700 14px/1 inherit;font-family:inherit;padding:12px 14px;white-space:nowrap}
+.cm-snd .cm-sn{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cm-snd .cm-sx{border-left:1px solid #ffffff44}
+.cm-snd [hidden]{display:none}
+.cm-ov.cm-photo .cm-snd,.cm-ov[data-txt] .cm-snd{display:none}
+.cm-ov:has(.cm-shut.rec) .cm-snd{visibility:hidden}
+</style>
+<script id="tt-csnd1js">
+(function(){
+var ac=null,buf=null,dest=null,node=null,name="",ov=null;
+function stop(){if(node){try{node.stop()}catch(e){}node.disconnect();node=null}}
+function clear(){stop();buf=null;dest=null;name="";paint()}
+function paint(){if(!ov)return;var n=ov.querySelector(".cm-sn"),x=ov.querySelector(".cm-sx");if(!n)return;n.textContent="\u266A "+(buf?name:"Add sound");x.hidden=!buf}
+function say(t){var m=ov&&ov.querySelector("#cmMsg");if(!m)return;m.textContent=t;setTimeout(function(){if(m.textContent===t)m.textContent=""},2800)}
+function pick(){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!ac)ac=new AC();ac.resume();
+  var i=document.createElement("input");i.type="file";i.accept="audio/*";i.style.display="none";document.body.appendChild(i);
+  i.onchange=function(){var f=i.files&&i.files[0];i.remove();if(!f)return;say("Loading sound\u2026");
+    f.arrayBuffer().then(function(a){return new Promise(function(ok,no){ac.decodeAudioData(a,ok,no)})}).then(function(b){stop();buf=b;name=f.name.replace(/\.[a-z0-9]+$/i,"");say("");paint()}).catch(function(){say("That sound file can't be played. Try another one.")})};
+  i.click();
+}
+window.CSND={
+  stream:function(s){if(!buf)return s;ac.resume();dest=ac.createMediaStreamDestination();return new MediaStream(s.getVideoTracks().concat(dest.stream.getAudioTracks()))},
+  play:function(){if(!buf||!dest)return;stop();node=ac.createBufferSource();node.buffer=buf;node.loop=true;node.connect(dest);node.connect(ac.destination);node.start()},
+  stop:stop,clear:clear
+};
+function mount(o){
+  var st=o.querySelector(".cm-stage");if(!st||st.querySelector(".cm-snd")||!o.querySelector("#cmModes"))return;ov=o;
+  var d=document.createElement("div");d.className="cm-snd";d.innerHTML='<button type="button" class="cm-sn"></button><button type="button" class="cm-sx" aria-label="Remove sound">\u2715</button>';st.appendChild(d);
+  d.querySelector(".cm-sn").onclick=pick;d.querySelector(".cm-sx").onclick=clear;
+  o.querySelector("#cmModes").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.m==="text")o.setAttribute("data-txt","1");else o.removeAttribute("data-txt")});
+  paint();
+}
+new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&n.classList&&n.classList.contains("cm-ov"))setTimeout(function(){mount(n)},20)})})}).observe(document.body,{childList:true});
 })();
 </script>
 </body>
