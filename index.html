@@ -15942,7 +15942,7 @@ document.head.appendChild(st);
 "use strict";
 var LS=window.LS; if(!LS) return;
 var md=navigator.mediaDevices; if(!md||!md.getUserMedia) return;
-var FX=LS.fx=LS.fx||{};
+var FX=LS.fx=LS.fx||{};LS.camFx=FX;
 FX.cur=FX.cur||"orig"; FX.k=(FX.k==null?.7:FX.k); FX.list=FX.list||[]; FX.cats=FX.cats||[["f","Filters"],["u","Fun"]];
 function ftoast(m){var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999;font-size:14px;max-width:86%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
 FX.toast=ftoast;
@@ -21069,6 +21069,79 @@ function mount(ov){
 new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){
   if(n.nodeType===1&&n.classList&&n.classList.contains("cm-ov"))setTimeout(function(){mount(n)},30);
   });[].forEach.call(m.removedNodes,function(n){if(n.nodeType===1&&n.classList&&n.classList.contains("cm-ov")){S.r=0;S.t=0}})})}).observe(document.body,{childList:true});
+})();
+</script>
+<style id="tt-fav1">
+.cm-ov.cm-fxm .cm-tabs{display:none}
+.cm-ov.cm-fxm .cm-gal,.cm-ov.cm-fxm .cm-up,.cm-ov.cm-fxm .fx-tray{visibility:hidden}
+.cm-ov.cm-fxm .cm-ctl{pointer-events:none;z-index:4}
+.cm-ov.cm-fxm .cm-shut{pointer-events:auto}
+.cm-ov.cm-fxm .cm-shut::after{display:none}
+#cmStrip{position:absolute;left:0;right:0;bottom:14px;height:92px;z-index:3;display:flex;align-items:center;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 calc(50% - 36px)}
+#cmStrip::-webkit-scrollbar{display:none}
+#cmStrip button{flex:0 0 72px;width:72px;height:72px;border-radius:50%;border:0;background:rgba(30,30,38,.85);color:#fff;font-size:34px;scroll-snap-align:center;padding:0}
+#cmFxName{position:absolute;left:0;right:0;bottom:166px;z-index:3;text-align:center;font:700 14px system-ui,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none}
+#cmFxK{position:absolute;left:22%;right:22%;bottom:190px;z-index:3;width:56%;accent-color:#fe2c55}
+#cmFav{display:flex;align-items:center;gap:12px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#000}
+#cmFav .mid{flex:1;display:flex;align-items:center;background:#2b2b31;border-radius:99px;height:52px;padding:0 6px}
+#cmFav button{border:0;background:none;color:#fff;height:44px;min-width:44px;font-size:21px}
+#cmFav .ttl{flex:1;font:700 16px system-ui,sans-serif}
+#cmFav .end{width:46px;height:46px;border-radius:50%;background:#fff;color:#000;font-size:20px;font-weight:700}
+#cmGrid{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow-y:auto;z-index:6;background:#141419;border-radius:18px 18px 0 0;padding:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#cmGrid button{border:0;border-radius:14px;background:#26262f;color:#fff;padding:10px 2px;font:600 12px system-ui,sans-serif}
+#cmGrid button i{display:block;font-style:normal;font-size:30px}#cmGrid button.on{outline:2px solid #fe2c55}
+</style>
+<script id="tt-fav1js">
+/* Camera effects bar: swipe effects around the white button and keep your favorites. */
+(function(){
+var LS=window.LS;if(!LS)return;
+var KEY="md_fx_fav";
+function favs(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function mount(ov){
+  var stage=ov.querySelector(".cm-stage");if(!stage||ov.__fav)return;ov.__fav=1;
+  var only=false,strip=null,bar=null,nameEl=null,range=null,grid=null,timer=0;
+  function FX(){return LS.camFx}
+  function list(){var f=favs();return FX().list.filter(function(e){return !only||e.k==="orig"||f.indexOf(e.k)>-1})}
+  function cur(){var k=FX().cur;return FX().list.filter(function(e){return e.k===k})[0]||FX().list[0]}
+  function note(t){var d=ov.querySelector("#cmMsg");if(!d)return;d.textContent=t;clearTimeout(d._t);d._t=setTimeout(function(){d.textContent=""},2200)}
+  function info(){if(!bar)return;var e=cur(),saved=favs().indexOf(e.k)>-1;
+    nameEl.textContent=e.n;range.style.display=e.c==="f"&&e.k!=="orig"?"":"none";range.value=Math.round(FX().k*100);
+    bar.querySelector('[data-a="save"]').textContent=saved?"\u2705":"\uD83D\uDD16";
+    bar.querySelector(".ttl").textContent=only?"Favorite effects":"All effects";
+    var b=ov.querySelector("#cmFx");if(b)b.classList.toggle("on",e.k!=="orig")}
+  function choose(k){if(FX().cur===k){info();return}FX().select(k,info)}
+  function centre(k,smooth){var b=strip&&strip.querySelector('[data-k="'+k+'"]');if(b)strip.scrollTo({left:b.offsetLeft-strip.clientWidth/2+b.offsetWidth/2,behavior:smooth?"smooth":"auto"})}
+  function fill(){strip.innerHTML=list().map(function(e){return '<button type="button" data-k="'+e.k+'" aria-label="'+e.n+'">'+e.i+'</button>'}).join("");
+    var k=cur().k;if(!strip.querySelector('[data-k="'+k+'"]'))k="orig";centre(k);choose(k)}
+  function closeGrid(){if(grid){grid.remove();grid=null}}
+  function openGrid(){if(grid){closeGrid();return}grid=document.createElement("div");grid.id="cmGrid";
+    grid.innerHTML=list().map(function(e){return '<button type="button" data-k="'+e.k+'" class="'+(FX().cur===e.k?"on":"")+'"><i>'+e.i+'</i>'+e.n+'</button>'}).join("");
+    grid.onclick=function(x){var b=x.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;closeGrid();centre(k);choose(k)};
+    stop(grid);stage.appendChild(grid)}
+  function stop(el){["touchstart","touchend"].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation()},{passive:true})})}
+  function on(){ov.classList.add("cm-fxm");
+    strip=document.createElement("div");strip.id="cmStrip";nameEl=document.createElement("div");nameEl.id="cmFxName";
+    range=document.createElement("input");range.id="cmFxK";range.type="range";range.min=0;range.max=100;range.oninput=function(){FX().k=range.value/100};
+    bar=document.createElement("div");bar.id="cmFav";
+    bar.innerHTML='<div class="mid"><button type="button" data-a="save" aria-label="Save to favorites"></button><button type="button" class="ttl" data-a="list"></button><button type="button" data-a="grid" aria-label="See all">\u2922</button></div><button type="button" class="end" data-a="x" aria-label="Close effects">\u2715</button>';
+    stage.appendChild(strip);stage.appendChild(nameEl);stage.appendChild(range);ov.appendChild(bar);stop(strip);stop(range);stop(bar);
+    strip.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;centre(b.dataset.k,true);choose(b.dataset.k)});
+    strip.addEventListener("scroll",function(){clearTimeout(timer);timer=setTimeout(function(){if(!strip)return;var mid=strip.scrollLeft+strip.clientWidth/2,best=null,d=1e9;
+      [].forEach.call(strip.children,function(b){var x=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(x<d){d=x;best=b}});if(best)choose(best.dataset.k)},180)},{passive:true});
+    bar.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+      if(a==="x")off();else if(a==="grid")openGrid();
+      else if(a==="list"){only=!only;closeGrid();fill();info();if(only&&!favs().length)note("No favorites yet. Pick an effect and tap \uD83D\uDD16.")}
+      else if(a==="save"){var k=cur().k,f=favs(),i=f.indexOf(k);if(k==="orig"){note("Pick an effect first.");return}
+        if(i>-1){f.splice(i,1);note("Removed from favorites.")}else{f.push(k);note("Saved to favorites.")}save(f);if(only)fill();info()}});
+    fill();info()}
+  function off(){ov.classList.remove("cm-fxm");closeGrid();clearTimeout(timer);[strip,nameEl,range,bar].forEach(function(x){if(x)x.remove()});strip=bar=nameEl=range=null}
+  ov.addEventListener("click",function(e){
+    if(e.target.closest("#cmFx")){e.stopPropagation();e.preventDefault();if(bar)off();else on();return}
+    var m=e.target.closest("#cmModes button");if(m&&bar&&m.dataset.m!=="photo")off()},true);
+}
+new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){
+  if(n.nodeType===1&&n.classList&&n.classList.contains("cm-ov"))setTimeout(function(){mount(n)},40)})})}).observe(document.body,{childList:true});
 })();
 </script>
 </body>
