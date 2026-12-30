@@ -11205,7 +11205,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
 })();
   </script>
   <script id="tt-badges">
-/* MingleDeck's own gifter badges: heart and play in a circle, richer ring as the level grows */
+/* MingleDeck's own gifter badges: a heart with a play mark, richer as the level grows */
 (function(){
   var LS=window.LS=window.LS||{};
   var T=[["#7cc4ff","#4a9df0"],["#3f7bff","#1f4fd6"],["#2f5cf0","#17258f"],["#8b6bff","#4b23b8"],["#c45cff","#7a14c8"],["#ff6fb0","#c4145f"],["#ff8a4c","#c8380a"],["#35e0d0","#06877f"],["#ff4d5e","#8f0620"],["#ffd24d","#a86a00"]];
@@ -11213,17 +11213,18 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   LS.BADGE_COLORS=T;
   LS.gbadge=function(i,size){
     i=Math.max(0,Math.min(9,i|0));
-    var c1=T[i][0],c2=T[i][1],ring=i<3?"#eaf4ff":i<9?"#ffe28a":"#fff6c8",id="mdg"+(++uid),k,p;
-    function P(a,r){return [(50+r*Math.cos((a-90)*Math.PI/180)).toFixed(1),(50+r*Math.sin((a-90)*Math.PI/180)).toFixed(1)];}
-    var s='<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" style="vertical-align:middle;overflow:visible;flex:none"><defs><radialGradient id="'+id+'" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></radialGradient></defs>';
-    if(i>=6){var n=i>=8?16:12;for(k=0;k<n;k++){var a=k*360/n,x=P(a,49),l=P(a-7,38),r=P(a+7,38);s+='<path d="M'+l+'L'+x+'L'+r+'Z" fill="'+ring+'"/>';}}
-    if(i===4)for(k=0;k<14;k++){p=P(k*360/14,40);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="'+c2+'" stroke="'+ring+'" stroke-width="2"/>';}
-    s+='<circle cx="50" cy="50" r="40" fill="url(#'+id+')"/>';
-    if(i>=1)s+='<circle cx="50" cy="50" r="39" fill="none" stroke="'+ring+'" stroke-width="'+(i<5?3:5)+'"/>';
-    if(i>=2)s+='<circle cx="50" cy="50" r="31" fill="none" stroke="'+ring+'" stroke-width="2"'+(i===3?' stroke-dasharray="3 5"':'')+'/>';
-    if(i>=5){var m=i<8?4:8;for(k=0;k<m;k++){p=P(45+k*360/m,39);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#fff" stroke="'+c2+'" stroke-width="1.5"/>';}}
-    s+='<path d="M50 72C33 61 27 52 27 43c0-7 5-12 11.5-12 5 0 9 3 11.5 7 2.5-4 6.5-7 11.5-7C68 31 73 36 73 43c0 9-6 18-23 29z" fill="#fff"/><path d="M44 40.5L61 49.5 44 58.5z" fill="'+c2+'"/>';
-    if(i>=5&&i!==6)s+='<path d="M31 20L29 3l12 9 9-12 9 12 12-9-2 17z" fill="'+ring+'" stroke="'+c2+'" stroke-width="2"/>';
+    var c1=T[i][0],c2=T[i][1],ring=i<3?"#eaf4ff":i<9?"#ffe28a":"#fff6c8",id="mdg"+(++uid),k;
+    var HT="M50 92C22 74 7 58 7 37C7 22 17 12 30 12C39 12 46 17 50 24C54 17 61 12 70 12C83 12 93 22 93 37C93 58 78 74 50 92Z";
+    var s='<svg width="'+size+'" height="'+size+'" viewBox="-6 -10 112 112" style="vertical-align:middle;overflow:visible;flex:none"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs>';
+    if(i>=6){
+      var w="";for(k=0;k<(i<8?2:3);k++)w+='<path d="M18 '+(30+k*17)+'L'+(-6+k*3)+' '+(20+k*17)+'Q'+(2+k*2)+' '+(44+k*15)+' 24 '+(48+k*14)+'Z" fill="'+ring+'" stroke="'+c2+'" stroke-width="2"/>';
+      s+='<g>'+w+'</g><g transform="translate(100 0) scale(-1 1)">'+w+'</g>';
+    }
+    s+='<path d="'+HT+'" fill="url(#'+id+')" stroke="'+(i>=1?ring:c2)+'" stroke-width="'+(i===0?2:i<5?4:6)+'" stroke-linejoin="round"/>';
+    if(i>=2)s+='<path d="'+HT+'" transform="translate(50 50) scale(.8) translate(-50 -50)" fill="none" stroke="'+ring+'" stroke-width="2.5"'+(i===3?' stroke-dasharray="5 5"':'')+'/>';
+    if(i>=4){var xs=i<8?[28,72]:[24,50,76];for(k=0;k<xs.length;k++)s+='<circle cx="'+xs[k]+'" cy="17" r="5" fill="#fff" stroke="'+c2+'" stroke-width="2"/>';}
+    s+='<path d="M39 32L68 48 39 64Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>';
+    if(i>=5&&i!==6)s+='<path d="M32 13L28 -7L41 2L50 -10L59 2L72 -7L68 13Z" fill="'+ring+'" stroke="'+c2+'" stroke-width="2.5" stroke-linejoin="round"/>';
     return s+'</svg>';
   };
 })();
@@ -13117,12 +13118,12 @@ html,body{overscroll-behavior-y:contain !important}
 <script>
 (function(){var C=["#5f8bff,#3b5bdb","#3fc1d1,#1b8fa3","#37c27a,#1c8f55","#f0b83a,#c88a10","#f58b3a,#d1560f","#ef5170,#c4274a","#d44be0,#9a24ae","#8f63ff,#5a34d1","#4a8bff,#8f4bff","#ffd35a,#ff8a1f"];
 if(!document.getElementById("gpill-css")){var s=document.createElement("style");s.id="gpill-css";s.textContent=".gpill{display:inline-block;border-radius:12px;padding:1px 7px 1px 2px;margin-right:5px;font-size:11px;font-weight:800;color:#fff;line-height:17px;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffffff44}";document.head.appendChild(s);}
-LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:'+LS.BADGE_COLORS[i][1]+'">'+LS.gbadge(i,20)+' '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
+LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:'+LS.BADGE_COLORS[i][1]+'">'+LS.gbadge(i,22)+' '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
 </script>
 <script>
 (function(){var C=["#5f8bff,#3b5bdb","#3fc1d1,#1b8fa3","#37c27a,#1c8f55","#f0b83a,#c88a10","#f58b3a,#d1560f","#ef5170,#c4274a","#d44be0,#9a24ae","#8f63ff,#5a34d1","#4a8bff,#8f4bff","#ffd35a,#ff8a1f"];
 if(!document.getElementById("gpill-css")){var s=document.createElement("style");s.id="gpill-css";s.textContent=".gpill{display:inline-block;border-radius:12px;padding:1px 7px 1px 2px;margin-right:5px;font-size:11px;font-weight:800;color:#fff;line-height:17px;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffffff44}";document.head.appendChild(s);}
-LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:'+LS.BADGE_COLORS[i][1]+'">'+LS.gbadge(i,20)+' '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
+LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)return;LS.gifterXpOf(uid).then(function(xp){var g=LS.gifterLevel(xp);var b=el.querySelector("b");if(!b||b.__gb)return;b.__gb=1;var i=g.lv<10?0:Math.min(9,Math.floor(g.lv/10));b.insertAdjacentHTML("afterbegin",'<span class="gpill" style="background:'+LS.BADGE_COLORS[i][1]+'">'+LS.gbadge(i,22)+' '+g.lv+'</span>');}).catch(function(){});}catch(e){}};})();
 </script>
 <script>
 /* Guardian + Enigma */
