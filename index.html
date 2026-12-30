@@ -20748,7 +20748,12 @@ setInterval(async function(){
 <style id="tt-game1">
 #gmPick,#gmPlay{position:fixed;inset:0;font-family:system-ui,sans-serif;color:#fff}
 #gmPick{z-index:9500;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
-#gmPick .sh{width:100%;background:#17171d;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+#gmPick h4{margin:14px 0 0;font:700 13px system-ui,sans-serif;opacity:.7}
+#gmPick .row{display:flex;gap:8px;align-items:center;margin-top:8px;background:#26262f;border-radius:14px;padding:8px 10px}
+#gmPick .row i{font-size:26px}#gmPick .row span{flex:1;min-width:0;font:700 14px system-ui,sans-serif}
+#gmPick .row a,#gmPick .row button{display:block;width:auto;margin:0;border-radius:99px;padding:8px 12px;font:700 13px system-ui,sans-serif;text-decoration:none;color:#fff;background:#3a3a46;white-space:nowrap}
+#gmPick .row button{background:#fe2c55}
+#gmPick .sh{max-height:82vh;overflow-y:auto;box-sizing:border-box;width:100%;background:#17171d;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 #gmPick b{display:block;font-size:17px;margin-bottom:8px}
 #gmPick button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:14px;background:#26262f;color:#fff;padding:12px 14px;margin-top:8px;font:700 15px system-ui,sans-serif}
 #gmPick i{font-style:normal;font-size:30px}#gmPick small{display:block;font-weight:400;opacity:.7}
@@ -20821,18 +20826,23 @@ function openPlay(){if(document.getElementById("gmPlay")||!G)return;
   v.addEventListener("pointermove",function(e){var p=pt(e);G.move(p[0],p[1])});
   (function paint(){if(!o.isConnected)return;c.drawImage(cv,0,0);requestAnimationFrame(paint)})()}
 /* game picker */
-var pass=false;
+var viaPick=false;
+var APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var STORE=[["\uD83E\uDE82","PUBG Mobile","com.tencent.ig","1330123889"],["\uD83D\uDD25","Free Fire","com.dts.freefireth","1300146617"],["\u26BD","eFootball","jp.konami.pesam","1117270703"],["\uD83C\uDFAF","Call of Duty Mobile","com.activision.callofduty.shooter","1287282214"],["\u2694\uFE0F","Mobile Legends","com.mobile.legends","1160056295"],["\uD83D\uDCA5","Brawl Stars","com.supercell.brawlstars","1229016807"],["\uD83E\uDDF1","Roblox","com.roblox.client","431946152"],["\uD83D\uDEF9","Subway Surfers","com.kiloo.subwaysurf","512939461"]];
+function storeRows(){return STORE.map(function(g){var u=APPLE?"https://apps.apple.com/app/id"+g[3]:"https://play.google.com/store/apps/details?id="+g[2];
+  return '<div class="row"><i>'+g[0]+'</i><span>'+g[1]+'</span><a href="'+u+'" target="_blank" rel="noopener">\u2B07 Download</a><button type="button" data-g="other">Go LIVE</button></div>'}).join("")}
 function picker(btn){
   var o=document.createElement("div");o.id="gmPick";
-  o.innerHTML='<div class="sh"><b>\uD83D\uDCF1 Mobile gaming: pick a game</b>'
+  o.innerHTML='<div class="sh"><b>\uD83D\uDCF1 Mobile gaming: pick a game</b><h4>MingleDeck games (play right here)</h4>'
    +'<button type="button" data-g="hearts"><i>\uD83D\uDC96</i><span>Heart Catcher<small>Catch hearts and stars, avoid bombs</small></span></button>'
    +'<button type="button" data-g="match"><i>\uD83C\uDCCF</i><span>Deck Match<small>Find all the pairs</small></span></button>'
+   +'<h4>Phone games (download, then stream with the free PRISM app)</h4>'+storeRows()
    +'<button type="button" data-g="other"><i>\uD83D\uDCF2</i><span>Another game on my phone<small>Cast it with the free PRISM app</small></span></button></div>';
   document.body.appendChild(o);
   o.addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(!b){if(e.target===o)o.remove();return}
-    var k=b.dataset.g;window.LSgame.pick=k;if(k!=="other")make(k);o.remove();pass=true;btn.click();pass=false})}
+    var k=b.dataset.g;window.LSgame.pick=k;if(k!=="other")make(k);o.remove();viaPick=true;btn.click();viaPick=false})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('#srcBox [data-src="game"]');
-  if(!b||pass||document.querySelector(".preview.pin"))return;e.stopPropagation();e.preventDefault();picker(b)},true);
+  if(!b||viaPick||document.querySelector(".preview.pin"))return;e.stopPropagation();e.preventDefault();picker(b)},true);
 var wasLive=false;
 setInterval(function(){
   var live=!!document.querySelector(".preview.pin"),setup=document.documentElement.classList.contains("gl-setup");
