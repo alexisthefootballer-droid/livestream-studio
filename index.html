@@ -14994,7 +14994,7 @@ var TABS=[["overview","Overview"],["reports","Reports"],["live","Live now"],["us
 async function openAdmin(){
  if(ov)return;
  if(!(await checkAdmin())){toast("Admins only");return}
- ov=document.createElement("div");ov.className="ad-ov";
+ try{var mr=await R("admin_my_role");var mi=TABS.findIndex(function(t){return t[0]==="money"});if((mr==="owner"||mr==="admin")){if(mi<0)TABS.splice(1,0,["money","Money"])}else if(mi>=0)TABS.splice(mi,1)}catch(e){}ov=document.createElement("div");ov.className="ad-ov";
  ov.innerHTML='<div class="ad-top"><button id="adBk" aria-label="Back">←</button><div>Admin dashboard</div></div><div class="ad-tabs" id="adTabs"></div><div class="ad-bd" id="adBd"></div>';
  document.body.appendChild(ov);
  ov.querySelector("#adBk").onclick=closeAdmin;
@@ -15007,8 +15007,42 @@ async function draw(){
  if(!ov)return;tabsDraw();var bd=ov.querySelector("#adBd");bd.innerHTML='<div class="ad-empty">Loading…</div>';
  try{
   if(tab==="overview")await vOverview(bd);else if(tab==="reports")await vReports(bd);else if(tab==="live")await vLive(bd);
-  else if(tab==="users")await vUsers(bd,"");else if(tab==="support")await vSupport(bd);else if(tab==="appeals")await vAppeals(bd);else await vLog(bd)
+  else if(tab==="users")await vUsers(bd,"");else if(tab==="support")await vSupport(bd);else if(tab==="appeals")await vAppeals(bd);else if(tab==="money")await vMoney(bd);else await vLog(bd)
  }catch(e){bd.innerHTML='<div class="ad-empty">Could not load. '+esc(e&&e.message||"")+'</div>'}}
+var mnDays=30;
+async function vMoney(bd){
+  var d=await R("admin_money",{p_days:mnDays}),w=await R("admin_list_withdrawals");
+  if(tab!=="money")return;
+  var E2=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var dt=function(t){return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"2-digit"})};
+  var st=function(a){return'<div class="ad-grid">'+a.map(function(x){return'<div class="ad-st"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join("")+'</div>'};
+  var H=function(t){return'<b class="ad-t" style="display:block;margin:18px 0 8px">'+t+'</b>'};
+  var btn="border:0;border-radius:18px;padding:9px 14px;font-weight:700;color:#fff;margin:6px 6px 0 0;";
+  var box=document.createElement("div");
+  box.innerHTML='<div style="display:flex;gap:8px;margin-bottom:12px">'+[[7,"7 days"],[30,"30 days"],[0,"All time"]].map(function(x){return'<button type="button" data-mn="days" data-v="'+x[0]+'" style="'+btn+'margin:0;background:'+(mnDays===x[0]?"#fe2c55":"#2c2c31")+'">'+x[1]+'</button>'}).join("")+'</div>'
+  +H("Revenue (USD)")+st([["Total sales",usd0(d.sales)],["Your share",usd0(d.yours)],["Coin sales",usd0(d.coins)],["Shop sales",usd0(d.shop)],["Collab payments",usd0(d.collab)],["Paid orders",nf(d.paid_count)]])
+  +'<p class="ad-p">Figures are before PayPal fees.</p>'
+  +H("Withdrawals")+st([["Waiting",nf(d.pending_count)+" · "+usd(d.pending_micro)],["Paid out",usd(d.paid_out_micro)],["Creator balances",usd(d.owed_micro)]])
+  +'<div class="mnmsg" style="color:#ffc93c;font-size:14px;margin:8px 0"></div>'
+  +((w&&w.length)?w.map(function(x){return'<div class="ad-card" style="margin-bottom:8px"><b>'+usd(x.amount_micro)+' · @'+E2(x.username||"?")+'</b><p class="ad-p">PayPal: '+E2(x.paypal_email)+'<br>'+dt(x.created_at)+' · '+E2(x.status)+(x.note?" · "+E2(x.note):"")+'</p>'+(x.status==="pending"?'<button type="button" data-mn="paid" data-id="'+x.id+'" style="'+btn+'background:#19a974">I paid it</button><button type="button" data-mn="rej" data-id="'+x.id+'" style="'+btn+'background:#555">Reject</button>':'')+'</div>'}).join(""):'<div class="ad-empty">No withdrawal requests yet.</div>')
+  +H("Payments")+((d.tx&&d.tx.length)?d.tx.slice(0,50).map(function(t){return'<div class="ad-card" style="margin-bottom:8px"><b>'+usd0(t.amount)+' · '+E2(t.kind)+'</b><p class="ad-p">@'+E2(t.who)+' · '+E2(t.what)+'<br>'+dt(t.at)+' · '+E2(t.status)+'</p></div>'}).join(""):'<div class="ad-empty">No payments in this period.</div>')
+  +((d.tx&&d.tx.length)?'<button type="button" data-mn="csv" style="'+btn+'background:#2b8cff">Download report (CSV)</button>':'');
+  bd.innerHTML="";bd.appendChild(box);
+  box.addEventListener("click",async function(e){
+    var b=e.target.closest("[data-mn]");if(!b)return;var k=b.dataset.mn;
+    if(k==="days"){mnDays=+b.dataset.v;draw();return}
+    if(k==="csv"){
+      var q=function(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+      var rows=[["Date","Type","User","Item","Amount USD","Your share USD","Status","Reference"]].concat(d.tx.map(function(t){return[new Date(t.at).toISOString(),t.kind,t.who,t.what,t.amount,t.yours,t.status,t.ref]}));
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(function(r){return r.map(q).join(",")}).join("\r\n")],{type:"text/csv"}));a.download="mingledeck-payments.csv";document.body.appendChild(a);a.click();a.remove();return;
+    }
+    if(k==="paid"&&!confirm("Only tap this after you have sent the money in PayPal. Continue?"))return;
+    var note=null;if(k==="rej"){note=prompt("Reason (the streamer will see it):","");if(note===null)return}
+    b.disabled=true;
+    try{await R("admin_mark_withdrawal",{p_id:+b.dataset.id,p_status:k==="paid"?"paid":"rejected",p_note:note});draw()}
+    catch(x){b.disabled=false;box.querySelector(".mnmsg").textContent="Could not update. Try again."}
+  });
+}
 async function vOverview(bd){
  var o=await R("admin_overview");cfg=o.cfg||{};var ai=cfg.mode==="ai";var st=null;try{st=await E({action:"status"})}catch(e){}
  bd.innerHTML='<div class="ad-card"><b class="ad-t">Moderation mode</b>'
