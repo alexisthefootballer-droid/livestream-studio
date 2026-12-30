@@ -20859,5 +20859,30 @@ setInterval(function(){
 },400);
 })();
 </script>
+<style id="tt-sdl1">
+#sdlCard{position:fixed;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top));z-index:61;background:rgba(20,20,28,.94);border-radius:16px;padding:8px 10px;color:#fff;font:13px/1.4 system-ui,sans-serif;text-align:center}
+#sdlCard b{display:block;font-size:14px}
+#sdlCard div{display:flex;gap:8px;margin-top:6px}
+#sdlCard a,#sdlCard button{flex:1;border:0;border-radius:99px;padding:8px;font:700 13px system-ui,sans-serif;color:#fff;text-decoration:none;background:#3a3a46}
+#sdlCard a{background:#fe2c55}
+</style>
+<script id="tt-sdl1js">
+/* LIVE Studio: download link for the free computer software, shown before going LIVE. */
+(function(){
+var URL_DL="https://obsproject.com/download";
+setInterval(function(){
+  var on=document.documentElement.classList.contains("gl-setup")&&!document.querySelector(".preview.pin")&&!!document.querySelector('#srcBox [data-src="studio"].on');
+  var c=document.getElementById("sdlCard");
+  if(!on){if(c)c.remove();return}
+  if(c)return;
+  c=document.createElement("div");c.id="sdlCard";
+  c.innerHTML='<b>\uD83D\uDDA5 Free LIVE Studio for your PC (OBS)</b><div><a href="'+URL_DL+'" target="_blank" rel="noopener">\u2B07 Download</a><button type="button">\uD83D\uDD17 Get link</button></div>';
+  c.querySelector("button").onclick=function(){var b=this;
+    if(navigator.share){navigator.share({title:"OBS Studio download",url:URL_DL}).catch(function(){});return}
+    navigator.clipboard.writeText(URL_DL).then(function(){b.textContent="Link copied"},function(){b.textContent=URL_DL})};
+  document.body.appendChild(c);
+},400);
+})();
+</script>
 </body>
 </html>
