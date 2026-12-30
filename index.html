@@ -20165,7 +20165,7 @@ html .preview.pin[data-battle] #stage{position:absolute !important;inset:auto !i
 html .preview.pin[data-battle] #stage video,html .preview.pin[data-battle] #stage canvas{width:100% !important;height:100% !important;object-fit:cover}
 html .room[data-battle] > .stagebox{position:absolute !important;left:0 !important;right:auto !important;bottom:auto !important;top:var(--pt) !important;width:50% !important;height:var(--ph) !important;overflow:hidden}
 html .room[data-battle] > .stagebox video,html .room[data-battle] > .stagebox canvas{width:100% !important;height:100% !important;object-fit:cover}
-.room[data-battle] > .chat{max-height:calc(100% - var(--pt) - var(--ph) - 160px) !important}
+.room[data-battle] > .chat{max-height:calc(100% - var(--pt) - var(--ph) - 190px) !important}
 .preview[data-battle] #hostfeed{max-height:calc(100% - var(--pt) - var(--ph) - 150px) !important}
 .bt-ui{position:absolute;inset:0;pointer-events:none;z-index:8;color:#fff;font-family:system-ui}
 .bt-opp{position:absolute;right:0;top:var(--pt);width:50%;height:var(--ph);background:#111;overflow:hidden;border-left:2px solid #fff;box-sizing:border-box}
@@ -20179,13 +20179,17 @@ html .room[data-battle] > .stagebox video,html .room[data-battle] > .stagebox ca
 .bt-n.a{left:6px}.bt-n.b{right:6px}
 .bt-res{position:absolute;top:calc(var(--pt) + var(--ph) * .42);width:50%;text-align:center;font:900 30px system-ui;text-shadow:0 2px 10px #000}
 .bt-res.a{left:0}.bt-res.b{right:0}
-.bt-end{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pt) + var(--ph) + 8px);pointer-events:auto;background:#000a;color:#fff;border:1px solid #fff6;border-radius:999px;padding:7px 16px;font:700 13px system-ui}
+.bt-end{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pt) + var(--ph) + 52px);pointer-events:auto;background:#000a;color:#fff;border:1px solid #fff6;border-radius:999px;padding:7px 16px;font:700 13px system-ui}
 .bt-x2{position:absolute;top:calc(var(--pt) + 34px);width:50%;display:flex;justify-content:center;align-items:center;gap:4px;font:900 15px system-ui;text-shadow:0 1px 4px #000}
 .bt-x2.a{left:0}.bt-x2.b{right:0}
 .bt-x2 svg{width:34px;height:34px}
-.bt-glove{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pt) + var(--ph) + 8px);pointer-events:auto;display:flex;align-items:center;gap:8px;background:#0b1f4d;color:#fff;border:2px solid #ffd54a;border-radius:999px;padding:4px 16px 4px 5px;font:800 13px system-ui;white-space:nowrap}
+.bt-glove{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pt) + var(--ph) + 52px);pointer-events:auto;display:flex;align-items:center;gap:8px;background:#0b1f4d;color:#fff;border:2px solid #ffd54a;border-radius:999px;padding:4px 16px 4px 5px;font:800 13px system-ui;white-space:nowrap}
 .bt-glove svg{width:36px;height:36px;flex:none}
 .bt-glove:disabled{opacity:.55}
+.bt-task{position:absolute;left:8px;right:8px;top:calc(var(--pt) + var(--ph) + 6px);height:40px;display:none;align-items:center;justify-content:center;gap:6px;background:linear-gradient(90deg,#0b1f4d,#3b1d8f);border:2px solid #ffd54a;border-radius:12px;font:800 13px system-ui;white-space:nowrap;overflow:hidden;pointer-events:auto}
+.bt-task.on{background:linear-gradient(90deg,#b45309,#e11d48)}
+.bt-mx{position:absolute;top:calc(var(--pt) + 72px);width:50%;text-align:center;font:900 22px system-ui;color:#ffd54a;text-shadow:0 1px 6px #000}
+.bt-mx.a{left:0}.bt-mx.b{right:0}
 .bt-ov{position:fixed;inset:0;z-index:100003;background:#0008;display:flex;align-items:flex-end}
 .bt-sh{width:100%;max-height:70%;overflow:auto;background:#17171c;color:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
 .bt-sh h4{margin:0 0 12px;text-align:center;font-size:18px}
@@ -20204,7 +20208,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
 (function(){
   if(!window.LS)return;
   var GLOVE='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b1f4d" stroke="#ffd54a" stroke-width="3"/><path d="M19 27c0-8 6-13 14-13s14 5 14 13v7c0 4-2 7-5 9H23c-3-2-4-5-4-8z" fill="#19c9b7"/><path d="M19 29c-5-2-9 1-8 6 1 4 5 7 11 7z" fill="#12a597"/><rect x="22" y="44" width="21" height="9" rx="3" fill="#fff"/><path d="M27 23c3-3 9-3 12 0" stroke="#d7fffa" stroke-width="3" fill="none" stroke-linecap="round"/><text x="33" y="39" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="900" fill="#0b1f4d">×5</text></svg>';
-  var boostEnd=[0,0],mine=0,glove=null,using=false;
+  var boostEnd=[0,0],mine=0,glove=null,using=false,bonus=null,openEnd=0,bonusEnd=[0,0],told=0;
   var board=null,off=0,sid=null,ui=null,opp=null,oppKey="",invite=0,asked=null,busy=false,popId=0;
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function fmt(v){return v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(v);}
@@ -20265,8 +20269,10 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     if(!ui||ui.parentNode!==el){
       if(ui)ui.remove();
       ui=document.createElement("div");ui.className="bt-ui";
-      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div><div class="bt-x2 a"></div><div class="bt-x2 b"></div>'+(b.host?'<button type="button" class="bt-end">End battle</button>':'<button type="button" class="bt-glove">'+GLOVE+'<span></span></button>');
+      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div><div class="bt-x2 a"></div><div class="bt-x2 b"></div><div class="bt-mx a"></div><div class="bt-mx b"></div><div class="bt-task"></div>'+(b.host?'<button type="button" class="bt-end">End battle</button>':'<button type="button" class="bt-glove">'+GLOVE+'<span></span></button>');
       el.appendChild(ui);
+      var task=ui.querySelector(".bt-task");
+      task.onclick=function(e){e.stopPropagation();var gb=document.getElementById("giftBtn");if(!b.host&&gb)gb.click();};
       var gl=ui.querySelector(".bt-glove");
       if(gl)gl.onclick=async function(e){
         e.stopPropagation();
@@ -20301,6 +20307,13 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       if(!x.firstChild)x.innerHTML=GLOVE+"<span></span>";
       x.lastChild.textContent="🥊 "+s+"s";
     });
+    var tk=ui.querySelector(".bt-task"),mult=bonus&&bonus.mult;
+    var left=function(t){return Math.max(0,Math.ceil((t-Date.now())/1000));};
+    [".bt-mx.a",".bt-mx.b"].forEach(function(q,i){var s=left(bonusEnd[i]),t=running&&mult&&s?"⚡×"+mult+" "+s+"s":"";var x=ui.querySelector(q);if(x.textContent!==t)x.textContent=t;});
+    var on=left(bonusEnd[0]),open=left(openEnd),have=me.bonus_have||0;
+    var line=!running||!mult?"":on?"⚡ ×"+mult+" is ON · "+on+"s · gifts count "+mult+" times":open&&have<bonus.qty?"⚡ Get ×"+mult+": send "+bonus.qty+" "+bonus.gift+" · "+have+"/"+bonus.qty+" · "+open+"s":"";
+    tk.style.display=line?"flex":"none";tk.classList.toggle("on",!!on);if(tk.textContent!==line)tk.textContent=line;
+    if(running&&mult&&open&&told!==board.id){told=board.id;say("⚡ ×"+mult+" bonus! "+(b.host?"Ask your viewers to send ":"Send ")+bonus.qty+" "+bonus.gift+" in the first minute.");}
     var gb=ui.querySelector(".bt-glove");
     if(gb){
       var g=glove||{},ml=Math.max(0,Math.ceil((mine-Date.now())/1000));
@@ -20359,7 +20372,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     busy=true;
     try{
       var r=await LS.sb.rpc("battle_board",{p_stream:id});
-      if(!r.error&&id===sid){board=r.data||null;if(board){off=new Date(board.now).getTime()-Date.now();boostEnd=(board.sides||[]).map(function(x){return x.boost?Date.now()+x.boost*1000:0;});glove=board.glove||null;mine=glove&&glove.left?Date.now()+glove.left*1000:0;}}
+      if(!r.error&&id===sid){board=r.data||null;if(board){off=new Date(board.now).getTime()-Date.now();boostEnd=(board.sides||[]).map(function(x){return x.boost?Date.now()+x.boost*1000:0;});glove=board.glove||null;bonus=board.bonus||null;openEnd=bonus&&bonus.open?Date.now()+bonus.open*1000:0;bonusEnd=(board.sides||[]).map(function(x){return x.bonus_left?Date.now()+x.bonus_left*1000:0;});mine=glove&&glove.left?Date.now()+glove.left*1000:0;}}
       var running=board&&board.status==="running";
       if(b.host&&!running){
         if(asked){
