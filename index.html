@@ -18885,7 +18885,7 @@ setInterval(hook,500);
 <script id="tt-src1js">
 (function(){
 var md=navigator.mediaDevices;if(!md||!md.getUserMedia)return;
-var orig=md.getUserMedia.bind(md);
+var orig=md.getUserMedia.bind(md);window.LSrawGUM=orig;
 var mode="camera",canScreen=!!md.getDisplayMedia;
 function SB(){return window.LS&&window.LS.sb}
 function blackStream(wantAudio){
@@ -20879,7 +20879,7 @@ setInterval(function(){
 (function(){
 var URL_DL="https://obsproject.com/download";
 setInterval(function(){
-  var on=document.documentElement.classList.contains("gl-setup")&&!document.querySelector(".preview.pin")&&!!document.querySelector('#srcBox [data-src="studio"].on');
+  var on=innerWidth>=900&&document.documentElement.classList.contains("gl-setup")&&!document.querySelector(".preview.pin")&&!!document.querySelector('#srcBox [data-src="studio"].on');
   var c=document.getElementById("sdlCard");
   if(!on){if(c)c.remove();return}
   if(c)return;
@@ -20934,7 +20934,7 @@ function loop(){var w;try{w=new Worker(URL.createObjectURL(new Blob(["setInterva
 function tick(){draw();if(dock){var p=dock.querySelector("canvas");if(p)p.getContext("2d").drawImage(cv,0,0,p.width,p.height)}}
 async function getMic(){if(mic)return;var get=orig||md.getUserMedia.bind(md);
   try{mic=await get({audio:{echoCancellation:true,noiseSuppression:true}});audio();micSrc=ac.createMediaStreamSource(mic);if(micOn)micSrc.connect(mix)}catch(e){msg="Allow the microphone to be heard."}}
-function drop(o){if(!o)return;o.s.getTracks().forEach(function(t){t.stop()});if(o.a)try{o.a.disconnect()}catch(e){}}
+function drop(o){if(!o)return;if(o.close)o.close();o.s.getTracks().forEach(function(t){t.stop()});if(o.a)try{o.a.disconnect()}catch(e){}}
 async function toggleScreen(){
   if(screen){drop(screen);screen=null;paint();return}
   try{var s=await md.getDisplayMedia({video:{frameRate:30},audio:true});var o={s:s,v:vid(s),a:null};
@@ -20945,13 +20945,13 @@ async function toggleCam(){
   if(cam){drop(cam);cam=null;paint();return}
   try{var get=orig||md.getUserMedia.bind(md),s=await get({video:{width:{ideal:1280},height:{ideal:720}}});cam={s:s,v:vid(s)};msg=""}catch(e){msg="Could not open the camera."}paint()}
 function toggleMic(){micOn=!micOn;if(micSrc){try{if(micOn)micSrc.connect(mix);else micSrc.disconnect()}catch(e){}}if(micOn)getMic();paint()}
-window.LSdesk={on:true,canvas:cv,get state(){return{screen:!!screen,cam:!!cam,mic:micOn,layout:layout}},
+window.LSdesk={on:true,canvas:cv,setCam:function(st,close){drop(cam);cam={s:st,v:vid(st),close:close};msg="Phone camera connected.";paint()},get state(){return{screen:!!screen,cam:!!cam,mic:micOn,layout:layout}},
   stream:async function(wantAudio,o){orig=o;var out=cv.captureStream(30),vt=out.getVideoTracks()[0];vt.__stu=true;
     if(wantAudio){audio();if(micOn)await getMic();var d=ac.createMediaStreamDestination();mix.connect(d);var at=d.stream.getAudioTracks()[0],stopA=at.stop.bind(at);at.stop=function(){try{mix.disconnect(d)}catch(e){}stopA()};out.addTrack(at)}
     return out}};
 function btn(k,label,on){return '<button type="button" data-k="'+k+'"'+(on?' class="on"':'')+'>'+label+'</button>'}
 function paint(){if(!dock)return;
-  dock.querySelector(".g").innerHTML=btn("screen",screen?"\uD83D\uDDA5 Stop screen":"\uD83D\uDDA5 Add screen / game",!!screen)+btn("cam",cam?"\uD83D\uDCF7 Camera on":"\uD83D\uDCF7 Add camera",!!cam)+btn("mic",micOn?"\uD83C\uDFA4 Mic on":"\uD83D\uDD07 Mic off",micOn)+(installEv?btn("install","\u2B07 Install on this PC"):"");
+  dock.querySelector(".g").innerHTML=btn("screen",screen?"\uD83D\uDDA5 Stop screen":"\uD83D\uDDA5 Add screen / game",!!screen)+btn("cam",cam?"\uD83D\uDCF7 Camera on":"\uD83D\uDCF7 Add camera",!!cam)+(window.MDphone?btn("phone",window.MDphone.code?"\uD83D\uDCF1 Code: "+window.MDphone.code:"\uD83D\uDCF1 Use phone camera",!!window.MDphone.code):"")+btn("mic",micOn?"\uD83C\uDFA4 Mic on":"\uD83D\uDD07 Mic off",micOn)+(installEv?btn("install","\u2B07 Install on this PC"):"");
   dock.querySelector(".l").innerHTML=btn("l:both","Screen + camera",layout==="both")+btn("l:screen","Screen only",layout==="screen")+btn("l:camera","Camera only",layout==="camera");
   dock.querySelector("p").textContent=msg||"Press Go LIVE on the right when you are ready. To send game sound, tick \u201CShare audio\u201D when you choose the screen."}
 function build(){
@@ -20960,7 +20960,7 @@ function build(){
   document.body.appendChild(dock);
   dock.querySelector("input").value=title;dock.querySelector("input").oninput=function(){title=this.value};
   dock.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;audio();
-    if(k==="screen")toggleScreen();else if(k==="cam")toggleCam();else if(k==="mic")toggleMic();
+    if(k==="screen")toggleScreen();else if(k==="cam")toggleCam();else if(k==="mic")toggleMic();else if(k==="phone"&&window.MDphone)window.MDphone.wait(paint);
     else if(k==="install"&&installEv){installEv.prompt();installEv=null;paint()}else if(k.indexOf("l:")===0){layout=k.slice(2);paint()}});
   paint()}
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEv=e;paint()});
@@ -21210,6 +21210,130 @@ function mount(o){
   });
 }
 new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.id==="gmPick")mount(n)})})}).observe(document.body,{childList:true});
+})();
+</script>
+<style id="tt-stab1">
+#stPanel,#stSheet{position:fixed;left:0;right:0;color:#fff;font-family:system-ui,sans-serif;box-sizing:border-box}
+#stPanel{top:calc(68px + env(safe-area-inset-top));z-index:62;background:#0b0b12;display:flex;flex-direction:column;padding:0 16px 8px;overflow-y:auto}
+#stPanel h3{margin:6px 0 10px;font-size:18px}
+#stPanel .rw{display:flex;gap:12px;align-items:center;width:100%;border:0;background:#1c1c26;color:#fff;font:700 15px system-ui,sans-serif;padding:14px;margin-top:8px;border-radius:14px;text-align:left}
+#stPanel .stsp{flex:1;min-height:14px}
+#stPanel .cam{align-self:center;border:0;background:none;color:#fff;font:700 13px system-ui,sans-serif;margin-bottom:14px}
+#stPanel .cam i{display:block;font-style:normal;font-size:30px;margin-bottom:4px}
+#stPanel .mon{flex:none;border:0;border-radius:99px;background:#fe2c55;color:#fff;font:800 18px system-ui,sans-serif;padding:16px}
+#stPanel .obs{flex:none;border:0;background:none;color:#b9b9c2;font:13px system-ui,sans-serif;padding:12px;text-decoration:underline}
+#stSheet{top:0;bottom:0;z-index:9600;background:#0b0b12;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
+#stSheet header{display:flex;justify-content:space-between;align-items:center}#stSheet header b{font-size:18px}
+#stSheet header button{border:0;background:none;color:#fff;font-size:24px;padding:6px}
+#stSheet .bd{flex:1;min-height:0;overflow-y:auto;font-size:15px;line-height:1.5}
+#stSheet a{color:#6fd3ff}#stSheet li{margin:6px 0}
+#stSheet input{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#1c1c26;color:#fff;font:700 24px system-ui,sans-serif;text-align:center;letter-spacing:6px;padding:12px}
+#stSheet .big{width:100%;border:0;border-radius:99px;background:#fe2c55;color:#fff;font:800 16px system-ui,sans-serif;padding:14px;margin-top:10px}
+#stSheet video{width:100%;max-height:52vh;background:#000;border-radius:14px;margin-top:10px}
+#stSheet .stats{display:flex;gap:8px;margin:10px 0}#stSheet .stats div{flex:1;background:#1c1c26;border-radius:12px;padding:8px;text-align:center;font-size:12px}#stSheet .stats b{display:block;font-size:20px}
+#stSheet .ln{margin:6px 0;word-break:break-word}#stSheet .ln b{color:#b9b9c2}
+</style>
+<script id="tt-stab1js">
+/* Phone LIVE Studio screen: learn more, download link, phone camera for the computer Studio, and Monitor LIVE. */
+(function(){
+var LS=window.LS;if(!LS)return;
+var URL_ST=location.origin+"/?studio=1#/golive",useObs=false;
+var ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sheet(title,onClose){
+  var o=document.createElement("div");o.id="stSheet";o.innerHTML='<header><b>'+title+'</b><button type="button" aria-label="Close">\u2715</button></header><div class="bd"></div>';
+  o.querySelector("header button").onclick=function(){o.remove();if(onClose)onClose()};
+  document.body.appendChild(o);return o.querySelector(".bd")}
+function chan(uid,code){return LS.sb.channel("studiocam-"+uid+"-"+code,{config:{broadcast:{self:false}}})}
+function send(ch,ev,p){ch.send({type:"broadcast",event:ev,payload:p||{}})}
+function gathered(pc){return new Promise(function(ok){if(pc.iceGatheringState==="complete")return ok();var t=setTimeout(ok,2500);pc.addEventListener("icegatheringstatechange",function(){if(pc.iceGatheringState==="complete"){clearTimeout(t);ok()}})})}
+/* computer side */
+var waitCh=null,pcx=null,lastId=null;
+window.MDphone={code:"",wait:function(repaint){
+  if(!LS.user||!window.RTCPeerConnection)return;
+  if(waitCh){stopWait();repaint();return}
+  var code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);this.code=code;
+  var ch=chan(LS.user.id,code);waitCh=ch;
+  ch.on("broadcast",{event:"offer"},async function(m){var p=m.payload||{};if(p.id===lastId)return;lastId=p.id;
+    if(pcx)pcx.close();var pc=pcx=new RTCPeerConnection(ICE);
+    pc.ontrack=function(e){if(window.LSdesk)window.LSdesk.setCam(e.streams[0],function(){send(ch,"bye");pc.close()})};
+    await pc.setRemoteDescription({type:"offer",sdp:p.sdp});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);
+    send(ch,"answer",{id:p.id,sdp:pc.localDescription.sdp})});
+  ch.subscribe();repaint()}};
+function stopWait(){if(waitCh){send(waitCh,"bye");LS.sb.removeChannel(waitCh);waitCh=null}if(pcx){pcx.close();pcx=null}window.MDphone.code=""}
+/* phone side */
+function shareCamera(){
+  var cam=null,pc=null,ch=null,timer=0,facing="user";
+  function end(){clearInterval(timer);if(ch){send(ch,"bye");LS.sb.removeChannel(ch);ch=null}if(pc){pc.close();pc=null}if(cam){cam.getTracks().forEach(function(t){t.stop()});cam=null}}
+  var bd=sheet("Share camera",end);
+  bd.innerHTML='<ol><li>On your computer, open MingleDeck LIVE Studio and sign in with <b>this same account</b>.</li><li>Press <b>Use phone camera</b> there.</li><li>Type the 6-digit code here.</li></ol><input inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Code"><button type="button" class="big" data-a="go">Connect</button><p data-a="st"></p><video playsinline muted autoplay hidden></video><button type="button" class="big" data-a="flip" hidden>\uD83D\uDD04 Flip camera</button>';
+  var st=bd.querySelector('[data-a="st"]'),v=bd.querySelector("video"),flip=bd.querySelector('[data-a="flip"]');
+  async function open(){var get=window.LSrawGUM||navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    var n=await get({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}});
+    if(cam)cam.getTracks().forEach(function(t){t.stop()});cam=n;v.srcObject=n;v.hidden=false;flip.hidden=false}
+  flip.onclick=async function(){facing=facing==="user"?"environment":"user";try{await open();var sn=pc&&pc.getSenders()[0];if(sn)await sn.replaceTrack(cam.getVideoTracks()[0])}catch(e){st.textContent="Could not switch the camera."}};
+  bd.querySelector('[data-a="go"]').onclick=async function(){
+    var code=bd.querySelector("input").value.replace(/\D/g,"");if(code.length!==6){st.textContent="Type the 6-digit code from your computer.";return}
+    if(!LS.user){st.textContent="Sign in first.";return}
+    end();
+    try{await open()}catch(e){st.textContent="Allow camera access, then try again.";return}
+    st.textContent="Connecting\u2026";
+    var me=pc=new RTCPeerConnection(ICE),id=String(Date.now());
+    me.addTrack(cam.getVideoTracks()[0],cam);
+    me.onconnectionstatechange=function(){if(me.connectionState==="connected"){clearInterval(timer);st.textContent="\u2705 Connected. Keep this screen open."}else if(me.connectionState==="failed"){clearInterval(timer);st.textContent="Could not connect. Put the phone and computer on the same Wi-Fi and try again."}};
+    await me.setLocalDescription(await me.createOffer());await gathered(me);
+    ch=chan(LS.user.id,code);
+    ch.on("broadcast",{event:"answer"},function(m){var p=m.payload||{};if(p.id===id&&me.signalingState==="have-local-offer")me.setRemoteDescription({type:"answer",sdp:p.sdp})});
+    ch.on("broadcast",{event:"bye"},function(){st.textContent="The computer stopped using your camera.";end()});
+    ch.subscribe(function(status){if(status!=="SUBSCRIBED")return;var n=0;function offer(){if(!ch||me.signalingState!=="have-local-offer")return clearInterval(timer);if(++n>8){clearInterval(timer);st.textContent="No answer from the computer. Check the code and try again.";return}send(ch,"offer",{id:id,sdp:me.localDescription.sdp})}offer();timer=setInterval(offer,2500)});
+  };
+}
+/* watch your own LIVE (chat, gifts, viewers) without joining the video, so the computer is not disconnected */
+function monitor(){
+  var timer=0,names={},busy=false;
+  var bd=sheet("Monitor LIVE",function(){clearInterval(timer)});
+  bd.innerHTML='<p>Checking your LIVE\u2026</p>';
+  async function load(){
+    if(busy||!bd.isConnected)return;busy=true;
+    try{
+      var r=await LS.sb.from("streams").select("id,title,viewer_count,peak_viewers,created_at").eq("host_id",LS.user.id).eq("is_live",true).gt("last_seen",new Date(Date.now()-60000).toISOString()).order("created_at",{ascending:false}).limit(1);
+      if(r.error)throw r.error;var row=r.data&&r.data[0];
+      if(!row){bd.innerHTML='<p>You are not live right now.</p><p>Start your LIVE on the computer. This screen updates by itself.</p>';return}
+      var m=await LS.sb.from("messages").select("id,user_id,body,kind,gift,to_user").eq("stream_id",row.id).order("id",{ascending:false}).limit(40);
+      if(m.error)throw m.error;var list=(m.data||[]).filter(function(x){return !x.to_user||x.to_user===LS.user.id}).reverse();
+      var need=list.map(function(x){return x.user_id}).filter(function(u,i,a){return u&&!names[u]&&a.indexOf(u)===i});
+      if(need.length){var p=await LS.sb.from("profiles").select("id,username,display_name").in("id",need);(p.data||[]).forEach(function(u){names[u.id]=u.display_name||u.username})}
+      var mins=Math.max(0,Math.floor((Date.now()-new Date(row.created_at))/60000));
+      var atEnd=bd.scrollHeight-bd.scrollTop-bd.clientHeight<60;
+      bd.innerHTML='<p>\uD83D\uDD34 <b>'+esc(row.title||"Your LIVE")+'</b></p><div class="stats"><div><b>'+(row.viewer_count||0)+'</b>watching</div><div><b>'+(row.peak_viewers||0)+'</b>most at once</div><div><b>'+mins+'</b>minutes</div></div>'
+        +(list.length?list.map(function(x){var who=esc(names[x.user_id]||"Viewer");return '<div class="ln"><b>'+who+'</b> '+(x.kind==="gift"?"\uD83C\uDF81 sent "+esc(x.gift||String(x.body||"").split("|")[0]):esc(x.body))+'</div>'}).join(""):"<p>No messages yet.</p>");
+      if(atEnd)bd.scrollTop=bd.scrollHeight;
+    }catch(e){bd.innerHTML='<p>Could not load your LIVE. Check your internet.</p>'}
+    finally{busy=false}
+  }
+  load();timer=setInterval(load,3000);
+}
+function getLink(b){
+  if(navigator.share){navigator.share({title:"MingleDeck LIVE Studio",text:"Open this on your computer",url:URL_ST}).catch(function(){});return}
+  navigator.clipboard.writeText(URL_ST).then(function(){b.lastChild.textContent="Link copied"},function(){b.lastChild.textContent=URL_ST})}
+function learn(){
+  sheet("About LIVE Studio").innerHTML='<p>Go live from your <b>computer</b> with your screen or game, camera and microphone.</p><ol><li>Tap <b>Get download link</b> and send it to your computer.</li><li>Open it in Chrome or Edge and sign in.</li><li>Add your screen or game, then press <b>Go LIVE</b>.</li><li>On your phone, use <b>Monitor LIVE</b> to read chat and gifts.</li></ol><p>You can also use free streaming software with your stream key:<br><a href="https://obsproject.com/download" target="_blank" rel="noopener">OBS Studio</a><br><a href="https://streamlabs.com/desktop-app" target="_blank" rel="noopener">Streamlabs Desktop</a></p>'}
+function panel(){
+  var d=document.createElement("div");d.id="stPanel";
+  d.innerHTML='<h3>MingleDeck LIVE Studio</h3><button type="button" class="rw" data-a="learn">\uD83D\uDD17 <span>Learn more</span></button><button type="button" class="rw" data-a="link">\u2B07 <span>Get download link</span></button><div class="stsp"></div><button type="button" class="cam" data-a="cam"><i>\uD83D\uDCF1</i>Share camera</button><button type="button" class="mon" data-a="mon">Monitor LIVE</button><button type="button" class="obs" data-a="obs">Go LIVE with OBS or Streamlabs</button>';
+  d.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+    if(a==="learn")learn();else if(a==="link")getLink(b);else if(a==="obs")useObs=true;
+    else if(!LS.user)location.hash="#/auth";else if(a==="cam")shareCamera();else monitor()});
+  document.body.appendChild(d);return d}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest('#srcBox [data-src="studio"]'))useObs=false},true);
+setInterval(function(){
+  var box=document.getElementById("srcBox");
+  var on=innerWidth<900&&document.documentElement.classList.contains("gl-setup")&&!document.querySelector(".preview.pin")&&!!box&&!!box.querySelector('[data-src="studio"].on')&&!useObs;
+  var d=document.getElementById("stPanel");
+  if(!on){if(d)d.remove();return}
+  if(!d)d=panel();
+  var bt=Math.max(0,innerHeight-box.getBoundingClientRect().top+4)+"px";if(d.style.bottom!==bt)d.style.bottom=bt;
+},300);
 })();
 </script>
 </body>
