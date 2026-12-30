@@ -21163,12 +21163,48 @@ function stop(){if(node){try{node.stop()}catch(e){}node.disconnect();node=null}}
 function clear(){stop();buf=null;dest=null;name="";paint()}
 function paint(){if(!ov)return;var n=ov.querySelector(".cm-sn"),x=ov.querySelector(".cm-sx");if(!n)return;n.textContent="\u266A "+(buf?name:"Add sound");x.hidden=!buf}
 function say(t){var m=ov&&ov.querySelector("#cmMsg");if(!m)return;m.textContent=t;setTimeout(function(){if(m.textContent===t)m.textContent=""},2800)}
+function ctx(){var AC=window.AudioContext||window.webkitAudioContext;if(!ac)ac=new AC();ac.resume();return ac}
+function decode(a){return new Promise(function(ok,no){ctx().decodeAudioData(a,ok,no)})}
+function use(b,n){stop();buf=b;name=n;say("");paint()}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fromFile(done){var i=document.createElement("input");i.type="file";i.accept="audio/*";i.style.display="none";document.body.appendChild(i);i.onchange=function(){var f=i.files&&i.files[0];i.remove();if(f)done(f)};i.click()}
+/* Sound list: MingleDeck's own sounds (uploaded by admins, free for everyone), or a file from the phone. */
 function pick(){
-  var AC=window.AudioContext||window.webkitAudioContext;if(!ac)ac=new AC();ac.resume();
-  var i=document.createElement("input");i.type="file";i.accept="audio/*";i.style.display="none";document.body.appendChild(i);
-  i.onchange=function(){var f=i.files&&i.files[0];i.remove();if(!f)return;say("Loading sound\u2026");
-    f.arrayBuffer().then(function(a){return new Promise(function(ok,no){ac.decodeAudioData(a,ok,no)})}).then(function(b){stop();buf=b;name=f.name.replace(/\.[a-z0-9]+$/i,"");say("");paint()}).catch(function(){say("That sound file can't be played. Try another one.")})};
-  i.click();
+  ctx();var LS=window.LS,sb=LS&&LS.sb,player=new Audio(),admin=false,list=[];
+  var o=document.createElement("div");o.id="sndSheet";
+  o.innerHTML='<div class="sh"><header><b>Sounds</b><button type="button" data-a="x" aria-label="Close">\u2715</button></header><h4>MingleDeck sounds (free)</h4><div data-l><p>Loading\u2026</p></div><button type="button" class="wide" data-a="phone">\uD83D\uDCF1 From my phone</button><div data-adm hidden><h4>Add a MingleDeck sound (admin)</h4><input maxlength="60" placeholder="Sound name"><button type="button" class="wide red" data-a="up">\u2B06 Choose file and upload</button></div><p data-msg></p></div>';
+  document.body.appendChild(o);
+  var L=o.querySelector("[data-l]"),msg=o.querySelector("[data-msg]");
+  function close(){player.pause();o.remove()}
+  function url(r){return sb.storage.from("sounds").getPublicUrl(r.path).data.publicUrl}
+  function draw(){L.innerHTML=list.length?list.map(function(r,i){return '<div class="row"><button type="button" data-a="play" data-i="'+i+'" aria-label="Listen">\u25B6</button><span>'+esc(r.title)+'<small>'+(+r.seconds||0)+' seconds</small></span><button type="button" class="use" data-a="use" data-i="'+i+'">Use</button>'+(admin?'<button type="button" data-a="del" data-i="'+i+'" aria-label="Delete">\uD83D\uDDD1</button>':'')+'</div>'}).join(""):'<p>No MingleDeck sounds yet.</p>'}
+  async function load(){
+    try{var r=await sb.from("sounds").select("id,title,path,seconds").order("created_at",{ascending:false}).limit(100);if(r.error)throw r.error;list=r.data||[];draw()}
+    catch(e){L.innerHTML='<p>Could not load the sounds. Check your internet.</p>'}
+    try{var a=await sb.rpc("is_admin");admin=a.data===true;if(admin){o.querySelector("[data-adm]").hidden=false;draw()}}catch(e){}
+  }
+  o.addEventListener("click",async function(e){
+    var b=e.target.closest("[data-a]");if(!b){if(e.target===o)close();return}
+    var k=b.dataset.a,r=list[b.dataset.i];
+    if(k==="x")close();
+    else if(k==="play"){var u=url(r);if(player.src===u&&!player.paused){player.pause();b.textContent="\u25B6";return}[].forEach.call(L.querySelectorAll('[data-a="play"]'),function(x){x.textContent="\u25B6"});player.src=u;player.play().catch(function(){});b.textContent="\u23F8"}
+    else if(k==="use"){msg.textContent="Loading sound\u2026";try{var f=await fetch(url(r));if(!f.ok)throw 0;use(await decode(await f.arrayBuffer()),r.title);close()}catch(x){msg.textContent="Could not load that sound."}}
+    else if(k==="phone")fromFile(async function(f){msg.textContent="Loading sound\u2026";try{use(await decode(await f.arrayBuffer()),f.name.replace(/\.[a-z0-9]+$/i,""));close()}catch(x){msg.textContent="That sound file can't be played. Try another one."}});
+    else if(k==="up")fromFile(async function(f){
+      if(f.size>5242880){msg.textContent="The file is too big. Use one under 5 MB.";return}
+      msg.textContent="Uploading\u2026";
+      try{var d=await decode(await f.arrayBuffer()),secs=Math.max(1,Math.round(d.duration));
+        if(secs>60){msg.textContent="The sound is too long. Use 60 seconds or less.";return}
+        var ext=(f.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,""),path=crypto.randomUUID()+"."+ext;
+        var up=await sb.storage.from("sounds").upload(path,f,{contentType:f.type||"audio/mpeg"});if(up.error)throw up.error;
+        var title=(o.querySelector("input").value.trim()||f.name.replace(/\.[a-z0-9]+$/i,"")).slice(0,60);
+        var ins=await sb.from("sounds").insert({title:title,path:path,seconds:secs});if(ins.error){await sb.storage.from("sounds").remove([path]);throw ins.error}
+        o.querySelector("input").value="";msg.textContent="Uploaded. Everyone can use it now.";load()}
+      catch(x){msg.textContent="Upload failed: "+String(x&&x.message||"this file can't be played").slice(0,120)}});
+    else if(k==="del"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Delete?";return}
+      var del=await sb.from("sounds").delete().eq("id",r.id);if(del.error){msg.textContent="Could not delete it.";return}await sb.storage.from("sounds").remove([r.path]);load()}
+  });
+  load();
 }
 window.CSND={
   stream:function(s){if(!buf)return s;ac.resume();dest=ac.createMediaStreamDestination();return new MediaStream(s.getVideoTracks().concat(dest.stream.getAudioTracks()))},
@@ -21355,5 +21391,14 @@ setInterval(function(){
 },300);
 })();
 </script>
+<style id="tt-sndsh1">#sndSheet{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;color:#fff;font-family:system-ui,sans-serif}
+#sndSheet .sh{width:100%;max-height:82vh;overflow-y:auto;box-sizing:border-box;background:#17171d;border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+#sndSheet header{display:flex;justify-content:space-between;align-items:center;font-size:18px}#sndSheet header button{border:0;background:none;color:#fff;font-size:22px;padding:6px}
+#sndSheet h4{margin:12px 0 4px;font-size:13px;opacity:.7}#sndSheet p{font-size:14px;opacity:.75}#sndSheet [hidden]{display:none}
+#sndSheet .row{display:flex;gap:10px;align-items:center;background:#26262f;border-radius:14px;padding:8px 10px;margin-top:8px}
+#sndSheet .row span{flex:1;min-width:0;font:700 14px system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sndSheet small{display:block;font-weight:400;opacity:.65}
+#sndSheet .row button{flex:none;border:0;border-radius:99px;background:#3a3a46;color:#fff;font:700 13px system-ui,sans-serif;padding:9px 12px}#sndSheet .row .use,#sndSheet .red{background:#fe2c55}
+#sndSheet .wide{width:100%;border:0;border-radius:99px;color:#fff;font:700 15px system-ui,sans-serif;padding:13px;margin-top:12px}#sndSheet .wide:not(.red){background:#3a3a46}
+#sndSheet input{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#26262f;color:#fff;font:400 16px system-ui,sans-serif;padding:12px}</style>
 </body>
 </html>
