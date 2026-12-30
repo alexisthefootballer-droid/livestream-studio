@@ -939,9 +939,14 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     /* gift zone: the lower part of the screen, under the boxes and above the buttons; the whole video is shown inside it */
     const bar = root.querySelector(":scope > .room-bottom") || document.getElementById("hostBar");
     let B = 104; if (bar && bar.offsetHeight) { const t = bar.getBoundingClientRect().top - root.getBoundingClientRect().top; if (t > H / 2) B = Math.round(H - t); }
-    let ZH = Math.round(Math.min(H - B, H * 0.42));
-    const pb = LS.partyBottom ? LS.partyBottom() : 0;
-    if (pb) ZH = Math.max(150, Math.min(ZH, Math.round(H - B - pb)));
+    /* gift videos fill everything below the boxes; a viewer's buttons stay on top of them */
+    if (root.classList.contains("room")) B = 0;
+    const rt = root.getBoundingClientRect().top;
+    let top = LS.partyBottom ? LS.partyBottom() : 0;
+    if (!top) document.querySelectorAll(".room-top, .room .chip[data-layout], .room .layout-pip .pane.cam, .guests .gslot, .preview.pin .layout-pip .pane.cam, #hostTop, #hostRank").forEach((e) => {
+      const q = e.getBoundingClientRect(); if (q.height && q.width && q.bottom - rt < H * 0.6) top = Math.max(top, q.bottom - rt); });
+    if (!top) top = H * 0.2;
+    const ZH = Math.max(150, Math.round(H - B - top - 6));
     const zone = document.createElement("div");
     zone.className = "gfx-zone";
     zone.style.cssText = `position:absolute;left:0;right:0;bottom:${B}px;height:${ZH}px;overflow:hidden`;
@@ -952,7 +957,9 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     const FADE = "linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent)";
     const TOPFADE = "linear-gradient(to bottom, transparent, #000 9%)";
     v.style.cssText = chroma ? "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"
-      : "position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%";
+      : "position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%";
+    /* fill the whole space (edges trimmed a little) unless that would cut away too much of the picture */
+    if (!chroma) v.addEventListener("loadedmetadata", () => { if (!v.videoWidth) return; const r = (v.videoWidth / v.videoHeight) / (W / ZH); if (Math.min(r, 1 / r) >= 0.55) v.style.objectFit = "cover"; });
     v.volume = who === "You" ? 1 : 0.5;
     v.muted = !(LS.audio && LS.audio.on);
     zone.appendChild(v);
@@ -13926,7 +13933,7 @@ html body .room .room-bottom.typing > #sendMsg{width:48px !important;min-width:4
 html body .room .room-bottom #sendMsg svg,html body .room .room-bottom #emoBtn svg,html body .room .room-bottom #hrtIns svg{overflow:visible !important;display:block;flex:none}
 html body .room .room-bottom #sendMsg svg{width:30px !important;height:30px !important}
 .gfx,.gfx *,.gfx-video,.gfx-video *{pointer-events:none !important}
-.gfx.gfx-video{z-index:7} .room.mv-gifting .chat,.room.mv-gifting .room-top{z-index:8}
+.gfx.gfx-video{z-index:7} .room.mv-gifting .chat,.room.mv-gifting .room-top,.room.mv-gifting .room-bottom{z-index:8}
 .tb-wrap{z-index:40 !important}
 </style>
 <script>
