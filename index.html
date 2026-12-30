@@ -13338,12 +13338,12 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
     const gs = document.getElementById("gifts"), ex = document.getElementById("tbBtn");
     const on = gs && LS.curLive && /#\/live\//.test(location.hash) && LS.curLive.hostId !== me();
     if (!on) { if (ex) ex.remove(); return; }
-    if (ex && ex.parentNode === gs) return;
+    if (ex && gs.contains(ex)) return;
     if (ex) ex.remove();
     css(); const b = document.createElement("button"); b.id = "tbBtn"; b.type = "button"; b.textContent = "📦 Treasure box ›";
     b.style.cssText = "flex:none;align-self:flex-start;background:linear-gradient(90deg,#ffd35a,#ff9d2e);color:#1b1204;border:0;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:800";
     b.addEventListener("click", (e) => { e.stopPropagation(); gs.classList.add("hidden"); openSheet(); });
-    const bal = document.getElementById("giftBal"); if (bal) bal.insertAdjacentElement("afterend", b); else gs.insertBefore(b, gs.firstChild);
+    var row=document.getElementById("giftExtra");if(!row||!gs.contains(row)){if(row)row.remove();row=document.createElement("div");row.id="giftExtra";row.style.cssText="flex:none;display:flex;flex-wrap:wrap;gap:8px";var bal=document.getElementById("giftBal");if(bal)bal.insertAdjacentElement("afterend",row);else gs.insertBefore(row,gs.firstChild)} row.insertBefore(b, row.firstChild);
   }, 900);
   setInterval(poll, 3000);
   setInterval(render, 1000);
@@ -16932,8 +16932,13 @@ var SEG=[1,2,3,5,10,20,50,1,2,3],rot=0,spinning=false,fab,left=null;
 function S(){return (window.LS&&window.LS.sb)||window.sb}
 function inLive(){return /^#\/live\/[0-9a-f-]{20,}/i.test(location.hash)}
 function mk(){
-  if(!fab){fab=document.createElement("button");fab.id="whFab";fab.type="button";fab.textContent="\uD83C\uDFA1";fab.setAttribute("aria-label","Lucky wheel");document.body.appendChild(fab);fab.onclick=open}
-  fab.classList.toggle("on",inLive());
+  var gs=document.getElementById("gifts"),b=document.getElementById("whFab");
+  if(!gs||!inLive()){if(b)b.remove();return}
+  if(b&&gs.contains(b))return;if(b)b.remove();
+  var row=document.getElementById("giftExtra");if(!row||!gs.contains(row)){if(row)row.remove();row=document.createElement("div");row.id="giftExtra";row.style.cssText="flex:none;display:flex;flex-wrap:wrap;gap:8px";var bal=document.getElementById("giftBal");if(bal)bal.insertAdjacentElement("afterend",row);else gs.insertBefore(row,gs.firstChild)}
+  b=document.createElement("button");b.id="whFab";b.type="button";b.textContent="\uD83C\uDFA1 Free wheel game \u203A";
+  b.style.cssText="all:unset;display:inline-block;box-sizing:border-box;cursor:pointer;background:linear-gradient(90deg,#ff7a1a,#fe2c55);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:800";
+  b.onclick=function(e){e.stopPropagation();gs.classList.add("hidden");open()};row.appendChild(b);
 }
 async function status(){try{var r=await S().rpc("wheel_status");var d=r&&r.data;return d&&d.ok?d.left:null}catch(e){return null}}
 async function open(){
