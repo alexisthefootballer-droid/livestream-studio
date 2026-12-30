@@ -19829,5 +19829,14 @@ html.gl-setup #gsRew{display:flex;position:fixed;right:14px;top:calc(env(safe-ar
   },300);
 })();
 </script>
+<script id="tt-pinpos">
+setInterval(function(){
+  var b=document.getElementById("shLiveHost"),n=document.querySelector("#hostTop .ht-l");
+  if(!b||!n)return;
+  var x=Math.min(n.getBoundingClientRect().right+6,window.innerWidth-118-b.offsetWidth);
+  b.style.setProperty("left",Math.max(8,x)+"px","important");
+  b.style.setProperty("transform","none","important");
+},500);
+</script>
 </body>
 </html>
