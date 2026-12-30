@@ -314,12 +314,12 @@
       if (f[3] !== group) { group = f[3]; h += '</div><div class="fx-h">' + group + '</div><div class="fx-g">'; }
       h += '<button type="button" data-fx="' + f[0] + '" class="' + (FX.k === f[0] ? "on" : "") + '"><i>' + f[2] + "</i>" + f[1] + "</button>";
     });
-    h += "</div>" + (live ? "" : '<button type="button" class="fx-more">\uD83C\uDF9E\uFE0F Layout, background, video and music</button>') + "</div>";
+    h += '</div><button type="button" class="fx-more">\uD83C\uDF9E\uFE0F Layout, background, video and music</button></div>';
     ov.innerHTML = h; document.body.appendChild(ov);
     if (FACEFX[FX.k]) { status(); loadFace(); }
     ov.addEventListener("click", function (e) {
       if (e.target === ov || e.target.closest(".bt-x")) { ov.remove(); return; }
-      if (e.target.closest(".fx-more")) { ov.remove(); var o = document.querySelector('#gsTools [data-k="fx"]'); if (o) { o.dataset.pass = "1"; o.click(); } return; }
+      if (e.target.closest(".fx-more")) { ov.remove(); var o = document.querySelector('#gsTools [data-k="fx"]'); if (o && !document.querySelector(".preview.pin")) { o.dataset.pass = "1"; o.click(); } else { var t = document.getElementById("hbTools"); if (t) t.click(); } return; }
       var c = e.target.closest("[data-fx]"); if (!c) return;
       FX.k = c.dataset.fx;
       [].forEach.call(ov.querySelectorAll("[data-fx]"), function (x) { x.classList.toggle("on", x === c); });
