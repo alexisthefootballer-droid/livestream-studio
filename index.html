@@ -2961,8 +2961,9 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       btn.dataset.busy = "1";
       note("Starting your live…");
       btn.classList.add("going");
+      const goOv = document.createElement("div"); goOv.id = "goOv"; goOv.innerHTML = "<i></i><b>Going LIVE…</b>"; document.body.appendChild(goOv);
       if (!stream) await camOn();
-      if (!stream) { btn.classList.remove("going"); note("Turn on your camera first (allow camera and microphone)."); delete btn.dataset.busy; return; }
+      if (!stream) { btn.classList.remove("going"); goOv.remove(); note("Turn on your camera first (allow camera and microphone)."); delete btn.dataset.busy; return; }
       try {
         bc = await LS.startBroadcast({
           stream,
@@ -2988,7 +2989,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         bc = null;
         note("Could not go live: " + ((err && err.message) || "unknown error"));
       }
-      btn.classList.remove("going");
+      btn.classList.remove("going"); goOv.remove();
       delete btn.dataset.busy;
     });
 
@@ -19762,7 +19763,7 @@ setInterval(refresh,3000);
 window.addEventListener("hashchange",function(){remove();setTimeout(refresh,300)});
 })();
 </script>
-<style id="tt-fast">#go{transition:transform .08s,filter .08s}#go:active{transform:scale(.94);filter:brightness(.8)}#go.going{position:relative;color:transparent !important;pointer-events:none;transform:scale(.97)}#go.going *{visibility:hidden}#go.going::after{content:"Starting\2026";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:34px;color:#fff;font-size:20px;font-weight:700}#go.going::before{content:"";position:absolute;left:calc(50% - 72px);top:calc(50% - 12px);width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:3px solid #fff5;border-top-color:#fff;animation:goSpin .7s linear infinite}@keyframes goSpin{to{transform:rotate(360deg)}}</style>
+<style id="tt-fast">#goOv{position:fixed;inset:0;z-index:100500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000a;color:#fff;font:700 18px sans-serif;pointer-events:none}#goOv i{width:46px;height:46px;border-radius:50%;border:4px solid #fff4;border-top-color:#fe2c55;animation:goSpin .7s linear infinite}#goOv b{background:#000c;padding:8px 16px;border-radius:20px}#go{transition:transform .08s,filter .08s}#go:active{transform:scale(.94);filter:brightness(.8)}#go.going{position:relative;color:transparent !important;pointer-events:none;transform:scale(.97)}#go.going *{visibility:hidden}#go.going::after{content:"Starting\2026";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:34px;color:#fff;font-size:20px;font-weight:700}#go.going::before{content:"";position:absolute;left:calc(50% - 72px);top:calc(50% - 12px);width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:3px solid #fff5;border-top-color:#fff;animation:goSpin .7s linear infinite}@keyframes goSpin{to{transform:rotate(360deg)}}</style>
 <script id="tt-fastjs">
 (function(){
   var last=0;
