@@ -957,9 +957,15 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     const FADE = "linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent)";
     const TOPFADE = "linear-gradient(to bottom, transparent, #000 9%)";
     v.style.cssText = chroma ? "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"
-      : "position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%";
-    /* fill the whole space (edges trimmed a little) unless that would cut away too much of the picture */
-    if (!chroma) v.addEventListener("loadedmetadata", () => { if (!v.videoWidth) return; const r = (v.videoWidth / v.videoHeight) / (W / ZH); if (Math.min(r, 1 / r) >= 0.55) v.style.objectFit = "cover"; });
+      : "position:absolute;left:0;bottom:0;width:100%;height:auto;object-fit:contain;object-position:50% 100%";
+    /* full width, standing on the bottom of the screen, soft top edge (the look used on 30 Dec morning) */
+    if (!chroma) v.addEventListener("loadedmetadata", () => {
+      if (!v.videoWidth) return;
+      const nh = W * v.videoHeight / v.videoWidth;
+      if (nh * 0.55 > ZH) v.style.height = "100%"; /* boxes leave little room: show it whole */
+      const el = nh > ZH && nh * 0.55 <= ZH ? zone : v;
+      el.style.webkitMaskImage = TOPFADE; el.style.maskImage = TOPFADE;
+    });
     v.volume = who === "You" ? 1 : 0.5;
     v.muted = !(LS.audio && LS.audio.on);
     zone.appendChild(v);
