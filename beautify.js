@@ -16,7 +16,68 @@
     if (saved) ROWS.forEach(function (r) { B[r[0]] = Math.max(0, Math.min(100, +saved[r[0]] || 0)); });
   } catch (e) { /* ignore */ }
   LSx.bt = B;
-  function any() { return ROWS.some(function (r) { return B[r[0]] > 0; }); }
+  var FX = { k: "" };
+  LSx.fx = FX;
+  var FXS = [
+    ["", "None", "\uD83D\uDEAB", ""],
+    ["halo", "Gold halo", "\uD83D\uDE07", "Face"], ["ears", "Cat ears", "\uD83D\uDC31", "Face"], ["stars", "Star glasses", "\uD83E\uDD29", "Face"], ["blush", "Heart cheeks", "\uD83E\uDD70", "Face"],
+    ["hearts", "Floating hearts", "\uD83D\uDC96", "Screen"], ["confetti", "Confetti", "\uD83C\uDF89", "Screen"], ["snow", "Snow", "\u2744\uFE0F", "Screen"], ["neon", "Neon frame", "\uD83D\uDFE6", "Screen"],
+    ["warm", "Warm", "\uD83C\uDF05", "Colour"], ["cool", "Cool", "\uD83E\uDDCA", "Colour"], ["bw", "Black & white", "\uD83D\uDDA4", "Colour"]
+  ];
+  var FACEFX = { halo: 1, ears: 1, stars: 1, blush: 1 };
+  function beauty() { return ROWS.some(function (r) { return B[r[0]] > 0; }); }
+  function any() { return beauty() || !!FX.k; }
+
+  /* ---------- our own effects, drawn into the video so viewers see them ---------- */
+  function star(x, cx, cy, r) { x.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.closePath(); }
+  function heart(x, cx, cy, s) { x.beginPath(); x.moveTo(cx, cy + s * .8); x.bezierCurveTo(cx - s * 1.4, cy - s * .1, cx - s * .7, cy - s * 1.1, cx, cy - s * .35); x.bezierCurveTo(cx + s * .7, cy - s * 1.1, cx + s * 1.4, cy - s * .1, cx, cy + s * .8); x.closePath(); }
+  function rnd(i, k) { var v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }
+  function drawFx(x, w, h, m, t) {
+    var k = FX.k; if (!k) return;
+    var u = Math.min(w, h), i;
+    x.save();
+    if (k === "warm" || k === "cool") { x.globalCompositeOperation = "soft-light"; x.fillStyle = k === "warm" ? "rgba(255,140,40,.75)" : "rgba(40,130,255,.75)"; x.fillRect(0, 0, w, h); }
+    else if (k === "bw") { x.globalCompositeOperation = "saturation"; x.fillStyle = "#000"; x.fillRect(0, 0, w, h); }
+    else if (k === "hearts") {
+      for (i = 0; i < 18; i++) { var p = (t * (.07 + rnd(i, 1) * .08) + rnd(i, 2)) % 1; x.globalAlpha = Math.min(1, (1 - p) * 2) * .9; x.fillStyle = ["#ff3b7a", "#ff8fb3", "#c25bff"][i % 3]; heart(x, rnd(i, 3) * w + Math.sin(t * 2 + i) * u * .03, h * (1.05 - p * 1.1), u * (.018 + rnd(i, 4) * .022)); x.fill(); }
+    } else if (k === "confetti") {
+      for (i = 0; i < 70; i++) { var q = (t * (.12 + rnd(i, 1) * .14) + rnd(i, 2)) % 1; x.save(); x.translate(rnd(i, 3) * w + Math.sin(t * 3 + i) * u * .02, q * h * 1.1 - h * .05); x.rotate(t * 4 + i); x.fillStyle = ["#ffd23f", "#3ec6ff", "#ff4fa3", "#2ee66b", "#ffffff"][i % 5]; x.fillRect(-u * .011, -u * .006, u * .022, u * .012); x.restore(); }
+    } else if (k === "snow") {
+      x.fillStyle = "#fff";
+      for (i = 0; i < 90; i++) { var s = (t * (.05 + rnd(i, 1) * .09) + rnd(i, 2)) % 1; x.globalAlpha = .55 + rnd(i, 4) * .45; x.beginPath(); x.arc(rnd(i, 3) * w + Math.sin(t + i) * u * .03, s * h, u * (.003 + rnd(i, 5) * .007), 0, 7); x.fill(); }
+    } else if (k === "neon") {
+      var g = x.createLinearGradient(0, 0, w, h), hue = (t * 40) % 360;
+      g.addColorStop(0, "hsl(" + hue + ",100%,60%)"); g.addColorStop(1, "hsl(" + (hue + 140) % 360 + ",100%,60%)");
+      x.strokeStyle = g; x.lineWidth = u * .022; x.shadowColor = "hsl(" + hue + ",100%,60%)"; x.shadowBlur = u * .05; x.strokeRect(u * .02, u * .02, w - u * .04, h - u * .04);
+    } else if (m) {
+      var fw = m.fw, ry = m.ry, ang = Math.atan2(-m.ax[0], m.ax[1]), c = Math.cos(ang), sn = Math.sin(ang);
+      var loc = function (q) { var dx = q[0] - m.fc[0], dy = q[1] - m.fc[1]; return [dx * c + dy * sn, -dx * sn + dy * c]; };
+      var eL = loc(m.eyeL), eR = loc(m.eyeR);
+      x.translate(m.fc[0], m.fc[1]); x.rotate(ang);
+      if (k === "halo") {
+        var y = -ry * 1.3 + Math.sin(t * 2.5) * fw * .02;
+        x.strokeStyle = "#ffd23f"; x.lineWidth = fw * .07; x.shadowColor = "#ffe98a"; x.shadowBlur = fw * .18;
+        x.beginPath(); x.ellipse(0, y, fw * .42, fw * .12, 0, 0, 7); x.stroke();
+        x.fillStyle = "#fff6c2"; for (i = 0; i < 4; i++) { var a = t * 1.6 + i * 1.57; star(x, Math.cos(a) * fw * .42, y + Math.sin(a) * fw * .12, fw * .035); x.fill(); }
+      } else if (k === "ears") {
+        [-1, 1].forEach(function (d) {
+          x.fillStyle = "#2b2b33"; x.beginPath(); x.moveTo(d * fw * .48, -ry * .72); x.lineTo(d * fw * .46, -ry * 1.38); x.lineTo(d * fw * .14, -ry * .98); x.closePath(); x.fill();
+          x.fillStyle = "#ff8fb3"; x.beginPath(); x.moveTo(d * fw * .42, -ry * .86); x.lineTo(d * fw * .42, -ry * 1.22); x.lineTo(d * fw * .23, -ry * 1.0); x.closePath(); x.fill();
+        });
+      } else if (k === "stars") {
+        var r = m.eyeW * .95;
+        x.strokeStyle = "#ffd23f"; x.lineWidth = Math.max(2, fw * .025); x.fillStyle = "rgba(255,60,140,.55)";
+        x.beginPath(); x.moveTo(eL[0] + r * .5, eL[1]); x.quadraticCurveTo((eL[0] + eR[0]) / 2, eL[1] - r * .35, eR[0] - r * .5, eR[1]); x.stroke();
+        [eL, eR].forEach(function (e) { star(x, e[0], e[1], r); x.fill(); x.stroke(); });
+      } else if (k === "blush") {
+        [eL, eR].forEach(function (e) {
+          var cx = e[0] * 1.18, cy = e[1] + fw * .26;
+          x.fillStyle = "rgba(255,80,130,.55)"; heart(x, cx, cy, fw * .075 * (1 + Math.sin(t * 4) * .06)); x.fill();
+        });
+      }
+    }
+    x.restore();
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch (e) { /* ignore */ } }
 
   /* ---------- face tracking ---------- */
@@ -154,10 +215,12 @@
     var cv = document.createElement("canvas"); cv.width = st.width || 640; cv.height = st.height || 480;
     var g = makeGL(cv);
     if (!g) return raw;
+    var oc = document.createElement("canvas"); oc.width = cv.width; oc.height = cv.height;
+    var ox = oc.getContext("2d");
     var dead = false, pts = null, miss = 0, n = 0;
     loadFace();
     function track() {
-      if (!lm || !(B.smooth || B.slim || B.eyes || B.nose)) { if (!lm) pts = null; return; }
+      if (!lm || !(B.smooth || B.slim || B.eyes || B.nose || FACEFX[FX.k])) { if (!lm) pts = null; return; }
       if (n++ % 2 && pts) return;
       var res = lm.detectForVideo(v, performance.now());
       var f = res && res.faceLandmarks && res.faceLandmarks[0];
@@ -172,7 +235,11 @@
       w = Math.round(w * s); h = Math.round(h * s);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       try { track(); } catch (e) { pts = null; }
-      render(g, v, w, h, pts ? measure(pts, w, h) : null);
+      var m = pts ? measure(pts, w, h) : null;
+      render(g, v, w, h, beauty() ? m : null);
+      if (oc.width !== w || oc.height !== h) { oc.width = w; oc.height = h; }
+      ox.drawImage(cv, 0, 0, w, h);
+      drawFx(ox, w, h, m, performance.now() / 1000);
     }
     function loop() {
       if (dead) return;
@@ -180,7 +247,7 @@
       if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop); else setTimeout(loop, 33);
     }
     v.play().catch(function () {}); loop();
-    var out = cv.captureStream(30), ot = out.getVideoTracks()[0], os = ot.stop.bind(ot);
+    var out = oc.captureStream(30), ot = out.getVideoTracks()[0], os = ot.stop.bind(ot);
     ot.stop = function () {
       if (dead) return;
       dead = true; active = Math.max(0, active - 1);
@@ -206,7 +273,7 @@
     } catch (e) { return s; }
   };
   function restart() {
-    if (document.querySelector(".preview.pin")) return;
+    if (document.querySelector(".preview.pin")) { if (LSx.restartCam) LSx.restartCam(); return; }
     var b = document.getElementById("cam"); if (!b) return;
     if (/off camera/i.test(b.textContent)) { b.click(); setTimeout(function () { b.click(); }, 80); }
   }
@@ -237,6 +304,35 @@
       save();
     };
   }
+  function fxSheet() {
+    if (document.getElementById("fxOv")) return;
+    var ov = document.createElement("div"); ov.id = "fxOv";
+    var live = !!document.querySelector(".preview.pin"), group = "";
+    var h = '<div class="bt-sh"><div class="bt-top"><b>\u2728 Effects</b><button type="button" class="bt-x">\u2715</button></div><p class="bt-p">Your viewers see the effect too.</p><p class="bt-p" id="btStat" style="color:#ffc93c;margin:0"></p>';
+    h += '<div class="fx-g">';
+    FXS.forEach(function (f) {
+      if (f[3] !== group) { group = f[3]; h += '</div><div class="fx-h">' + group + '</div><div class="fx-g">'; }
+      h += '<button type="button" data-fx="' + f[0] + '" class="' + (FX.k === f[0] ? "on" : "") + '"><i>' + f[2] + "</i>" + f[1] + "</button>";
+    });
+    h += "</div>" + (live ? "" : '<button type="button" class="fx-more">\uD83C\uDF9E\uFE0F Layout, background, video and music</button>') + "</div>";
+    ov.innerHTML = h; document.body.appendChild(ov);
+    if (FACEFX[FX.k]) { status(); loadFace(); }
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov || e.target.closest(".bt-x")) { ov.remove(); return; }
+      if (e.target.closest(".fx-more")) { ov.remove(); var o = document.querySelector('#gsTools [data-k="fx"]'); if (o) { o.dataset.pass = "1"; o.click(); } return; }
+      var c = e.target.closest("[data-fx]"); if (!c) return;
+      FX.k = c.dataset.fx;
+      [].forEach.call(ov.querySelectorAll("[data-fx]"), function (x) { x.classList.toggle("on", x === c); });
+      if (FACEFX[FX.k]) { status(); loadFace(); }
+      changed();
+    });
+  }
+  LSx.fxSheet = fxSheet;
+  document.addEventListener("click", function (e) {
+    var o = e.target.closest && e.target.closest('#gsTools [data-k="fx"]'); if (!o) return;
+    if (o.dataset.pass) { delete o.dataset.pass; return; }
+    e.preventDefault(); e.stopPropagation(); fxSheet();
+  }, true);
   function tick() {
     var t = document.getElementById("gsTools"); if (!t || document.getElementById("btBtn")) return;
     var b = document.createElement("button"); b.type = "button"; b.id = "btBtn"; b.innerHTML = "<i>\uD83E\uDE84</i><span>Beautify</span>";
@@ -245,5 +341,5 @@
   }
   setInterval(tick, 500);
 
-  LSx.btTest = { makeGL: makeGL, render: render, measure: measure, values: B };
+  LSx.btTest = { makeGL: makeGL, render: render, measure: measure, values: B, drawFx: drawFx };
 })();

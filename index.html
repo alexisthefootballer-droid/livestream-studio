@@ -2837,6 +2837,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
 
     const stage = LS.mountStage($("#stage", view), { layout, loopId: loop, camera: "stream" });
     let facing = "user";
+    LS.restartCam = () => { if (stream) camOn(); };
 
     async function camOn() {
       try {
@@ -19141,7 +19142,7 @@ window.addEventListener("hashchange",function(){hide();setTimeout(pollGoal,800)}
 .bt-act{display:flex;gap:10px;margin-top:16px}.bt-act button{flex:1;border:0;border-radius:24px;padding:13px;font-size:16px;font-weight:800;color:#fff}
 .bt-rs{background:#2a2a2e}.bt-ok{background:#fe2c55}
 </style>
-<script id="tt-bt1js" src="/beautify.js?v=1"></script>
+<script id="tt-bt1js" src="/beautify.js?v=2"></script>
 <style id="tt-fc1">
 #gsTools button{min-width:44px !important;font-size:11px !important}
 #gsTools i{font-size:24px !important}
@@ -19977,11 +19978,15 @@ function items(){
   if(live&&el("seatfab")){var n=parseInt((el("seatbadge")||{}).textContent,10);l.push(["seat","\uD83E\uDEC2","Guests"+(n>0?" ("+n+")":"")])}
   if(live?el("stuFab"):document.querySelector('[data-src="studio"]'))l.push(["stu","\uD83C\uDFAE","LIVE Studio"]);
   if(live&&el("shLiveHost"))l.push(["pin","\uD83D\uDECD\uFE0F","Pin product"]);
+  if(live&&window.LS&&LS.fxSheet)l.push(["face","\uD83C\uDFAD","Face effects"]);
+  if(live&&window.LS&&LS.serviceSheet)l.push(["svc","\uD83D\uDCBC","Service+"]);
   if(live&&el("plCard")&&el("plCard").dataset.new)l.push(["poll","\uD83D\uDCCA","New poll"]);
   return l;
 }
 function run(k){
   var live=!!document.querySelector(".preview.pin"),t=null;
+  if(k==="face"){if(window.LS&&LS.fxSheet)LS.fxSheet();return}
+  if(k==="svc"){if(window.LS&&LS.serviceSheet)LS.serviceSheet();return}
   if(k==="mus")t=el("musFab");
   else if(k==="look")t=live?el("lkFab"):document.querySelector('#gsTools [data-k="fx"]');
   else if(k==="seat")t=el("seatfab");
@@ -20482,6 +20487,114 @@ html body .room .room-bottom.onstage:not(.typing) > #msg{padding-left:10px !impo
     make("gCamBtn","video",CAM,"camera");
     make("gMicBtn","audio",MIC,"microphone");
   };
+})();
+</script>
+<style id="tt-setup4">
+#gsTools #plBtn{display:none !important}
+#gsTools #mgBtn i::after{content:"\1F465"}
+#gsTools #svBtn i::after{content:"\1F4BC"}
+#gsTools #inBtn i::after{content:"\1F3B2"}
+.s4-ov,#fxOv{position:fixed;inset:0;z-index:100006;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.s4-sh,#fxOv .bt-sh{width:100%;max-width:520px;max-height:74vh;overflow:auto;background:#141418;color:#fff;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+.s4-sh h3{margin:0 0 4px;font-size:18px}.s4-sh p{margin:0 0 12px;font-size:13px;color:#ffffffaa}
+.s4-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.s4-chips button,.s4-row,#fxOv .fx-g button,#fxOv .fx-more{border:2px solid transparent;border-radius:14px;background:#26262c;color:#fff;font:600 14px system-ui}
+.s4-chips button{padding:12px 0}
+.s4-sh button.on,#fxOv .fx-g button.on{border-color:#fe2c55}
+.s4-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-bottom:8px;text-align:left;box-sizing:border-box}
+.s4-sh input{width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border-radius:12px;border:1px solid #3a3a42;background:#1d1d23;color:#fff;font-size:15px}
+.s4-go{width:100%;border:0;border-radius:24px;padding:13px;background:#fe2c55;color:#fff;font:800 16px system-ui}
+.s4-alt{width:100%;border:0;background:none;color:#ffffffaa;font:600 14px system-ui;padding:12px}
+.s4-err{color:#ffc93c;font-size:13px;min-height:18px}
+#fxOv .bt-top{display:flex;justify-content:space-between;align-items:center;font-size:18px}#fxOv .bt-x{background:none;border:0;color:#fff;font-size:20px}
+#fxOv .bt-p{font-size:13px;color:#ffffffaa}
+#fxOv .fx-h{font-size:13px;color:#ffffffaa;margin:10px 0 6px}
+#fxOv .fx-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#fxOv .fx-g button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;font-size:11px}
+#fxOv .fx-g i{font-style:normal;font-size:24px}
+#fxOv .fx-more{width:100%;padding:13px;margin-top:14px}
+#svcPill{position:fixed;right:10px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:30;max-width:52%;border:0;border-radius:20px;padding:9px 14px;background:linear-gradient(90deg,#7b5cff,#2d9cff);color:#fff;font:700 13px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+</style>
+<script id="tt-setup4js">
+(function(){
+var L=window.LS=window.LS||{},seats=0,KEY="md_service",svc=null;
+try{svc=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(m){if(L.toast)return L.toast(m);var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:110px;z-index:100010;background:#222;color:#fff;padding:10px 16px;border-radius:20px;font:600 13px system-ui;max-width:86%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
+function sheet(html){var o=document.createElement("div");o.className="s4-ov";o.innerHTML='<div class="s4-sh">'+html+'</div>';document.body.appendChild(o);o.addEventListener("click",function(e){if(e.target===o||e.target.closest("[data-x]"))o.remove()});return o}
+function guests(){
+  var o=sheet('<h3>Multi-guest</h3><p>How many guest boxes should open when you go LIVE?</p><div class="s4-chips">'+[0,1,2,3,4,5,6,7,8,9].map(function(n){return'<button type="button" data-n="'+n+'" class="'+(n===seats?"on":"")+'">'+(n||"Off")+'</button>'}).join("")+'</div><button type="button" class="s4-alt" data-x="1">Close</button>');
+  o.addEventListener("click",function(e){var b=e.target.closest("[data-n]");if(!b)return;seats=+b.dataset.n;mark();o.remove();toast(seats?seats+" guest box"+(seats>1?"es":"")+" will open when you go LIVE.":"No guest boxes.")});
+}
+async function service(){
+  var live=!!document.querySelector(".preview.pin")&&L.hostStreamId;
+  var v=svc||{};
+  var o=sheet('<h3>Service+</h3><p>Show your own service on your LIVE: bookings, your shop page or your WhatsApp. Viewers tap it to open the link.</p><input class="t" maxlength="30" placeholder="Name, for example: Book a haircut" value="'+esc(v.title||"")+'"><input class="u" maxlength="300" inputmode="url" placeholder="Link, starting with https://" value="'+esc(v.url||"")+'"><div class="s4-err"></div><button type="button" class="s4-go">Save</button>'+(svc?'<button type="button" class="s4-alt rm">Remove</button>':'')+'<button type="button" class="s4-alt" data-x="1">Close</button>');
+  var err=o.querySelector(".s4-err");
+  async function put(next){
+    if(live){var r=await L.sb.from("streams").update({service_title:next?next.title:null,service_url:next?next.url:null}).eq("id",L.hostStreamId);if(r.error){err.textContent="Could not save. Check the link and try again.";return}}
+    svc=next;try{next?localStorage.setItem(KEY,JSON.stringify(next)):localStorage.removeItem(KEY)}catch(e){}
+    mark();o.remove();toast(next?(live?"Your service is on your LIVE.":"Saved. It shows when you go LIVE."):"Service removed.");
+  }
+  o.querySelector(".s4-go").onclick=async function(){
+    var t=o.querySelector(".t").value.trim(),u=o.querySelector(".u").value.trim();
+    if(!t){err.textContent="Type a name for your service.";return}
+    if(!/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/.test(u)){err.textContent="The link must start with https://";return}
+    try{if(L.moderate){var m=await L.moderate(t+" "+u,"dm");if(m&&m.allowed===false){err.textContent=m.message||"It breaks the chat rules.";return}}}catch(e){}
+    put({title:t,url:u});
+  };
+  var rm=o.querySelector(".rm");if(rm)rm.onclick=function(){put(null)};
+}
+L.serviceSheet=service;
+function interact(){
+  var goal=document.getElementById("glBtn"),poll=document.getElementById("plBtn");
+  var o=sheet('<h3>Interact</h3><p>Ways to play with your viewers.</p>'+(poll?'<button type="button" class="s4-row" data-k="plBtn">📊 Poll: ask viewers a question</button>':'')+(goal?'<button type="button" class="s4-row" data-k="glBtn">🎯 LIVE goal: ask for a gift target</button>':'')+'<button type="button" class="s4-alt" data-x="1">Close</button>');
+  o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();o.remove();var t=document.getElementById(b.dataset.k);if(t)t.click()});
+}
+function mark(){
+  var a=document.querySelector("#mgBtn span"),b=document.querySelector("#svBtn span");
+  if(a)a.textContent=seats?"Guests: "+seats:"Multi-guest";
+  if(b)b.textContent=svc?"Service+ ✓":"Service+";
+}
+function buttons(){
+  var t=document.getElementById("gsTools");if(!t||document.getElementById("mgBtn"))return;
+  function mk(id,fn){var b=document.createElement("button");b.type="button";b.id=id;b.className="s4";b.innerHTML="<i></i><span></span>";b.onclick=fn;t.appendChild(b)}
+  mk("mgBtn",guests);mk("svBtn",service);mk("inBtn",interact);
+  document.querySelector("#inBtn span").textContent="Interact";mark();
+}
+var prev=L.startBroadcast;
+if(prev&&!prev.__s4){
+  L.startBroadcast=async function(){
+    var bc=await prev.apply(this,arguments),id=L.hostStreamId;
+    if(id&&L.sb){
+      if(seats>0)L.sb.rpc("host_set_seats",{p_stream:id,p_count:seats}).then(function(r){if(r.error)toast("The guest boxes could not open. Open them from Settings.")});
+      if(svc)L.sb.from("streams").update({service_title:svc.title,service_url:svc.url}).eq("id",id).then(function(r){if(r.error)toast("Your service link could not be added.")});
+      seats=0;
+    }
+    return bc};
+  L.startBroadcast.__s4=1;L.startBroadcast.__pl=prev.__pl;L.startBroadcast.__gl=prev.__gl;
+}
+/* viewers: the host's service button */
+var cur=null,at=0,busy=false,lastId="";
+function hide(){var p=document.getElementById("svcPill");if(p)p.remove()}
+function show(s){
+  var p=document.getElementById("svcPill");
+  if(!p){p=document.createElement("button");p.type="button";p.id="svcPill";document.body.appendChild(p);p.onclick=function(){
+    if(!cur)return;var host="";try{host=new URL(cur.service_url).hostname}catch(e){return}
+    if(confirm("This link was added by the streamer. It opens "+host+" outside MingleDeck. Never share your password. Open it?"))window.open(cur.service_url,"_blank","noopener,noreferrer");
+  }}
+  p.textContent="💼 "+s.service_title;
+}
+setInterval(async function(){
+  buttons();
+  var m=location.hash.match(/^#\/live\/([0-9a-f-]{20,})/i),id=m&&m[1];
+  if(!id){cur=null;lastId="";hide();return}
+  if(id!==lastId){lastId=id;cur=null;at=0;hide()}
+  if(busy||Date.now()-at<8000||!L.sb)return;busy=true;at=Date.now();
+  try{var r=await L.sb.from("streams").select("service_title,service_url,is_live").eq("id",id).maybeSingle();
+    if(id===lastId){var s=r.data;if(s&&s.is_live!==false&&s.service_title&&/^https:\/\//.test(s.service_url||"")){cur=s;show(s)}else{cur=null;hide()}}
+  }catch(e){}finally{busy=false}
+},600);
 })();
 </script>
 <script id="tt-fullmark">window.__mdFull=1;</script>
