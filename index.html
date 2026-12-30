@@ -4669,6 +4669,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
               for (const t of localStream.getTracks()) await roomEl.localParticipant.publishTrack(t, { source: t.kind === "video" ? LK.Track.Source.Camera : LK.Track.Source.Microphone });
               if (localStream.getVideoTracks()[0]) tiles.add(myId, localStream.getVideoTracks()[0], true);
               onStage = true;
+              if (LS.guestBar) LS.guestBar($(".room-bottom", v), roomEl, localStream);
               sys("You are on stage. Everyone can see and hear you.");
             } catch (e) {
               sys("Could not start your camera and microphone. Allow them and request again.");
@@ -4682,6 +4683,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
           async function leaveStage() {
             if (!onStage) return;
             busy = true; onStage = false;
+            if (LS.guestBar) LS.guestBar($(".room-bottom", v), null, null);
             tiles.remove(myId);
             if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
             try { roomEl.disconnect(); } catch (e) { /* ignore */ }
@@ -20395,6 +20397,55 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     }
   },800);
   LS.battleSheet=openList;
+})();
+</script>
+<style id="tt-guestbar">
+html body .room .room-bottom.onstage:not(.typing){gap:4px !important;padding-left:8px !important;padding-right:8px !important}
+html body .room .room-bottom.onstage:not(.typing) > button.icon-btn:not(#geBtn):not(#tbBtn):not(#emoBtn){width:36px !important;min-width:36px !important;height:36px !important;font-size:18px !important;padding:0 !important}
+html body .room .room-bottom.onstage:not(.typing) > button.icon-btn:not(#geBtn):not(#tbBtn):not(#emoBtn) svg{width:22px !important;height:22px !important}
+html body .room .room-bottom.onstage:not(.typing) > :is(input,textarea){padding-left:12px !important;padding-right:34px !important;font-size:15px !important}
+html body .room .room-bottom.onstage:not(.typing) > #emoBtn{margin-left:-36px !important;width:32px !important;min-width:32px !important;font-size:20px !important}
+html body .room .room-bottom.onstage > #gCamBtn{order:3 !important;display:grid !important;place-items:center}
+html body .room .room-bottom.onstage > #gMicBtn{order:4 !important;display:grid !important;place-items:center}
+html body .room .room-bottom.onstage > #friendBtn{order:5 !important}
+html body .room .room-bottom.onstage > #roseBtn{order:6 !important}
+html body .room .room-bottom.onstage > #giftBtn{order:7 !important}
+html body .room .room-bottom.onstage > #shareBtn{order:8 !important}
+.room-bottom > .gctl.off{background:#fe2c55 !important}
+.room-bottom.typing > .gctl{display:none !important}
+html body .room .room-bottom.onstage:not(.typing) > #msg{padding-left:10px !important;padding-right:30px !important;white-space:nowrap !important;overflow:hidden !important}
+</style>
+<script id="tt-guestbar-js">
+/* camera and mic buttons for a viewer who has joined a box */
+(function(){
+  var LS=window.LS=window.LS||{};
+  var CAM='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10.5l6-3.5v10l-6-3.5"/>';
+  var MIC='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>';
+  var SLASH='<path d="M3 3l18 18"/>';
+  LS.guestBar=function(bar,room,stream){
+    if(!bar)return;
+    bar.querySelectorAll(":scope > .gctl").forEach(function(x){x.remove();});
+    bar.classList.toggle("onstage",!!stream);
+    if(!stream)return;
+    function make(id,kind,icon,name){
+      var track=stream.getTracks().filter(function(t){return t.kind===kind;})[0];
+      if(!track)return;
+      var b=document.createElement("button"),off=false,busy=false;
+      b.type="button";b.id=id;b.className="icon-btn glass gctl";
+      function draw(){b.innerHTML=icon+(off?SLASH:"")+"</svg>";b.classList.toggle("off",off);b.setAttribute("aria-label",(off?"Turn on ":"Turn off ")+name);}
+      b.onclick=async function(e){
+        e.stopPropagation();if(busy)return;busy=true;off=!off;draw();
+        try{
+          var pub=Array.from(room.localParticipant.trackPublications.values()).filter(function(p){return p.kind===kind;})[0];
+          if(pub)await (off?pub.mute():pub.unmute());
+        }catch(err){}
+        track.enabled=!off;busy=false;
+      };
+      draw();bar.appendChild(b);
+    }
+    make("gCamBtn","video",CAM,"camera");
+    make("gMicBtn","audio",MIC,"microphone");
+  };
 })();
 </script>
 <script id="tt-fullmark">window.__mdFull=1;</script>
