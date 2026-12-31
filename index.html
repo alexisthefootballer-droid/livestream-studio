@@ -18868,6 +18868,222 @@ function openSheet(){
 LS.wallSheet=openSheet;
 })();
 </script>
+<style id="tt-kar1">
+.kk-ov{position:fixed;inset:0;z-index:100000;background:#0006;display:flex;align-items:flex-end;font-family:system-ui}
+.kk-sh{width:100%;max-width:520px;margin:0 auto;height:66%;background:#232326;color:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+.kk-top{display:flex;gap:10px;padding:14px 14px 8px;align-items:center}.kk-top b{flex:1;font-size:18px}
+.kk-sh button{font:700 14px system-ui;border:0;border-radius:10px;background:#3a3a3e;color:#fff;padding:10px 14px}
+.kk-sh button.red{background:#fe2c55}
+.kk-tabs{display:flex;border-bottom:1px solid #ffffff22}.kk-tabs button{flex:1;background:none;border-radius:0;color:#ffffff88;border-bottom:3px solid transparent}.kk-tabs button.on{color:#fff;border-bottom-color:#fff}
+.kk-body{flex:1;overflow:auto;padding:8px 14px}
+.kk-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff14}.kk-row div{flex:1;min-width:0}.kk-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kk-row small{color:#ffffff88}
+.kk-sh input[type=text],.kk-sh input[type=search],.kk-sh textarea{width:100%;box-sizing:border-box;background:#3a3a3e;border:0;border-radius:10px;color:#fff;padding:11px;font:15px system-ui;margin-bottom:8px}
+.kk-bar{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #ffffff22}.kk-bar button{flex:1}
+.kk-em{text-align:center;color:#ffffff99;padding:30px 10px;line-height:1.5}
+#kkCard{position:fixed;left:50%;transform:translateX(-50%);bottom:40vh;z-index:45;width:min(86vw,440px);background:#000b;color:#fff;border-radius:16px;padding:10px 12px;text-align:center;font-family:system-ui}
+#kkCard small{display:block;color:#ffffffaa;font-size:12px;margin-bottom:4px}
+#kkCard .l{font-size:19px;font-weight:800;color:#ffd84d;line-height:1.35}#kkCard .n{font-size:14px;color:#ffffff99;margin-top:3px}
+#kkCard button{margin:8px 4px 0;border:0;border-radius:999px;background:#fe2c55;color:#fff;font:700 13px system-ui;padding:8px 14px}
+</style>
+<script id="tt-kar1js">
+(function(){
+var L=window.LS=window.LS||{};
+/* old songs that are free for everyone; each line is [words, notes as pitch:beats] */
+var S=[
+["Amazing Grace",80,[["Amazing grace, how sweet the sound","D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:2 E4 D4:2"],["That saved a wretch like me","D4 G4:2 B4:.5 G4:.5 B4:2 A4 D5:5"],["I once was lost, but now am found","B4 D5:1.5 B4:.5 D5:.5 B4:.5 G4:2 D4 E4:1.5 G4:.5 G4:.5 E4:.5 D4:2"],["Was blind, but now I see","D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:4"]]],
+["Happy Birthday to You",100,[["Happy birthday to you","G4:.75 G4:.25 A4 G4 C5 B4:2"],["Happy birthday to you","G4:.75 G4:.25 A4 G4 D5 C5:2"],["Happy birthday, dear friend","G4:.75 G4:.25 G5 E5 C5 B4 A4:2"],["Happy birthday to you","F5:.75 F5:.25 E5 C5 D5 C5:3"]]],
+["Auld Lang Syne",88,[["Should auld acquaintance be forgot,","C4 F4:1.5 F4:.5 F4 A4 G4:1.5 F4:.5 G4"],["And never brought to mind?","A4 F4:1.5 F4:.5 A4 C5 D5:3"],["Should auld acquaintance be forgot,","D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4"],["And days of auld lang syne?","A4 F4:1.5 D4:.5 D4 C4 F4:4"]]],
+["Silent Night",84,[["Silent night, holy night,","G4:1.5 A4:.5 G4 E4:3 G4:1.5 A4:.5 G4 E4:3"],["All is calm, all is bright","D5:2 D5 B4:3 C5:2 C5 G4:3"],["Round yon virgin mother and child,","A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3"],["Holy infant so tender and mild,","A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3"],["Sleep in heavenly peace,","D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3"],["Sleep in heavenly peace.","C5 G4 E4 G4:1.5 F4:.5 D4 C4:5"]]],
+["Jingle Bells",125,[["Jingle bells, jingle bells,","E4 E4 E4:2 E4 E4 E4:2"],["Jingle all the way!","E4 G4 C4:1.5 D4:.5 E4:4"],["Oh, what fun it is to ride","F4 F4 F4:1.5 F4:.5 F4 E4 E4"],["In a one-horse open sleigh, hey!","E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2"],["Jingle bells, jingle bells,","E4 E4 E4:2 E4 E4 E4:2"],["Jingle all the way!","E4 G4 C4:1.5 D4:.5 E4:4"],["Oh, what fun it is to ride","F4 F4 F4:1.5 F4:.5 F4 E4 E4"],["In a one-horse open sleigh!","E4:.5 E4:.5 G4 G4 F4 D4 C4:4"]]],
+["When the Saints Go Marching In",130,[["Oh, when the saints","C4 E4 F4 G4:4"],["Go marching in,","C4 E4 F4 G4:4"],["Oh, when the saints go marching in,","C4 E4 F4 G4:2 E4:2 C4:2 E4:2 D4:4"],["Oh Lord, I want to be in that number","E4 E4 D4 C4:2 C4 E4:2 G4 G4 F4:3"],["When the saints go marching in.","E4 F4 G4:2 E4:2 C4:2 D4:2 C4:4"]]],
+["Twinkle Twinkle Little Star",100,[["Twinkle, twinkle, little star,","C4 C4 G4 G4 A4 A4 G4:2"],["How I wonder what you are!","F4 F4 E4 E4 D4 D4 C4:2"],["Up above the world so high,","G4 G4 F4 F4 E4 E4 D4:2"],["Like a diamond in the sky.","G4 G4 F4 F4 E4 E4 D4:2"],["Twinkle, twinkle, little star,","C4 C4 G4 G4 A4 A4 G4:2"],["How I wonder what you are!","F4 F4 E4 E4 D4 D4 C4:2"]]],
+["Frère Jacques",115,[["Frère Jacques, Frère Jacques,","C4 D4 E4 C4 C4 D4 E4 C4"],["Dormez-vous ? Dormez-vous ?","E4 F4 G4:2 E4 F4 G4:2"],["Sonnez les matines ! Sonnez les matines !","G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4"],["Din, dan, don ! Din, dan, don !","C4 G3 C4:2 C4 G3 C4:2"]]],
+["Row Row Row Your Boat",100,[["Row, row, row your boat","C4 C4 C4:.67 D4:.33 E4"],["Gently down the stream.","E4:.67 D4:.33 E4:.67 F4:.33 G4:2"],["Merrily, merrily, merrily, merrily,","C5:.33 C5:.33 C5:.34 G4:.33 G4:.33 G4:.34 E4:.33 E4:.33 E4:.34 C4:.33 C4:.33 C4:.34"],["Life is but a dream.","G4:.67 F4:.33 E4:.67 D4:.33 C4:2"]]]
+];
+var N={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2};
+function hz(n){return 440*Math.pow(2,(N[n[0]]+12*(+n[1]-4))/12)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tst(m){if(L.toast){L.toast(m);return}var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:100010;background:#000d;color:#fff;padding:10px 16px;border-radius:999px;font:14px system-ui;max-width:86vw;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
+function hostLive(){return!!(L.hostRoom&&L.hostStreamId)}
+function pub(room,o){try{var p=room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(o)),{reliable:true});if(p&&p.catch)p.catch(function(){})}catch(e){}}
+
+/* my own songs stay on this phone */
+function db(){return new Promise(function(ok,no){var r=indexedDB.open("md-karaoke",1);r.onupgradeneeded=function(){r.result.createObjectStore("songs",{keyPath:"id"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
+function store(mode,fn){return db().then(function(d){return new Promise(function(ok,no){var t=d.transaction("songs",mode),q=fn(t.objectStore("songs"));t.oncomplete=function(){ok(q&&q.result)};t.onerror=t.onabort=function(){no(t.error)}})})}
+var mine=[];
+function loadMine(){return store("readonly",function(s){return s.getAll()}).then(function(r){mine=r||[]},function(){mine=[]})}
+function find(id){return id[0]==="f"?{id:id,title:S[+id.slice(1)][0],free:S[+id.slice(1)]}:mine.filter(function(m){return m.id===id})[0]}
+
+/* ---------- host player ---------- */
+var on=false,queue=[],reqs=[],cur=null,line="",next="",tab="songs",q="",me=null,ac=null,out=null,dest=null,track=null,room=null,P=null,timer=null,last=0;
+function audio(){
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);dest=ac.createMediaStreamDestination();out.connect(dest)}
+  if(ac.resume)ac.resume();
+}
+async function share(){
+  if(!hostLive()||room===L.hostRoom)return;
+  var LK=window.LivekitClient,t=dest.stream.getAudioTracks()[0];if(!t)return;
+  room=L.hostRoom;track=t;
+  try{await room.localParticipant.publishTrack(t,{name:"karaoke",dtx:false,red:false,stopMicTrackOnMute:false})}catch(e){room=null;tst("Viewers may not hear the music. Stop and play again.")}
+}
+function tone(g,f,t,d,type,v){var o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.02);e.gain.exponentialRampToValueAtTime(v*.45,t+d*.8);e.gain.linearRampToValueAtTime(0,t+d);o.connect(e);e.connect(g);o.start(t);o.stop(t+d+.05)}
+function playFree(song){
+  var beat=60/song[1],g=ac.createGain();g.connect(out);
+  var t0=ac.currentTime+.15,t=t0+4*beat,lines=[];
+  for(var i=0;i<4;i++)tone(g,i?880:1320,t0+i*beat,.12,"sine",.25);
+  song[2].forEach(function(l){lines.push({at:t-t0,w:l[0]});var acc=0;
+    l[1].split(" ").forEach(function(x){var p=x.split(":"),f=hz(p[0]),d=(p[1]?+p[1]:1)*beat;
+      tone(g,f,t,d*.97,"triangle",.3);tone(g,f*2,t,d*.6,"sine",.06);
+      if(acc<=0){tone(g,f/2,t,Math.max(d,beat*1.6),"sine",.16);acc=2}acc-=d/beat;t+=d})});
+  var end=t-t0+.8;
+  return{lines:lines,pos:function(){return ac.currentTime-t0},len:function(){return end},stop:function(){try{g.disconnect()}catch(e){}}}
+}
+function playMine(m){
+  var url=URL.createObjectURL(m.blob),a=new Audio(url),n=ac.createMediaElementSource(a);n.connect(out);
+  var words=String(m.words||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
+  var p={words:words,i:0,manual:false,el:a,
+    pos:function(){return a.currentTime},len:function(){return isFinite(a.duration)&&a.duration>0?a.duration:600},
+    stop:function(){a.pause();try{n.disconnect()}catch(e){}URL.revokeObjectURL(url)}};
+  a.onended=function(){if(P===p){stopSong();tst("Song finished.")}};
+  a.onerror=function(){if(P===p){stopSong();tst("This music file can't play.")}};
+  var r=a.play();if(r&&r.catch)r.catch(function(){if(P===p){stopSong();tst("Tap Play again.")}});
+  return p;
+}
+function start(item){
+  var s=find(item.id);if(!s){tst("That song is gone.");return}
+  if(!hostLive()){tst("Go LIVE first.");return}
+  stopSong(true);audio();share();
+  cur={title:s.title,by:item.by||""};P=s.free?playFree(s.free):playMine(s);on=true;tick();draw();
+}
+function stopSong(quiet){if(P){P.stop();P=null}cur=null;line=next="";if(!quiet){send();draw()}card()}
+function playNext(){if(!queue.length){tst("Add a song to the queue first.");return}start(queue.shift())}
+function quit(){
+  stopSong(true);queue=[];reqs=[];on=false;
+  if(room&&track){try{room.localParticipant.unpublishTrack(track,false)}catch(e){}}
+  room=null;track=null;if(ac){try{ac.close()}catch(e){}ac=out=dest=null}
+  if(L.hostRoom)pub(L.hostRoom,{t:"kar",on:0});shut();card();
+}
+function send(){
+  if(!on||!hostLive())return;last=Date.now();
+  pub(L.hostRoom,{t:"kar",on:1,title:cur?cur.title:"",by:cur?cur.by:"",l:line,n:next,mine:mine.slice(0,30).map(function(m){return[m.id,m.title.slice(0,40)]})});
+}
+function tick(){
+  if(on&&!hostLive()){quit();return}
+  if(P){
+    var t=P.pos(),l="",n="";
+    if(P.lines){P.lines.forEach(function(x,i){if(t>=x.at){l=x.w;n=P.lines[i+1]?P.lines[i+1].w:""}});if(t<P.lines[0].at){l="Get ready… "+Math.max(1,Math.ceil((P.lines[0].at-t)/(P.lines[0].at/4)));n=P.lines[0].w}if(t>P.len()){stopSong();tst("Song finished.");return}}
+    else if(P.words.length){if(!P.manual)P.i=Math.min(P.words.length-1,Math.floor(t/P.len()*P.words.length));l=P.words[P.i];n=P.words[P.i+1]||""}
+    else l="🎵";
+    if(l!==line||n!==next){line=l;next=n;send();card()}
+  }
+  if(on&&Date.now()-last>2500)send();
+}
+setInterval(function(){tick();listen()},250);
+
+/* ---------- host sheet ---------- */
+function shut(){if(me){me.remove();me=null}}
+function row(title,sub,btn){return'<div class="kk-row"><div><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div>'+btn+'</div>'}
+function list(){
+  var h="";
+  if(tab==="songs")S.forEach(function(s,i){if(s[0].toLowerCase().indexOf(q.toLowerCase())>-1)h+=row(s[0],"Free old song",'<button type="button" class="red" data-add="f'+i+'">Add</button>')});
+  if(tab==="songs"&&!h)h='<div class="kk-em">No song with that name.</div>';
+  if(tab==="mine"){mine.forEach(function(m){h+=row(m.title,"Saved on this phone",'<button type="button" data-del="'+m.id+'">Delete</button><button type="button" class="red" data-add="'+m.id+'">Add</button>')});
+    h+='<div style="padding-top:12px"><input type="text" class="kk-t" maxlength="40" placeholder="Song name"><input type="file" class="kk-f" accept="audio/*" style="margin-bottom:8px;max-width:100%"><textarea class="kk-w" rows="4" maxlength="4000" placeholder="Type the words, one line at a time"></textarea><label style="display:flex;gap:8px;margin-bottom:10px;font-size:13px"><input type="checkbox" class="kk-ok"> I made this music or have the right to use it.</label><button type="button" class="red" data-save="1" style="width:100%">Save my song</button></div>'}
+  if(tab==="queue"){queue.forEach(function(x,i){h+=row((i+1)+". "+find(x.id).title,x.by?x.by+" sings":"You sing",'<button type="button" data-rm="'+i+'">Remove</button>')});if(!h)h='<div class="kk-em"><b>No songs yet</b><br>Add a song and sing for your viewers.</div>'}
+  if(tab==="req"){reqs.forEach(function(x,i){h+=row(x.title,x.sing?x.name+" wants to sing it":x.name+" asks you to sing",'<button type="button" data-no="'+i+'">No</button><button type="button" class="red" data-yes="'+i+'">Add</button>')});if(!h)h='<div class="kk-em"><b>No requests yet</b><br>Viewers can ask from the karaoke card on your LIVE.</div>'}
+  return h;
+}
+function draw(){
+  if(!me)return;
+  var body=me.querySelector(".kk-body"),keep=body.scrollTop;
+  me.querySelectorAll("[data-tab]").forEach(function(b){var k=b.dataset.tab;b.className=k===tab?"on":"";b.textContent={songs:"Songs",mine:"My songs",queue:"Queue"+(queue.length?" ("+queue.length+")":""),req:"Requests"+(reqs.length?" ("+reqs.length+")":"")}[k]});
+  me.querySelector(".kk-q").hidden=tab!=="songs";
+  body.innerHTML=list();body.scrollTop=keep;
+  me.querySelector('[data-play]').textContent=P?"⏹ Stop":"▶ Play";
+}
+async function open(){
+  if(!hostLive()){tst("Go LIVE first.");return}
+  shut();on=true;await loadMine();
+  me=document.createElement("div");me.className="kk-ov";
+  me.innerHTML='<div class="kk-sh"><div class="kk-top"><b>🎤 Karaoke</b><button type="button" data-quit="1">Quit</button><button type="button" data-x="1" aria-label="Close">✕</button></div><div class="kk-tabs"><button type="button" data-tab="songs"></button><button type="button" data-tab="mine"></button><button type="button" data-tab="queue"></button><button type="button" data-tab="req"></button></div><div style="padding:8px 14px 0"><input type="search" class="kk-q" placeholder="Search"></div><div class="kk-body"></div><div class="kk-bar"><button type="button" data-play="1"></button><button type="button" data-next="1">⏭ Next</button></div></div>';
+  document.body.appendChild(me);
+  me.querySelector(".kk-q").oninput=function(){q=this.value;me.querySelector(".kk-body").innerHTML=list()};
+  me.onclick=async function(e){
+    if(e.target===me){shut();return}
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.x){shut();return}
+    if(d.quit){quit();return}
+    if(d.tab){tab=d.tab;draw();return}
+    if(d.add){if(queue.length>=20){tst("The queue is full.");return}queue.push({id:d.add});audio();tst("Added to the queue.");draw();return}
+    if(d.rm){queue.splice(+d.rm,1);draw();return}
+    if(d.no){reqs.splice(+d.no,1);draw();return}
+    if(d.yes){var r=reqs.splice(+d.yes,1)[0];queue.push({id:r.id,by:r.sing?r.name:""});if(r.sing)tst("Let "+r.name+" into a guest box so they can sing.");draw();return}
+    if(d.play){if(P)stopSong();else playNext();return}
+    if(d.next){playNext();return}
+    if(d.del){try{await store("readwrite",function(s){return s.delete(d.del)})}catch(x){}queue=queue.filter(function(x){return x.id!==d.del});await loadMine();send();draw();return}
+    if(d.save){
+      var t=me.querySelector(".kk-t").value.trim(),f=me.querySelector(".kk-f").files[0],w=me.querySelector(".kk-w").value;
+      if(!t||!f){tst("Add a name and a music file.");return}
+      if(f.size>25*1048576){tst("That file is too big. Use one under 25 MB.");return}
+      if(!me.querySelector(".kk-ok").checked){tst("Tick the box about your right to use it.");return}
+      b.disabled=true;
+      try{await store("readwrite",function(s){return s.put({id:"m"+Date.now(),title:t,words:w,blob:f})});await loadMine();send();draw();tst("Song saved on this phone.")}
+      catch(x){b.disabled=false;tst("Your phone could not save it.")}
+    }
+  };
+  draw();send();card();
+}
+
+/* ---------- the words card, host and viewers ---------- */
+var V=null,vroom=null,hroom=null,asked=0;
+function card(){
+  var el=document.getElementById("kkCard"),host=on&&hostLive(),v=!host&&V&&/^#\/live\//.test(location.hash)&&Date.now()-V.at<8000?V:null;
+  if(!host&&!v){if(el)el.remove();return}
+  var title=host?(cur?cur.title:""):v.title,by=host?(cur?cur.by:""):v.by,l=host?line:v.l,n=host?next:v.n;
+  var h='<small>🎤 '+(title?esc(title)+(by?" · "+esc(by)+" sings":""):"Karaoke is on")+'</small>'+(l?'<div class="l">'+esc(l)+'</div>':"")+(n?'<div class="n">'+esc(n)+'</div>':"")+
+    (host?'<button type="button" data-o="1">Songs</button>'+(P&&P.words&&P.words.length>1?'<button type="button" data-ln="1">Next line</button>':"")+(P?'<button type="button" data-s="1">Stop</button>':(queue.length?'<button type="button" data-n="1">Play next</button>':"")):'<button type="button" data-req="1">Request a song</button>');
+  if(!el){el=document.createElement("div");el.id="kkCard";document.body.appendChild(el);
+    el.onclick=function(e){var d=e.target.dataset;
+      if(d.o)open();if(d.s)stopSong();if(d.n)playNext();if(d.req)ask();
+      if(d.ln&&P&&P.words){P.manual=true;P.i=Math.min(P.words.length-1,P.i+1)}}}
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
+}
+setInterval(card,1000);
+function ask(){
+  if(!L.user){location.hash="#/login";return}
+  var all=S.map(function(s,i){return["f"+i,s[0]]}).concat(V&&V.mine||[]);
+  var o=document.createElement("div");o.className="kk-ov";
+  o.innerHTML='<div class="kk-sh"><div class="kk-top"><b>Request a song</b><button type="button" data-x="1">✕</button></div><div class="kk-body">'+all.map(function(s,i){return row(s[1],"",'<button type="button" data-i="'+i+'" data-w="0">Host sings</button><button type="button" class="red" data-i="'+i+'" data-w="1">I sing</button>')}).join("")+'</div></div>';
+  document.body.appendChild(o);
+  o.onclick=function(e){var b=e.target.closest("button");if(e.target===o||b&&b.dataset.x){o.remove();return}
+    if(!b||!L.viewRoom)return;
+    if(Date.now()-asked<15000){tst("Wait a few seconds before asking again.");return}
+    asked=Date.now();pub(L.viewRoom,{t:"kreq",id:all[+b.dataset.i][0],sing:+b.dataset.w});o.remove();
+    tst(+b.dataset.w?"Sent. Ask to join a guest box so you can sing.":"Request sent.")};
+}
+function onView(payload){
+  var d;try{d=JSON.parse(new TextDecoder().decode(payload))}catch(e){return}
+  if(!d||d.t!=="kar")return;
+  V=d.on?{at:Date.now(),title:String(d.title||""),by:String(d.by||""),l:String(d.l||""),n:String(d.n||""),mine:Array.isArray(d.mine)?d.mine.map(function(x){return[String(x[0]),String(x[1])]}).filter(function(x){return/^m\d+$/.test(x[0])}):[]}:null;card();
+}
+async function onHost(payload,p){
+  var d;try{d=JSON.parse(new TextDecoder().decode(payload))}catch(e){return}
+  if(!d||d.t!=="kreq"||!on||!p)return;
+  var s=find(String(d.id||"x"));if(!s||reqs.length>=30||reqs.some(function(r){return r.who===p.identity&&r.id===s.id}))return;
+  var r={who:p.identity,id:s.id,title:s.title,sing:!!d.sing,name:p.name||"A viewer"};reqs.push(r);
+  try{var x=await L.sb.from("profiles").select("*").eq("id",p.identity).maybeSingle();if(x.data)r.name=x.data.display_name||x.data.username||r.name}catch(e){}
+  tst("🎤 "+r.name+" asked for "+r.title);draw();
+}
+function listen(){
+  var LK=window.LivekitClient;if(!LK)return;
+  var v=/^#\/live\//.test(location.hash)?L.viewRoom:null,h=L.hostRoom;
+  if(v!==vroom){if(vroom&&vroom.off)try{vroom.off(LK.RoomEvent.DataReceived,onView)}catch(e){}V=null;vroom=v;if(v&&v.on)v.on(LK.RoomEvent.DataReceived,onView)}
+  if(h!==hroom){if(hroom&&hroom.off)try{hroom.off(LK.RoomEvent.DataReceived,onHost)}catch(e){}hroom=h;if(h&&h.on)h.on(LK.RoomEvent.DataReceived,onHost)}
+}
+L.karaokeSheet=open;
+L.__kar={songs:S};
+})();
+</script>
 <style id="tt-draw1">
 .dg-ov{position:fixed;inset:0;background:#0006;z-index:10040;display:flex;align-items:flex-end}
 .dg-sh{width:100%;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
@@ -21648,13 +21864,14 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
     if(k==="wish"){window.LSgoalsLive();return}
     if(k==="draw"){L.drawSheet();return}
     if(k==="vw"){L.wishSheet();return}
+    if(k==="kar"){L.karaokeSheet();return}
     if(k==="goody"){L.goodySheet();return}
     if(k==="wall"){L.wallSheet();return}
     if(k==="box"){L.tbOpen();return}
