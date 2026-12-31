@@ -2974,7 +2974,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       if (btn.dataset.busy) return;
       if (bc) {
         btn.dataset.busy = "1";
-        try { await bc.end(); } catch (err) { /* ignore */ }
+        try { await Promise.race([Promise.resolve(bc.end()).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); } catch (err) { /* ignore */ }
         bc = null; delete btn.dataset.busy;
         if (LS.mus) LS.mus.stop();
         $("#badge", view).firstChild.textContent = "● LIVE · ";
@@ -4484,7 +4484,8 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         try { if (tgStop) tgStop(); } catch (e) { /* ignore */ }
         if (gtiles) gtiles.clear();
         gaudio.remove();
-        try { await sb.rpc("host_set_seats", { p_stream: row.id, p_count: 0 }); } catch (e) { /* ignore */ }
+        sb.from("streams").update({ is_live: false }).eq("id", row.id).then(() => {}, () => {});
+        sb.rpc("host_set_seats", { p_stream: row.id, p_count: 0 }).then(() => {}, () => {});
         try { room.disconnect(); } catch (e) { /* ignore */ }
         try { if (loopNode) loopNode.disconnect(); if (o.loopVid) o.loopVid.muted = true; if (LS.mus && mixDest) { LS.mus.untap(mixDest); if (musDest) LS.mus.untap(musDest); } else if (actx) actx.close(); } catch (e) { /* ignore */ }
         try { await sb.from("streams").update({ is_live: false }).eq("id", row.id); } catch (e) { /* ignore */ }
