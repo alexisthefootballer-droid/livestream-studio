@@ -18509,6 +18509,141 @@ document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopP
 .vw-row .t small{color:#888;font-size:14px}
 .vw-empty{color:#888;text-align:center;padding:36px 10px;font-size:16px}
 </style>
+<style id="tt-wish1">
+html.vw-on .qk{display:none!important}
+.vw-card{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 200px);z-index:40;width:178px;max-height:34vh;display:flex;flex-direction:column;background:rgba(18,18,22,.62);border-radius:14px;color:#fff;font:600 13px system-ui;overflow:hidden}
+.vw-top{display:flex;justify-content:space-between;gap:6px;padding:6px 10px 0;font-size:11px;color:#ffd35a}
+.vw-list{overflow-y:auto}
+.vw-row{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:#fff;font:600 13px system-ui;text-align:left;padding:7px 10px}
+.vw-row.ask{background:#fe2c55}
+.vw-ic{position:relative;flex:none;width:30px;height:30px;font-size:24px;line-height:30px;text-align:center}
+.vw-ic svg,.vw-ic img{width:30px;height:30px}
+.vw-ic small{position:absolute;right:-4px;bottom:-4px;background:#000b;border-radius:999px;font:700 10px system-ui;line-height:1;padding:2px 5px}
+.vw-fold{border:0;background:#ffffff1c;color:#fff;padding:3px;font:700 12px system-ui}
+.vw-ov{position:fixed;inset:0;z-index:100002;background:#0007;display:flex;align-items:flex-end}
+.vw-sh{width:100%;max-width:520px;margin:0 auto;height:78vh;display:flex;flex-direction:column;background:#f4f4f5;color:#111;border-radius:18px 18px 0 0;font:14px system-ui}
+.vw-h{display:flex;align-items:center;gap:10px;padding:16px 16px 6px}.vw-h b{flex:1;font-size:21px}
+.vw-h button{border:0;background:#fff;color:#111;border-radius:999px;min-width:36px;height:36px;font:700 16px system-ui}
+.vw-body{flex:1;overflow-y:auto;padding:4px 16px 12px}.vw-body p{color:#555;margin:0 0 12px;line-height:1.4}
+.vw-it,.vw-box{background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:9px}
+.vw-it{display:flex;align-items:center;gap:11px}.vw-it span.t{flex:1;font-weight:700;overflow-wrap:anywhere}
+.vw-it button{border:0;background:none;color:#111;font-size:17px;padding:6px}
+.vw-box label{display:block;font-weight:700;margin-bottom:8px}.vw-box input[type=text],.vw-box select{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:2px solid #e3e3e6;border-radius:10px;padding:10px;font-size:16px;background:#fff;color:#111}
+.vw-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.vw-chips button{border:0;border-radius:999px;background:#ececee;color:#111;padding:7px 11px;font:600 13px system-ui}
+.vw-sw{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:9px;font-weight:700}.vw-sw small{display:block;font-weight:400;color:#666;margin-top:3px}.vw-sw input{flex:none;width:22px;height:22px;accent-color:#fe2c55}
+.vw-foot{display:flex;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px)}
+.vw-foot button{flex:1;border:0;border-radius:12px;padding:14px;font:700 16px system-ui;background:#e4e4e7;color:#111}.vw-foot .go{background:#fe2c55;color:#fff}.vw-foot button:disabled{opacity:.5}
+</style>
+<script id="tt-wish1js">
+(function(){
+"use strict";
+var LS=window.LS;if(!LS)return;
+var IDEAS=["Say hi","Heart gesture","Sing one line","Funny face","Robot dance","Say your name in a movie voice","10 push-ups","Tell a joke","Animal sound","Talk like a sports announcer"];
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tst(m){var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;top:38%;transform:translateX(-50%);background:#000e;color:#fff;padding:13px 18px;border-radius:14px;z-index:100004;font:600 15px system-ui;max-width:84vw;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function gifts(){var seen={};return(LS.GIFTS||[]).filter(function(g){if(!g.cost||g.name==="Level Up Ship"||seen[g.name])return false;seen[g.name]=1;return true}).sort(function(a,b){return a.cost-b.cost})}
+function gift(n){return gifts().filter(function(g){return g.name===n})[0]||{name:n,icon:"🎁",cost:0}}
+function hosting(){return !!(LS.hostStreamId&&document.querySelector(".preview.pin"))}
+function ctx(){if(LS.curLive&&/#\/live\//.test(location.hash))return{id:LS.curLive.streamId,host:false};if(hosting())return{id:LS.hostStreamId,host:true};return null}
+
+/* ---------- card on the LIVE ---------- */
+var card=null,board=null,boardId=null,fold=false,ask=null,askT=0,busy=false,sig="",at=0;
+function mmss(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function drop(){document.documentElement.classList.remove("vw-on");if(card){card.remove();card=null;sig=""}}
+function draw(){
+  var c=ctx();if(!c||!board||boardId!==c.id||!board.items){drop();return}
+  if(!card){card=document.createElement("div");card.className="vw-card";document.body.appendChild(card);card.addEventListener("click",tap)}
+  document.documentElement.classList.add("vw-on");
+  var top=[];if(board.points!=null)top.push("<span>⭐ "+board.points+" points</span>");if(board.since)top.push("<span>⏱ "+mmss(Math.max(0,Math.floor((Date.now()-new Date(board.since))/1000)))+"</span>");
+  var h=(top.length?'<div class="vw-top">'+top.join("")+"</div>":"")+(fold?"":'<div class="vw-list">'+board.items.map(function(w,i){var on=ask===w.g;return'<button type="button" class="vw-row'+(on?" ask":"")+'" data-i="'+i+'"><span class="vw-ic">'+gift(w.g).icon+"<small>"+w.n+"</small></span><span>"+(on?"Send 🪙 "+w.cost+"?":esc(w.t))+"</span></button>"}).join("")+"</div>")+'<button type="button" class="vw-fold" data-fold="1" aria-label="Show or hide wishes">'+(fold?"⭐ Wishes ˅":"˄")+"</button>";
+  if(h!==sig){sig=h;var l=card.querySelector(".vw-list"),y=l?l.scrollTop:0;card.innerHTML=h;l=card.querySelector(".vw-list");if(l)l.scrollTop=y}
+}
+async function tap(e){
+  var b=e.target.closest("button");if(!b)return;e.stopPropagation();
+  if(b.dataset.fold){fold=!fold;draw();return}
+  var c=ctx(),w=c&&board&&board.items[+b.dataset.i];if(!w||busy)return;
+  if(c.host){openSheet();return}
+  if(!LS.user){location.hash="#/login";return}
+  if(ask!==w.g||Date.now()-askT>4000){ask=w.g;askT=Date.now();draw();return}
+  ask=null;busy=true;
+  var g=gift(w.g),r=LS.spendGift?await LS.spendGift(g,(LS.curLive&&LS.curLive.hostId)||null,c.id):{ok:false};busy=false;
+  if(!r.ok){if(r.reason==="not_enough_coins"){tst("Not enough coins.");location.hash="#/recharge"}else tst(r.reason==="ended"?"This LIVE has ended.":"Could not send it. Try again.")}
+  else{var room=document.querySelector(".room");try{if(room&&LS.giftFx)LS.giftFx(room,g,"You")}catch(x){}tst(w.g+" sent 🎁");at=0}
+  draw();
+}
+async function poll(){
+  var c=ctx();if(!c||!LS.sb){board=null;draw();return}
+  at=Date.now();
+  try{var r=await LS.sb.rpc("wish_board",{p_stream:c.id});if(!r.error){board=r.data&&r.data.items?r.data:null;boardId=c.id}}catch(e){}
+  draw();
+}
+setInterval(function(){
+  var c=ctx();if(!c){board=null;drop();return}
+  if(ask&&Date.now()-askT>4000)ask=null;
+  if(Date.now()-at>4000||boardId!==c.id&&Date.now()-at>1000)poll();else draw();
+},1000);
+
+/* ---------- host setup ---------- */
+var sh=null;
+async function openSheet(){
+  if(!LS.user){location.hash="#/login";return}
+  if(sh)sh.remove();
+  var st={items:[],auto:false,points:true,timer:false,on_stream:null,off_stream:null},page="list",edit=-1,form=null,saving=false;
+  sh=document.createElement("div");sh.className="vw-ov";document.body.appendChild(sh);var me=sh;
+  sh.innerHTML='<div class="vw-sh"><div class="vw-h"><b>Viewer Wishes</b></div><div class="vw-body"><p>Loading…</p></div></div>';
+  var r=await LS.sb.from("viewer_wishes").select("*").eq("host_id",LS.user.id).maybeSingle();
+  if(sh!==me)return;
+  if(r.error){tst("Could not load your wishes.");close();return}
+  if(r.data)st=r.data;
+  else st.items=[{t:"Say hi",g:"Rose"},{t:"Heart gesture",g:"Finger Heart"}].filter(function(x){return gift(x.g).cost});
+  if(!Array.isArray(st.items))st.items=[];
+  function close(){if(sh){sh.remove();sh=null}}
+  function running(){var id=hosting()&&LS.hostStreamId;return !!id&&st.items.length>0&&(st.on_stream===id||st.auto&&st.off_stream!==id)}
+  function used(){return st.items.filter(function(x,i){return i!==edit}).map(function(x){return x.g})}
+  function paint(){
+    var title="Viewer Wishes",body="",foot="";
+    if(page==="set"){title="Settings";
+      body=[["points","Display points","1 coin used for gifting = 1 point"],["timer","Display timer","How long your wishes have been running"],["auto","Start Viewer Wishes automatically","Every time you go LIVE. You can end it anytime."]].map(function(x){return'<label class="vw-sw"><span>'+x[1]+"<small>"+x[2]+'</small></span><input type="checkbox" data-sw="'+x[0]+'"'+(st[x[0]]?" checked":"")+"></label>"}).join("");
+      foot='<button type="button" class="go" data-save="1">Save</button>';
+    }else if(page==="form"){title=edit<0?"New wish":"Edit wish";
+      var u=used();
+      body='<div class="vw-box"><label>What you will do<input type="text" id="vwT" maxlength="40" value="'+esc(form.t)+'" placeholder="Example: Say hi"></label></div><div class="vw-chips">'+IDEAS.map(function(x){return'<button type="button" data-idea="'+esc(x)+'">'+esc(x)+"</button>"}).join("")+'</div><div class="vw-box"><label>For this gift<select id="vwG">'+gifts().filter(function(g){return u.indexOf(g.name)<0}).map(function(g){return'<option value="'+esc(g.name)+'"'+(g.name===form.g?" selected":"")+">"+esc(g.name)+" · "+g.cost+(g.cost===1?" coin":" coins")+"</option>"}).join("")+"</select></label></div>";
+      foot=(edit<0?"":'<button type="button" data-del="1">Delete</button>')+'<button type="button" class="go" data-ok="1">Done</button>';
+    }else{
+      body="<p>Set up to 20 wishes. Each one is something you will do, paired with a gift you choose.</p>"+(st.items.length?st.items.map(function(x,i){var g=gift(x.g);return'<div class="vw-it"><span class="vw-ic">'+g.icon+"<small>"+g.cost+'</small></span><span class="t">'+esc(x.t)+'</span><button type="button" data-edit="'+i+'" aria-label="Edit">✎</button></div>'}).join(""):'<div class="vw-box">No wishes yet. Tap ＋ to add your first one.</div>');
+      foot=(running()?'<button type="button" data-end="1">End</button>':"")+'<button type="button" class="go" data-save="1"'+(st.items.length||running()?"":" disabled")+">Save ("+st.items.length+")</button>";
+    }
+    me.innerHTML='<div class="vw-sh"><div class="vw-h">'+(page==="list"?"":'<button type="button" data-back="1" aria-label="Back">‹</button>')+"<b>"+title+"</b>"+(page==="list"?(st.items.length<20?'<button type="button" data-add="1" aria-label="Add a wish">＋</button>':"")+'<button type="button" data-set="1" aria-label="Settings">⚙</button><button type="button" data-x="1" aria-label="Close">✕</button>':"")+'</div><div class="vw-body">'+body+'</div><div class="vw-foot">'+foot+"</div></div>";
+  }
+  me.addEventListener("input",function(e){if(e.target.id==="vwT")form.t=e.target.value;if(e.target.id==="vwG")form.g=e.target.value});
+  me.addEventListener("change",function(e){if(e.target.id==="vwG")form.g=e.target.value;if(e.target.dataset.sw)st[e.target.dataset.sw]=e.target.checked});
+  me.addEventListener("click",async function(e){
+    e.stopPropagation();
+    if(e.target===me){close();return}
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.x){close();return}
+    if(d.back){page="list";paint();return}
+    if(d.set){page="set";paint();return}
+    if(d.add||d.edit){edit=d.edit?+d.edit:-1;var u=used(),first=gifts().filter(function(g){return u.indexOf(g.name)<0})[0];form=edit<0?{t:"",g:first?first.name:""}:{t:st.items[edit].t,g:st.items[edit].g};page="form";paint();return}
+    if(d.idea){form.t=d.idea;me.querySelector("#vwT").value=d.idea;return}
+    if(d.del){st.items.splice(edit,1);page="list";paint();return}
+    if(d.ok){var t=form.t.trim();if(!t){tst("Write what you will do.");return}
+      try{if(LS.moderate){var m=await LS.moderate(t,"dm");if(m&&m.allowed===false){tst(m.message||"It breaks the chat rules.");return}}}catch(x){}
+      var w={t:t,g:form.g};if(edit<0)st.items.push(w);else st.items[edit]=w;page="list";paint();return}
+    if(d.end){var er=await LS.sb.rpc("wish_end",{p_stream:LS.hostStreamId});if(er.error){tst("Could not end it. Try again.");return}close();tst("Viewer Wishes ended.");at=0;return}
+    if(d.save&&!saving){saving=true;
+      var live=hosting()?LS.hostStreamId:null;
+      var sv=await LS.sb.rpc("wish_save",{p_items:st.items,p_auto:st.auto,p_points:st.points,p_timer:st.timer,p_stream:page==="set"&&!running()?null:live});saving=false;
+      if(sv.error){tst(/same_gift/.test(sv.error.message||"")?"Use a different gift for each wish.":"Could not save. Try again.");return}
+      at=0;
+      if(page==="set"){page="list";tst("Saved ✓");paint();return}
+      close();tst(!st.items.length?"Saved ✓":live?"⭐ Viewer Wishes are on your LIVE.":"Saved ✓ Open it during your LIVE and tap Save to show them.");return}
+  });
+  paint();
+}
+LS.wishSheet=openSheet;
+})();
+</script>
 <style id="tt-draw1">
 .dg-ov{position:fixed;inset:0;background:#0006;z-index:10040;display:flex;align-items:flex-end}
 .dg-sh{width:100%;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
@@ -21251,12 +21386,13 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
     if(k==="wish"){window.LSgoalsLive();return}
     if(k==="draw"){L.drawSheet();return}
+    if(k==="vw"){L.wishSheet();return}
     if(k==="box"){L.tbOpen();return}
     if(k==="fan"){L.tbOpen("fan");return}
     var t=document.getElementById(k==="poll"?"plBtn":k==="goal"?"glBtn":"plCard");if(t)t.click()});
