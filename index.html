@@ -19580,6 +19580,32 @@ setInterval(function(){
 window.addEventListener("hashchange",function(){shut();card(null)});
 })();
 </script>
+<script id="tt-swm1js">
+/* Go LIVE screen: slide left or right to move between Voice chat, Device camera, LIVE Studio and Mobile gaming */
+(function(){
+  var x=0,y=0,t=0,on=false;
+  function blocked(el){
+    if(el.closest("input,textarea,select,[role=dialog]"))return true;
+    for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+      var s=getComputedStyle(el);if(s.position==="fixed"&&+s.zIndex>=500)return true;
+    }
+    return false;
+  }
+  document.addEventListener("touchstart",function(e){
+    on=e.touches.length===1&&document.documentElement.classList.contains("gl-setup")&&!!document.getElementById("srcBox")&&!document.querySelector(".preview.pin")&&!blocked(e.target);
+    if(on){x=e.touches[0].clientX;y=e.touches[0].clientY;t=Date.now()}
+  },{passive:true,capture:true});
+  document.addEventListener("touchend",function(e){
+    if(!on)return;on=false;
+    var c=e.changedTouches[0],dx=c.clientX-x,dy=c.clientY-y;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-t>800)return;
+    var list=[].slice.call(document.querySelectorAll("#srcBox [data-src]")),i=-1;
+    list.forEach(function(b,n){if(b.classList.contains("on"))i=n});
+    var b=list[i+(dx<0?1:-1)];if(i<0||!b)return;
+    b.click();if(b.scrollIntoView)b.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+  },{passive:true,capture:true});
+})();
+</script>
 <style id="tt-draw1">
 .dg-ov{position:fixed;inset:0;background:#0006;z-index:10040;display:flex;align-items:flex-end}
 .dg-sh{width:100%;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
