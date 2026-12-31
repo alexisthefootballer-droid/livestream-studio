@@ -4003,6 +4003,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       if (b.id === "tlx") { ctx.close(); return; }
       if (b.id === "tlback") { vw = "main"; render(); return; }
       if (b.dataset.go === "seats") { ctx.close(); ctx.openSeats(); return; }
+      if (b.dataset.go === "mods" && LS.modsManager) { ctx.close(); LS.modsManager(); return; }
       if (b.dataset.go === "grp") { if (live()) { const d = document.createElement("div"); d.className = "sp-toast"; d.textContent = "End your LIVE first, then open Group chats in your Inbox."; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); } else { ctx.close(); location.hash = "#/inbox"; } return; }
       if (b.dataset.go === "promote") { if (!live()) { const d = document.createElement("div"); d.className = "sp-toast"; d.textContent = "Go LIVE first."; d.style.zIndex = 9999; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); return; } ctx.close(); if (LS.promoteSheet) LS.promoteSheet({ stream: ctx.streamId() }); return; }
       if (b.dataset.go === "modset") { if (!live()) { const d = document.createElement("div"); d.className = "sp-toast"; d.textContent = "Go LIVE first."; d.style.zIndex = 9999; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); return; } ctx.close(); if (LS.modSheet) LS.modSheet({ stream: ctx.streamId() }); return; }
@@ -4746,10 +4747,12 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
           const chat = $("#chat", v);
           const hostMods = new Set();
           sb.from("moderators").select("user_id").eq("host_id", st.host_id).then(({ data }) => { (data || []).forEach((r) => hostMods.add(r.user_id)); }, () => {});
-          const canMod = () => st.host_id === myId || hostMods.has(myId);
+          const canMod = () => st.host_id === myId || hostMods.has(myId) || !!(LS.modPerms && LS.modPerms());
           chat.addEventListener("click", async (e) => {
             const el = e.target.closest("[data-del]");
-            if (!el || !canMod() || !confirm("Delete this message?")) return;
+            if (!el || !canMod()) return;
+            if (LS.modComment && LS.modComment(el, st.id)) return;
+            if (!confirm("Delete this message?")) return;
             const { error } = await sb.from("messages").delete().eq("id", el.dataset.mid);
             if (!error) el.remove();
           });
@@ -11129,22 +11132,22 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     const sh = document.createElement("div"); sh.className = "md-sh"; ov.appendChild(sh);
     document.body.appendChild(ov);
     ov.addEventListener("click", (e) => { if (e.target === ov) ov.remove(); });
-    let view = "home", mutes = [], chat = [], cfg = { chat_strict: false, blocked_words: "" };
+    let view = "home", mutes = [], chat = [], cfg = { chat_strict: false, blocked_words: "" }, pm = { comments: true, mute: true, block: true, guests: true, polls: true, pin: true, host: true };
     const head = (t, back) => `<div class="md-h">${back ? '<button class="md-b" data-go="home">‹</button>' : "<span></span>"}<b>${t}</b><button class="md-b" data-close="1">✕</button></div>`;
     const person = (p, btns) => `<div class="md-r"><span class="md-a">${av(p.avatar, p.name)}</span><b>${esc(p.name || "user")}</b>${btns}</div>`;
     function draw() {
       if (view === "home") {
-        sh.innerHTML = head("Moderator settings") + `<div class="md-card"><button data-go="comment">Comment settings<i>›</i></button><button data-go="muted">Muted accounts<small>Muted for the rest of the LIVE</small><i>›</i></button><button data-go="blocked">Blocked accounts<i>›</i></button></div>`;
+        sh.innerHTML = head("Moderator settings") + `<div class="md-card">${pm.comments ? '<button data-go="comment">Comment settings<i>›</i></button>' : ""}<button data-go="muted">Muted accounts<small>Muted for the rest of the LIVE</small><i>›</i></button><button data-go="blocked">Blocked accounts<i>›</i></button>${!pm.host && pm.guests ? '<button data-tool="guests">Guest requests<i>›</i></button>' : ""}${!pm.host && pm.polls ? '<button data-tool="polls">Polls<i>›</i></button>' : ""}${!pm.host && (pm.pin || pm.comments) ? '<p class="md-n" style="padding:10px 14px">Tap a comment in the chat to pin or delete it.</p>' : ""}</div>`;
       } else if (view === "comment") {
         sh.innerHTML = head("Comment settings", true) + `<label class="md-sw"><div><b>Strict chat filter</b><small>Also hide rude, mocking or off-topic messages.</small></div><input type="checkbox" id="mdst" ${cfg.chat_strict ? "checked" : ""}></label>
           <label class="md-l">Blocked words<small>Separate words with commas.</small></label><textarea id="mdw" maxlength="1000" rows="3" placeholder="word1, word2">${esc(cfg.blocked_words || "")}</textarea><button class="md-save" id="mdsave">Save</button>`;
       } else if (view === "muted") {
         const m = mutes.filter((x) => x.kind === "mute");
-        sh.innerHTML = head("Muted accounts", true) + (m.length ? m.map((p) => person(p, `<button data-un="${p.uid}">Unmute</button>`)).join("") : `<p class="md-e">No muted accounts.</p>`)
-          + `<h5>Recent chatters</h5>` + (chat.length ? chat.map((p) => person(p, `<button data-mu="${p.uid}">Mute</button><button data-bl="${p.uid}" class="red">Block</button>`)).join("") : `<p class="md-e">No one has chatted yet.</p>`);
+        sh.innerHTML = head("Muted accounts", true) + (m.length ? m.map((p) => person(p, pm.mute ? `<button data-un="${p.uid}">Unmute</button>` : "")).join("") : `<p class="md-e">No muted accounts.</p>`)
+          + `<h5>Recent chatters</h5>` + (chat.length ? chat.map((p) => person(p, (pm.mute ? `<button data-mu="${p.uid}">Mute</button>` : "") + (pm.block ? `<button data-bl="${p.uid}" class="red">Block</button>` : ""))).join("") : `<p class="md-e">No one has chatted yet.</p>`);
       } else if (view === "blocked") {
         const m = mutes.filter((x) => x.kind === "block");
-        sh.innerHTML = head("Blocked accounts", true) + `<p class="md-n">Blocked people cannot chat or ask to join as a guest in this LIVE.</p>` + (m.length ? m.map((p) => person(p, `<button data-un="${p.uid}">Unblock</button>`)).join("") : `<p class="md-e">No blocked accounts.</p>`);
+        sh.innerHTML = head("Blocked accounts", true) + `<p class="md-n">Blocked people cannot chat or ask to join as a guest in this LIVE.</p>` + (m.length ? m.map((p) => person(p, pm.block ? `<button data-un="${p.uid}">Unblock</button>` : "")).join("") : `<p class="md-e">No blocked accounts.</p>`);
       }
     }
     async function refresh() {
@@ -11158,6 +11161,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     }
     sh.addEventListener("click", async (e) => {
       if (e.target.closest("[data-close]")) { ov.remove(); return; }
+      const tl = e.target.closest("[data-tool]"); if (tl) { ov.remove(); (tl.dataset.tool === "guests" ? LS.modGuests : LS.modPolls)(o.stream); return; }
       const g = e.target.closest("[data-go]"); if (g) { view = g.dataset.go; draw(); return; }
       const un = e.target.closest("[data-un]"); if (un) return setKind(un.dataset.un, "none");
       const mu = e.target.closest("[data-mu]"); if (mu) return setKind(mu.dataset.mu, "mute");
@@ -11170,6 +11174,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
     (async () => {
       sh.innerHTML = '<p class="md-e">Loading…</p>';
       try { const { data } = await sb.from("streams").select("chat_strict,blocked_words").eq("id", o.stream).maybeSingle(); if (data) cfg = data; } catch (e) { /* ignore */ }
+      try { const { data } = await sb.rpc("mod_my_perms", { p_stream: o.stream }); if (data) pm = data; } catch (e) { /* ignore */ }
       await refresh(); draw();
     })();
   };
@@ -21548,6 +21553,118 @@ setInterval(function(){
   else if(a&&!a.paused)a.pause();
   window.LSawake=a;
 },1000);
+})();
+</script>
+<script id="tt-mods1js">
+/* Moderators: add friends, choose what each one can do, records, and the moderator's own tools. */
+(function(){
+var LS=window.LS;if(!LS||!LS.sb)return;var sb=LS.sb;
+var PERMS=[["General",[["comments","Comment settings","Strict filter, blocked words and deleting comments."],["mute","Mute accounts",""],["block","Block accounts",""]]],["Multi-guest LIVE",[["guests","Manage guests","Accept, decline and remove guests."]]],["Engagement",[["polls","Polls","Start and end polls."],["pin","Pin comments","Pin a comment on your LIVE."]]]];
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var d=document.createElement("div");d.className="sp-toast";d.textContent=t;d.style.zIndex=10100;document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function av(p){return'<span class="mo-av">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.name||"?").slice(0,1).toUpperCase()))+'</span>'}
+function nm(p){return p.display_name||p.username||"user"}
+function days(t){var d=Math.floor((Date.now()-new Date(t).getTime())/864e5);return d<1?"Added today":"Added "+d+" day"+(d>1?"s":"")+" ago"}
+function sheet(){var o=document.createElement("div");o.className="mo-ov";o.innerHTML='<div class="mo-sh"></div>';document.body.appendChild(o);o.addEventListener("click",function(e){if(e.target===o)o.remove()});return o}
+function head(t,right){return'<div class="mo-h"><button type="button" class="mo-ib" data-back="1" aria-label="Back">‹</button><b>'+t+'</b>'+(right||"<i></i>")+'</div>'}
+async function profiles(ids){if(!ids.length)return{};var r=await sb.from("profiles").select("id,username,display_name,avatar_url").in("id",ids),m={};(r.data||[]).forEach(function(p){p.name=nm(p);m[p.id]=p});return m}
+
+LS.modsManager=function(){
+  if(!LS.user){location.hash="#/auth";return}
+  var o=sheet(),s=o.firstChild,view="list",mods=[],who={},cur=null,seq=0;
+  async function load(){var r=await sb.from("moderators").select("user_id,perms,created_at").eq("host_id",LS.user.id).order("created_at",{ascending:true});if(r.error)throw r.error;mods=r.data||[];who=await profiles(mods.map(function(m){return m.user_id}));if(LS.hostLists)LS.hostLists.mods=new Set(mods.map(function(m){return m.user_id}))}
+  function list(){view="list";
+    s.innerHTML=head("Moderators ("+mods.length+"/30)",'<button type="button" class="mo-ib" data-help="1" aria-label="Help">?</button>')+'<div class="mo-body">'+(mods.length?mods.map(function(m){var p=who[m.user_id]||{name:"user"};return'<button type="button" class="mo-r" data-mod="'+m.user_id+'">'+av(p)+'<span class="mo-t"><b>'+esc(p.name)+'</b><small>'+days(m.created_at)+'</small></span><em>›</em></button>'}).join(""):'<div class="mo-empty">No moderators yet.<br><button type="button" class="mo-go" data-add="1">Add moderator</button></div>')+'</div><div class="mo-foot"><button type="button" data-rec="1">📄 Records</button><button type="button" data-add="1">👤＋ Manage</button></div>'}
+  function access(uid){view="access";cur=uid;var m=mods.filter(function(x){return x.user_id===uid})[0],p=who[uid]||{name:"user"};if(!m){list();return}
+    s.innerHTML=head("Manage access")+'<div class="mo-body"><div class="mo-r">'+av(p)+'<span class="mo-t"><b>'+esc(p.name)+'</b><small>'+days(m.created_at)+'</small></span></div>'+PERMS.map(function(g){return'<h5>'+g[0]+'</h5><div class="mo-card">'+g[1].map(function(x){return'<label class="mo-sw"><span><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':'')+'</span><input type="checkbox" data-p="'+x[0]+'"'+((m.perms||{})[x[0]]!==false?" checked":"")+'></label>'}).join("")+'</div>'}).join("")+'<button type="button" class="mo-rm" data-rm="1">Remove moderator</button></div><div class="mo-foot"><button type="button" class="mo-go" data-ok="1">Confirm</button></div>'}
+  async function manage(){view="manage";
+    s.innerHTML=head("Manage moderators ("+mods.length+"/30)")+'<input class="mo-q" type="search" placeholder="Search accounts" autocapitalize="none" autocomplete="off"><div class="mo-body"><div class="mo-empty">Loading…</div></div>';
+    var q=s.querySelector(".mo-q");q.oninput=function(){clearTimeout(q.t);q.t=setTimeout(function(){find(q.value)},300)};find("")}
+  async function find(text){
+    var n=++seq,body=s.querySelector(".mo-body"),rows=[];text=text.replace(/[^\p{L}\p{N}_ .-]/gu,"").trim();
+    try{
+      if(text){var r=await sb.from("profiles").select("id,username,display_name,avatar_url").or("username.ilike.*"+text+"*,display_name.ilike.*"+text+"*").limit(20);rows=r.data||[]}
+      else{var f=await Promise.all([sb.from("follows").select("followee_id").eq("follower_id",LS.user.id).limit(60),sb.from("follows").select("follower_id").eq("followee_id",LS.user.id).limit(60)]),ids=[];(f[0].data||[]).forEach(function(x){ids.push(x.followee_id)});(f[1].data||[]).forEach(function(x){ids.push(x.follower_id)});rows=Object.values(await profiles(Array.from(new Set(ids))))}
+    }catch(e){}
+    if(n!==seq||view!=="manage"||!body)return;
+    var have=new Set(mods.map(function(m){return m.user_id}));
+    rows=rows.filter(function(p){return p.id!==LS.user.id&&!have.has(p.id)});
+    body.innerHTML=rows.map(function(p){p.name=nm(p);return'<div class="mo-r">'+av(p)+'<span class="mo-t"><b>'+esc(p.name)+'</b><small>@'+esc(p.username)+'</small></span><button type="button" class="mo-add" data-new="'+p.id+'">Add</button></div>'}).join("")||'<div class="mo-empty">'+(text?"No account found.":"Search a name to add a moderator.")+'</div>'}
+  async function records(){view="records";s.innerHTML=head("Records")+'<div class="mo-body"><div class="mo-empty">Loading…</div></div>';
+    var r=await sb.rpc("mod_records"),a=r.data||[];if(view!=="records")return;
+    s.querySelector(".mo-body").innerHTML=r.error?'<div class="mo-empty">Could not load. Try again.</div>':a.map(function(x){return'<div class="mo-r"><span class="mo-t"><b>'+esc(x.mod||"Moderator")+'</b><small>'+esc(x.action)+(x.target?": "+esc(x.target):"")+' · '+esc(new Date(x.at).toLocaleString())+'</small></span></div>'}).join("")||'<div class="mo-empty">Nothing yet. What your moderators do shows here.</div>'}
+  s.addEventListener("click",async function(e){
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.back){if(view==="list")o.remove();else list();return}
+    if(d.help){toast("Moderators help you look after your LIVE. Tap one to choose what they can do.");return}
+    if(d.add){manage();return}
+    if(d.rec){records();return}
+    if(d.mod){access(d.mod);return}
+    if(d.new){b.disabled=true;var id=d.new,r=await sb.from("moderators").insert({host_id:LS.user.id,user_id:id});if(r.error){b.disabled=false;toast(mods.length>=30?"You already have 30 moderators.":"Could not add. Try again.");return}try{await load()}catch(x){}access(id);return}
+    if(d.ok){var perms={};s.querySelectorAll("[data-p]").forEach(function(c){perms[c.dataset.p]=c.checked});b.disabled=true;var u=await sb.from("moderators").update({perms:perms}).eq("host_id",LS.user.id).eq("user_id",cur);if(u.error){b.disabled=false;toast("Could not save. Try again.");return}try{await load()}catch(x){}toast("Saved ✔");list();return}
+    if(d.rm){if(!confirm("Remove this moderator?"))return;var z=await sb.from("moderators").delete().eq("host_id",LS.user.id).eq("user_id",cur);if(z.error){toast("Could not remove. Try again.");return}try{await load()}catch(x){}list()}
+  });
+  s.innerHTML=head("Moderators")+'<div class="mo-body"><div class="mo-empty">Loading…</div></div>';
+  load().then(list,function(){s.querySelector(".mo-body").innerHTML='<div class="mo-empty">Could not load. Try again.</div>'});
+};
+
+/* moderator's guest requests and poll screens */
+async function guests(sid){
+  var o=sheet(),s=o.firstChild;
+  async function draw(){var r=await sb.from("seat_requests").select("id,user_id,status").eq("stream_id",sid).in("status",["pending","accepted"]).order("id",{ascending:true}),a=r.data||[],p=await profiles(a.map(function(x){return x.user_id}));
+    s.innerHTML=head("Guest requests")+'<div class="mo-body">'+(a.map(function(x){var u=p[x.user_id]||{name:"user"};return'<div class="mo-r">'+av(u)+'<span class="mo-t"><b>'+esc(u.name)+'</b><small>'+(x.status==="accepted"?"On the LIVE":"Wants to join")+'</small></span>'+(x.status==="pending"?'<button type="button" class="mo-add" data-a="accepted" data-id="'+x.id+'">Accept</button><button type="button" class="mo-x" data-a="declined" data-id="'+x.id+'">Decline</button>':'<button type="button" class="mo-x" data-a="removed" data-id="'+x.id+'">Remove</button>')+'</div>'}).join("")||'<div class="mo-empty">No requests right now.</div>')+'</div>'}
+  s.addEventListener("click",async function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.back){o.remove();return}if(!b.dataset.a)return;b.disabled=true;var r=await sb.rpc("host_seat_action",{p_id:+b.dataset.id,p_status:b.dataset.a});if(r.error)toast(/seats_full/.test(r.error.message||"")?"All seats are full.":"Could not save. Try again.");draw()});
+  draw();
+}
+async function polls(sid){
+  var o=sheet(),s=o.firstChild;
+  async function draw(){var r=await sb.from("live_polls").select("id,question").eq("stream_id",sid).eq("active",true).limit(1),p=r.data&&r.data[0];
+    s.innerHTML=head("Polls")+'<div class="mo-body">'+(p?'<div class="mo-r"><span class="mo-t"><b>'+esc(p.question)+'</b><small>Running now</small></span><button type="button" class="mo-x" data-end="'+p.id+'">End</button></div>':'<input class="mo-q" maxlength="120" placeholder="Your question"><input class="mo-q o" maxlength="40" placeholder="Answer 1"><input class="mo-q o" maxlength="40" placeholder="Answer 2"><input class="mo-q o" maxlength="40" placeholder="Answer 3 (optional)"><input class="mo-q o" maxlength="40" placeholder="Answer 4 (optional)"><button type="button" class="mo-go" data-start="1">Start poll</button>')+'</div>'}
+  s.addEventListener("click",async function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.back){o.remove();return}
+    if(b.dataset.end){await sb.rpc("poll_end",{p_poll:+b.dataset.end});draw();return}
+    if(b.dataset.start){var q=s.querySelector(".mo-q").value.trim(),a=Array.from(s.querySelectorAll(".mo-q.o")).map(function(i){return i.value.trim()}).filter(Boolean);if(!q||a.length<2){toast("Type a question and two answers.");return}
+      try{if(LS.moderate){var m=await LS.moderate(q+" "+a.join(" "),"dm");if(m&&m.allowed===false){toast("That breaks the chat rules.");return}}}catch(x){}
+      b.disabled=true;var r=await sb.rpc("poll_create",{p_stream:sid,p_question:q,p_options:a});if(r.error){b.disabled=false;toast("The poll could not start.");return}draw()}});
+  draw();
+}
+LS.modGuests=guests;LS.modPolls=polls;
+
+/* what a moderator can do on the LIVE they are watching, and the pinned comment everyone sees */
+var mine={sid:null,perms:null,at:0},busy=false;
+function liveId(){var m=location.hash.match(/^#\/live\/([0-9a-f-]{20,})/i);if(m)return m[1];return document.querySelector(".preview.pin")&&LS.hostStreamId||null}
+function drop(id){var x=document.getElementById(id);if(x)x.remove()}
+LS.modPerms=function(){return mine.perms};
+async function tick(){
+  if(busy)return;busy=true;
+  try{
+    var sid=liveId();
+    if(!sid){drop("moFab");drop("moPin");mine={sid:null,perms:null,at:0};return}
+    if(LS.user&&(mine.sid!==sid||Date.now()-mine.at>20000)){var r=await sb.rpc("mod_my_perms",{p_stream:sid});mine={sid:sid,perms:r.data||null,at:Date.now()}}
+    var p=mine.perms;
+    if(p&&!p.host){if(!document.getElementById("moFab")){var f=document.createElement("button");f.type="button";f.id="moFab";f.textContent="🛡 Moderator";f.onclick=function(){LS.modSheet({stream:liveId()})};document.body.appendChild(f)}}else drop("moFab");
+    var s=await sb.from("streams").select("pinned_msg,is_live").eq("id",sid).limit(1),row=s.data&&s.data[0],pm=row&&row.is_live!==false&&row.pinned_msg;
+    if(!pm){drop("moPin");return}
+    var el=document.getElementById("moPin");if(!el){el=document.createElement("div");el.id="moPin";document.body.appendChild(el)}
+    var html='<span>📌 <b>'+esc(pm.name)+'</b> '+esc(pm.body)+'</span>'+(p&&p.pin?'<button type="button" aria-label="Unpin">✕</button>':'');
+    if(el.__h!==html){el.__h=html;el.innerHTML=html;var x=el.querySelector("button");if(x)x.onclick=async function(){await sb.rpc("mod_pin",{p_stream:sid,p_msg:null});tick()}}
+  }catch(e){}finally{busy=false}
+}
+setInterval(tick,5000);setTimeout(tick,1500);window.addEventListener("hashchange",function(){drop("moPin");drop("moFab");setTimeout(tick,800)});
+
+/* tap a comment on a LIVE: moderator actions */
+LS.modComment=function(el,sid){
+  var p=mine.perms||{};if(!p.comments&&!p.pin)return false;
+  var o=sheet(),s=o.firstChild,id=+el.dataset.mid;
+  s.innerHTML=head("Comment")+'<div class="mo-body"><p class="mo-quote">'+esc(el.textContent.slice(0,200))+'</p>'+(p.pin?'<button type="button" class="mo-line" data-k="pin">📌 Pin comment</button>':'')+(p.comments?'<button type="button" class="mo-line" data-k="del">🗑 Delete comment</button>':'')+'</div>';
+  s.addEventListener("click",async function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.back){o.remove();return}
+    if(b.dataset.k==="pin"){var r=await sb.rpc("mod_pin",{p_stream:sid,p_msg:id});toast(r.error?"Could not pin it.":"Pinned ✔");o.remove();tick()}
+    if(b.dataset.k==="del"){var d=await sb.from("messages").delete().eq("id",id);if(d.error)toast("Could not delete it.");else el.remove();o.remove()}});
+  return true;
+};
+
+var css=document.createElement("style");
+css.textContent=".mo-ov{position:fixed;inset:0;background:#0007;z-index:10060;display:flex;align-items:flex-end;justify-content:center}.mo-sh{width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;background:#f4f4f6;color:#111;border-radius:18px 18px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:left}.mo-ov button{font-family:inherit;cursor:pointer}.mo-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.mo-h b{flex:1;text-align:center;font-size:18px}.mo-h i{width:36px}.mo-ib{width:36px;height:36px;border-radius:50%;border:0;background:#e6e6ea;color:#111;font-size:20px}.mo-body{overflow:auto;flex:1;min-height:120px}.mo-r{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;background:#fff;border:0;border-bottom:1px solid #eee;padding:10px 12px;color:#111;text-align:left;font-size:16px}.mo-av{width:44px;height:44px;flex:none;border-radius:50%;overflow:hidden;background:#ccc;display:grid;place-items:center;font-weight:700}.mo-av img{width:100%;height:100%;object-fit:cover}.mo-t{flex:1;min-width:0;overflow-wrap:anywhere}.mo-t b{display:block}.mo-t small{color:#777;font-size:13px}.mo-r em{font-style:normal;color:#999;font-size:22px}.mo-add,.mo-x{border:0;border-radius:8px;padding:8px 16px;font-weight:700;background:#fe2c55;color:#fff}.mo-x{background:#e8e8ec;color:#111}.mo-empty{text-align:center;color:#777;padding:28px 10px;line-height:1.8}.mo-foot{display:flex;gap:10px;padding-top:10px}.mo-foot button{flex:1;border:0;border-radius:12px;background:#e6e6ea;color:#111;padding:14px;font-size:15px;font-weight:700}.mo-go,.mo-foot .mo-go{border:0;border-radius:24px;background:#fe2c55;color:#fff;padding:13px 26px;font-size:16px;font-weight:700}.mo-body>.mo-go{width:100%;margin-top:10px}.mo-sh h5{margin:14px 4px 6px;color:#777;font-size:14px}.mo-card{background:#fff;border-radius:14px}.mo-sw{display:flex;align-items:center;gap:12px;padding:14px}.mo-sw span{flex:1}.mo-sw small{display:block;color:#777;font-size:13px}.mo-sw input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:14px;background:#d8d8de;position:relative;flex:none;margin:0}.mo-sw input:after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.mo-sw input:checked{background:#22d3ee}.mo-sw input:checked:after{left:23px}.mo-rm{width:100%;margin-top:14px;border:0;border-radius:12px;background:#fff;color:#c4143c;padding:14px;font-weight:700}.mo-q{width:100%;box-sizing:border-box;border:0;border-radius:10px;padding:12px;font-size:16px;background:#fff;color:#111;margin-bottom:8px}.mo-line{display:block;width:100%;border:0;border-bottom:1px solid #eee;background:#fff;color:#111;padding:16px;text-align:left;font-size:16px}.mo-quote{background:#fff;border-radius:12px;padding:12px;margin:0 0 10px;overflow-wrap:anywhere}#moFab{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 150px);z-index:62;border:0;border-radius:18px;background:#5b5bd6;color:#fff;padding:8px 12px;font-weight:700;font-size:13px}#moPin{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 330px);max-width:78vw;z-index:59;display:flex;gap:8px;align-items:center;background:#000b;color:#fff;border-radius:12px;padding:7px 10px;font-size:13px}#moPin span{overflow-wrap:anywhere}#moPin button{border:0;background:none;color:#fff;font-size:15px}";
+document.head.appendChild(css);
 })();
 </script>
 </body>
