@@ -11,10 +11,6 @@
   "src": "gift-thunder-falcon-v2.mp4",
   "img": "gift-img-thunder-falcon-v2.png"
  },
- "Lucky and Lion": {
-  "src": "gift-lucky-and-lion.mp4",
-  "img": "gift-img-lucky-and-lion-new.png"
- },
  "Blow Ruby Kisses": {
   "src": "gift-blow-ruby-kisses.mp4",
   "img": "Blow%20Rudy%20Kiss.png"
@@ -167,10 +163,6 @@
   "src": "gift-storm-lion.mp4",
   "img": "Storm%20Lion%202.png"
  },
- "Savanna King": {
-  "src": "gift-savanna-king.mp4",
-  "img": "gift-cut-savanna-king.webp"
- },
  "Lion and Cub": {
   "src": "gift-lion-and-cub.mp4",
   "img": "Lion%20and%20Cub.png"
@@ -210,10 +202,6 @@
  "Phoenix Rising": {
   "src": "Phoenix%20Rising.mp4",
   "img": "gift-img-phoenix-rising-v3.webp"
- },
- "Strong Finish": {
-  "src": "Strong%20Finish.mp4",
-  "img": "Strong%20Finish.png"
  },
  "Color Money Gun": {
   "src": "Color%20Money%20Gun.mp4",
@@ -646,22 +634,6 @@
   "src": "gift-sm-pink-money-gun.mp4",
   "img": "Pink%20Money%20Gun.png"
  },
- "Blue Money Gun": {
-  "src": "gift-sm-blue-money-gun.mp4",
-  "img": "Blue%20Money%20Gun.png"
- },
- "You Are Wanted": {
-  "src": "gift-sm-you-are-wanted.mp4",
-  "img": "You%20Are%20Wanted.png"
- },
- "Gold Money Gun": {
-  "src": "gift-sm-gold-money-gun.mp4",
-  "img": "Gold%20Money%20Gun.png"
- },
- "Lucky the Kitten": {
-  "src": "gift-sm-lucky-the-kitten.mp4",
-  "img": "Lucky%20the%20Kitten.png"
- },
  "Which Bro?": {
   "src": "gift-sm-which-bro.mp4",
   "img": "Which%20Bro.png"
@@ -705,14 +677,6 @@
  "Celestial Dragon": {
   "src": "gift-sm-celestial-dragon.mp4",
   "img": "Celestial%20Dragon.png"
- },
- "Leon": {
-  "src": "gift-sm-leon.mp4",
-  "img": "Leon.png"
- },
- "Love You Bebe": {
-  "src": "gift-sm-love-you-bebe.mp4",
-  "img": "Love%20You%20Bebe.png"
  },
  "Fabulous Money Gun": {
   "src": "gift-sm-fabulous-money-gun.mp4"
@@ -763,14 +727,6 @@
  "Fly Love": {
   "src": "gift-sm-fly-love.mp4",
   "img": "Fly%20Love.png"
- },
- "Flying Jet": {
-  "src": "gift-sm-flying-jet.mp4",
-  "img": "Flying%20Jet.png"
- },
- "Fuzzy Drum": {
-  "src": "gift-sm-fuzzy-drum.mp4",
-  "img": "Fuzzy%20Drum.png"
  },
  "Blast Drum": {
   "src": "gift-sm-blast-drum.mp4",
