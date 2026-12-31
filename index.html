@@ -18644,6 +18644,130 @@ async function openSheet(){
 LS.wishSheet=openSheet;
 })();
 </script>
+<style id="tt-goody1">
+.gb-card{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 232px);z-index:40;width:152px;background:rgba(150,20,70,.86);border:1px solid #ffd35a;border-radius:14px;color:#fff;padding:9px 10px;font:600 12px system-ui;line-height:1.35;overflow-wrap:anywhere}
+.gb-card b{display:block;color:#ffd35a;font-size:13px}.gb-card button{width:100%;margin-top:7px;border:0;border-radius:999px;background:#ffd35a;color:#111;font:800 13px system-ui;padding:8px}
+.gb-ov{position:fixed;inset:0;z-index:100002;background:#0007;display:flex;align-items:flex-end}
+.gb-sh{width:100%;max-width:520px;margin:0 auto;height:78vh;display:flex;flex-direction:column;background:#f4f4f5;color:#111;border-radius:18px 18px 0 0;font:14px system-ui}
+.gb-h{display:flex;align-items:center;gap:9px;padding:14px 16px 8px}.gb-h b{flex:1;font-size:20px}.gb-h button{border:0;background:#fff;color:#111;border-radius:999px;width:36px;height:36px;font:700 16px system-ui}
+.gb-body{flex:1;overflow-y:auto;padding:4px 16px 12px}
+.gb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:9px;font-weight:700}
+.gb-row.col{display:block}.gb-row input,.gb-row select{border:2px solid #e3e3e6;border-radius:10px;padding:8px;font-size:16px;background:#fff;color:#111;box-sizing:border-box}
+.gb-row input[type=number]{width:110px;text-align:right}.gb-row select{max-width:170px}.gb-row input[type=text]{width:100%;margin-top:6px}
+.gb-note{background:#fff8e1;border-radius:12px;padding:11px 12px;margin-bottom:9px;line-height:1.45}
+.gb-row small{display:block;font-weight:400;color:#666;margin-top:3px}
+.gb-foot{padding:8px 16px calc(env(safe-area-inset-bottom) + 14px)}.gb-foot small{display:block;color:#666;margin-bottom:7px;text-align:center}
+.gb-foot button{width:100%;border:0;border-radius:12px;padding:14px;background:#fe2c55;color:#fff;font:700 16px system-ui}
+</style>
+<script id="tt-goody1js">
+(function(){
+"use strict";
+var LS=window.LS;if(!LS)return;
+var WHO={all:"All viewers",followers:"Followers only",fans:"Fan Club only"};
+var ERR={not_enough:"Not enough coins.",bad_coins:"Total coins: 1 to 5000.",bad_winners:"Winners: 1 to 100, and not more than the coins.",bad_comment:"Write the comment viewers must send (up to 50 letters).",not_live:"This LIVE has ended.",already_running:"A Goody Bag is already running.",not_signed_in:"Please log in first."};
+function errMsg(e){var m=(e&&e.message)||"",k=Object.keys(ERR).filter(function(x){return m.indexOf(x)>-1})[0];return k?ERR[k]:"Something went wrong. Try again."}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tst(m){var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;top:38%;transform:translateX(-50%);background:#000e;color:#fff;padding:13px 18px;border-radius:14px;z-index:100004;font:600 15px system-ui;max-width:84vw;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function hosting(){return !!(LS.hostStreamId&&document.querySelector(".preview.pin"))}
+function ctx(){if(LS.curLive&&/#\/live\//.test(location.hash))return{id:LS.curLive.streamId,host:false};if(hosting())return{id:LS.hostStreamId,host:true};return null}
+function mmss(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+
+/* ---------- card on the LIVE ---------- */
+var card=null,bag=null,bagFor=null,at=0,sig="",busy=false,sentId=null;
+function left(){return Math.max(0,Math.ceil((new Date(bag.ends_at)-Date.now())/1000))}
+function drop(){if(card){card.remove();card=null;sig=""}}
+function draw(){
+  var c=ctx();if(!c||!bag||bagFor!==c.id){drop();return}
+  if(!card){card=document.createElement("div");card.className="gb-card";document.body.appendChild(card);card.addEventListener("click",join)}
+  var h;
+  if(bag.settled){
+    var w=bag.winners||[];
+    h="<b>🛍️ Goody Bag winners</b>"+(w.length?w.slice(0,6).map(function(x){return"<div>"+(x.me?"🎉 You":esc(x.name||"Someone"))+" +"+x.amount+"</div>"}).join("")+(w.length>6?"<div>and "+(w.length-6)+" more</div>":""):"<div>Nobody joined. Coins went back.</div>");
+  }else{
+    var s=left();
+    h="<b>🛍️ Goody Bag · 🪙 "+bag.coins+"</b><div>"+bag.winners_n+(bag.winners_n===1?" winner":" winners")+" · "+(s?mmss(s):"drawing…")+"</div><div>"+WHO[bag.who]+"</div><div>Comment: “"+esc(bag.comment)+"”</div>";
+    if(!c.host&&s){
+      if(bag.joined||sentId===bag.id)h+="<div>✅ You joined</div>";
+      else if(bag.eligible||!LS.user)h+='<button type="button" data-join="1">'+(busy?"Joining…":"Join")+"</button>";
+      else h+="<div>"+(bag.who==="followers"?"Follow to join.":bag.who==="fans"?"Join the Fan Club to enter.":"")+"</div>";
+    }
+  }
+  if(h!==sig){sig=h;card.innerHTML=h}
+}
+async function join(e){
+  if(!e.target.closest("[data-join]")||busy)return;e.stopPropagation();
+  var c=ctx();if(!c||!bag)return;
+  if(!LS.user){location.hash="#/login";return}
+  if(!LS.moderate){tst("Type the comment in the chat to join.");return}
+  busy=true;draw();var id=bag.id;
+  try{var r=await LS.moderate(bag.comment,"room",c.id);if(r&&r.allowed===false)tst(r.message||"Your comment was not sent.");else{sentId=id;tst("You joined 🛍️");at=0}}catch(x){tst("Could not join. Try again.")}
+  busy=false;draw();
+}
+async function poll(){
+  var c=ctx();if(!c||!LS.sb){bag=null;draw();return}
+  at=Date.now();
+  try{var r=await LS.sb.rpc("goody_state",{p_stream:c.id});if(!r.error){var was=bag&&!bag.settled&&bag.id;bag=r.data&&r.data.id?r.data:null;bagFor=c.id;
+    if(bag&&bag.settled&&was===bag.id){var mine=(bag.winners||[]).filter(function(x){return x.me})[0];if(mine){LS.coins=(LS.coins||0)+mine.amount;tst("🎉 You won "+mine.amount+" coins!")}}}}catch(e){}
+  draw();
+}
+setInterval(function(){
+  var c=ctx();if(!c){bag=null;drop();return}
+  var due=bag&&!bag.settled&&!left();
+  if(bagFor!==c.id&&Date.now()-at>1000||Date.now()-at>(due?2000:5000))poll();else draw();
+},1000);
+
+/* ---------- send ---------- */
+var sh=null;
+function openSheet(){
+  if(!LS.user){location.hash="#/login";return}
+  if(!hosting()){tst("Open this during your LIVE.");return}
+  if(sh)sh.remove();
+  var f={coins:10,winners:1,who:"all",comment:"",mins:1},page="send",help=false,hist=null,sending=false;
+  sh=document.createElement("div");sh.className="gb-ov";document.body.appendChild(sh);var me=sh;
+  function close(){me.remove();if(sh===me)sh=null}
+  function opts(list,v){return list.map(function(o){return'<option value="'+o[0]+'"'+(o[0]===v?" selected":"")+">"+o[1]+"</option>"}).join("")}
+  function paint(){
+    var head='<div class="gb-h">'+(page==="hist"?'<button type="button" data-back="1" aria-label="Back">‹</button><b>History</b>':'<b>Goody Bag</b><button type="button" data-hist="1" aria-label="History">📄</button><button type="button" data-help="1" aria-label="Help">?</button><button type="button" data-x="1" aria-label="Close">✕</button>')+"</div>",body,foot="";
+    if(page==="hist"){
+      body=hist===null?"<p>Loading…</p>":hist===false?"<p>Could not load. Try again.</p>":!hist.length?"<p>No Goody Bags yet.</p>":hist.map(function(h){return'<div class="gb-row col">🪙 '+h.coins+" · “"+esc(h.comment)+"”<small>"+esc(new Date(h.created_at).toLocaleString())+"</small><small>"+(h.settled?h.entrants+" joined · "+h.won+" won 🪙 "+h.paid+" · 🪙 "+(h.coins-h.paid)+" returned":"Still running")+"</small></div>"}).join("");
+    }else{
+      body=(help?'<div class="gb-note">Viewers join by sending your comment in the chat. When the countdown ends, winners are picked at random and share the coins. Coins with no winner come back to you.</div>':"")+
+      '<label class="gb-row">Total coins<input type="number" inputmode="numeric" min="1" max="5000" data-f="coins" value="'+f.coins+'"></label>'+
+      '<label class="gb-row">Winners<input type="number" inputmode="numeric" min="1" max="100" data-f="winners" value="'+f.winners+'"></label>'+
+      '<label class="gb-row">Who can join<select data-f="who">'+opts(Object.keys(WHO).map(function(k){return[k,WHO[k]]}),f.who)+"</select></label>"+
+      '<label class="gb-row col">How to join: send this comment<input type="text" maxlength="50" data-f="comment" value="'+esc(f.comment)+'" placeholder="Specify the comment"></label>'+
+      '<label class="gb-row">Countdown<select data-f="mins">'+opts([[1,"1 minute"],[3,"3 minutes"],[5,"5 minutes"],[10,"10 minutes"]],f.mins)+"</select></label>";
+      foot='<div class="gb-foot"><small>Your balance: 🪙 '+(LS.coins==null?"…":LS.coins)+'</small><button type="button" data-go="1">'+(sending?"Sending…":"Send")+"</button></div>";
+    }
+    me.innerHTML='<div class="gb-sh">'+head+'<div class="gb-body">'+body+"</div>"+foot+"</div>";
+  }
+  me.addEventListener("input",function(e){var k=e.target.dataset.f;if(k)f[k]=k==="who"||k==="comment"?e.target.value:Math.round(+e.target.value)||0});
+  me.addEventListener("click",async function(e){
+    e.stopPropagation();
+    if(e.target===me){close();return}
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.x){close();return}
+    if(d.back){page="send";paint();return}
+    if(d.help){help=!help;paint();return}
+    if(d.hist){page="hist";hist=null;paint();var r=await LS.sb.rpc("goody_history");hist=r.error?false:r.data||[];if(page==="hist")paint();return}
+    if(d.go&&!sending){
+      var t=f.comment.trim();
+      if(f.coins<1||f.coins>5000){tst(ERR.bad_coins);return}
+      if(f.winners<1||f.winners>Math.min(100,f.coins)){tst(ERR.bad_winners);return}
+      if(!t){tst(ERR.bad_comment);return}
+      sending=true;paint();
+      try{if(LS.moderate){var m=await LS.moderate(t,"dm");if(m&&m.allowed===false){sending=false;paint();tst(m.message||"It breaks the chat rules.");return}}}catch(x){}
+      var s=await LS.sb.rpc("goody_send",{p_stream:LS.hostStreamId,p_coins:f.coins,p_winners:f.winners,p_who:f.who,p_comment:t,p_minutes:+f.mins});sending=false;
+      if(s.error){paint();tst(errMsg(s.error));if(/not_enough/.test(s.error.message||"")){close();location.hash="#/recharge"}return}
+      LS.coins=s.data;close();tst("🛍️ Goody Bag sent!");at=0;
+    }
+  });
+  paint();
+  if(LS.coins==null&&LS.sb)LS.sb.from("wallets").select("coins").eq("user_id",LS.user.id).maybeSingle().then(function(r){if(r&&r.data){LS.coins=r.data.coins;if(page==="send"&&sh===me&&!sending&&!me.contains(document.activeElement))paint()}},function(){});
+}
+LS.goodySheet=openSheet;
+})();
+</script>
 <style id="tt-draw1">
 .dg-ov{position:fixed;inset:0;background:#0006;z-index:10040;display:flex;align-items:flex-end}
 .dg-sh{width:100%;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
@@ -21386,13 +21510,14 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
     if(k==="wish"){window.LSgoalsLive();return}
     if(k==="draw"){L.drawSheet();return}
     if(k==="vw"){L.wishSheet();return}
+    if(k==="goody"){L.goodySheet();return}
     if(k==="box"){L.tbOpen();return}
     if(k==="fan"){L.tbOpen("fan");return}
     var t=document.getElementById(k==="poll"?"plBtn":k==="goal"?"glBtn":"plCard");if(t)t.click()});
