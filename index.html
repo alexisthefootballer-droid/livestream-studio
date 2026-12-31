@@ -18391,6 +18391,25 @@ document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopP
 .vw-row .t small{color:#888;font-size:14px}
 .vw-empty{color:#888;text-align:center;padding:36px 10px;font-size:16px}
 </style>
+<style id="tt-vr1">
+.vr-sh{width:100%;max-width:520px;margin:0 auto;height:66%;display:flex;flex-direction:column;background:#fff;color:#111;border-radius:22px 22px 0 0;font-family:system-ui}
+.vr-top{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid #e8e8ea}
+.vr-top b{flex:1;text-align:center;font-size:18px}
+.vr-ic{width:36px;height:36px;border-radius:50%;border:0;background:#f1f1f2;color:#111;font:700 17px system-ui}
+.vr-tabs{display:flex;gap:10px;padding:14px 16px 6px}
+.vr-tabs button{border:0;border-radius:999px;background:#f1f1f2;color:#666;padding:10px 20px;font:700 14px system-ui}
+.vr-tabs button.on{background:#111;color:#fff}
+.vr-help,.vr-note{margin:8px 16px 0;background:#f6f6f7;border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.4;color:#444}
+.vr-pane{flex:1;overflow:auto;padding:6px 16px calc(14px + env(safe-area-inset-bottom))}
+.vr-pane .vr-note{margin:6px 0}
+.vr-st{display:flex;text-align:center;padding:8px 0}.vr-st>div{flex:1}.vr-st b{display:block;font-size:19px}.vr-st small{color:#888;font-size:12px}
+.vr-row{display:flex;align-items:center;gap:12px;padding:9px 0}
+.vr-row em{width:20px;flex:none;text-align:center;font:800 15px system-ui;color:#999}.vr-row em.r1{color:#e0a100}.vr-row em.r2{color:#8a96a8}.vr-row em.r3{color:#b5713a}
+.vr-row .t{flex:1;min-width:0}.vr-row .t b,.vr-row .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vr-row small{color:#888;font-size:12px}
+.vr-row .c{text-align:right}.vr-row .c small{display:block}
+.vr-empty{text-align:center;color:#666;padding:34px 10px;font-size:15px}.vr-empty span{display:block;font-size:52px;margin-bottom:10px}
+.vr-go{display:block;margin:14px auto 0;border:0;border-radius:999px;background:#fe2c55;color:#fff;font:700 15px system-ui;padding:12px 24px}
+</style>
 <script id="tt-vw1js">
 (function(){
 function SB(){return (window.LS&&window.LS.sb)||(typeof sb!=="undefined"&&sb)||window.sb}
@@ -18401,41 +18420,82 @@ window.LS=window.LS||{};
 LS.viewersSheet=function(){
   if(document.querySelector(".vw-ov"))return;
   var ov=document.createElement("div");ov.className="vw-ov";
-  ov.innerHTML='<div class="vw-sh"><div class="vw-top"><b>Viewers</b><button type="button" class="vw-x" aria-label="Close">\u2715</button></div><div class="vw-st"><div><b class="vw-n">0</b><small>Watching now</small></div><div><b class="vw-p">0</b><small>Peak viewers</small></div><div><b class="vw-l">0</b><small>Likes</small></div></div><div class="vw-body"><div class="vw-empty">Nobody else is watching yet.</div></div></div>';
+  ov.innerHTML='<div class="vr-sh" role="dialog" aria-label="Viewer rankings"><div class="vr-top"><button type="button" class="vr-ic vw-x" aria-label="Close">\u2715</button><b>Viewer rankings</b><button type="button" class="vr-ic vr-q" aria-label="Help">?</button></div>'+
+   '<div class="vr-tabs" role="tablist"><button type="button" role="tab" data-tab="top" class="on">Top viewers</button><button type="button" role="tab" data-tab="gd">Guardian</button></div>'+
+   '<div class="vr-help" hidden></div><div class="vr-pane"><div class="vr-empty">Loading\u2026</div></div></div>';
   document.body.appendChild(ov);
-  var dead=false,tm=0,profs={};
-  function close(){dead=true;clearInterval(tm);ov.remove()}
-  ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest(".vw-x"))close()});
+  var dead=false,tm=0,profs={},tab="top",topHtml="",gdHtml='<div class="vr-empty">Loading\u2026</div>',seq=0;
   var watching=/^#\/live\//.test(location.hash)&&LS.curLive;
+  function close(){dead=true;clearInterval(tm);ov.remove()}
   window.addEventListener("hashchange",close,{once:true});
-  async function load(){
-    var me=LS.user&&LS.user.id,ids=[],room=watching?LS.viewRoom:LS.hostRoom;
-    var sid=watching?LS.curLive.streamId:LS.hostStreamId,host=watching?LS.curLive.hostId:me;
+  function paint(){
+    var p=ov.querySelector(".vr-pane"),h=tab==="top"?topHtml:gdHtml;
+    if(h&&p.innerHTML!==h)p.innerHTML=h;
+    var help=ov.querySelector(".vr-help");
+    help.textContent=tab==="top"?"Viewers are ranked by the coins they send in this LIVE. People who are watching but have not sent a gift are listed below them."
+      :"The viewer who sends the most coins to this streamer in a week is the Guardian, with a shield next to their name in chat. You need at least 100 coins. It starts again every Monday.";
+  }
+  ov.addEventListener("click",async function(e){
+    if(e.target===ov||e.target.closest(".vw-x")){close();return}
+    if(e.target.closest(".vr-q")){var h=ov.querySelector(".vr-help");h.hidden=!h.hidden;return}
+    var t=e.target.closest("[data-tab]");
+    if(t){tab=t.dataset.tab;ov.querySelectorAll("[data-tab]").forEach(function(x){x.classList.toggle("on",x===t)});paint();load();return}
+    var on=e.target.closest("[data-gdon]");
+    if(on){on.disabled=true;var c=SB(),r=await c.from("guardian_settings").upsert({host_id:LS.user.id,enabled:true,updated_at:new Date().toISOString()});if(r.error){on.disabled=false;on.textContent="Could not turn on. Tap to try again"}else load();}
+  });
+  function row(n,un,url,rank,right,gone){
+    n=n||"Viewer";
+    return '<div class="vr-row"><em class="'+(rank&&rank<4?"r"+rank:"")+'">'+(rank||"")+'</em>'+av(url,n,46)+'<div class="t"><b>'+esc(n)+'</b><small>'+(un?"@"+esc(un):"")+(gone?" \u00b7 left":"")+'</small></div>'+(right||"")+'</div>';
+  }
+  function coins(v,sub){return '<div class="c"><b>\ud83e\ude99 '+fk(v)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
+  async function names(c,ids){
+    var need=ids.filter(function(i){return !profs[i]});
+    if(need.length&&c){try{var P=await c.from("profiles").select("id,username,display_name,avatar_url").in("id",need);(P.data||[]).forEach(function(p){profs[p.id]=p})}catch(e){}}
+  }
+  async function loadTop(c,sid,host,me){
+    var ids=[],room=watching?LS.viewRoom:LS.hostRoom;
     function add(i){if(i&&i!==host&&i!==host+":studio"&&ids.indexOf(i)<0)ids.push(i)}
     try{room&&room.remoteParticipants&&room.remoteParticipants.forEach(function(p){add(p.identity)})}catch(e){}
     if(watching)add(me);
-    var c=SB(),peak=ids.length,likes=0,gifters=[];
+    var peak=ids.length,likes=0,gifters=[];
     if(c&&sid){
       try{var q=await c.from("streams").select("peak_viewers").eq("id",sid).maybeSingle();if(q.data&&q.data.peak_viewers)peak=Math.max(peak,q.data.peak_viewers)}catch(e){}
       try{var r=await c.rpc("live_room_stats",{p_stream:sid});if(r.data&&r.data.likes)likes=r.data.likes}catch(e){}
       try{var G=await c.rpc("room_gifters",{p_stream:sid});if(Array.isArray(G.data))gifters=G.data}catch(e){}
     }
-    var need=ids.filter(function(i){return !profs[i]});
-    if(need.length&&c){try{var P=await c.from("profiles").select("id,username,display_name,avatar_url").in("id",need);(P.data||[]).forEach(function(p){profs[p.id]=p})}catch(e){}}
-    if(dead)return;
-    ov.querySelector(".vw-n").textContent=String(ids.length);
-    ov.querySelector(".vw-p").textContent=fk(peak);
-    ov.querySelector(".vw-l").textContent=fk(likes);
-    var given={};gifters.forEach(function(g){given[g.uid]=g});
-    var rows=gifters.map(function(g,k){return row(g.name,g.username,g.avatar,g,k,ids.indexOf(g.uid)<0)});
+    await names(c,ids);
+    var given={};gifters.forEach(function(g){given[g.uid]=1});
+    var rows=gifters.map(function(g,k){return row(g.name,g.username,g.avatar,k+1,coins(g.total,g.gifts+(g.gifts===1?" gift":" gifts")),ids.indexOf(g.uid)<0)});
     ids.forEach(function(i){if(given[i])return;var p=profs[i]||{};rows.push(row(p.display_name||p.username,p.username,p.avatar_url))});
-    ov.querySelector(".vw-body").innerHTML=rows.join("")||'<div class="vw-empty">Nobody else is watching yet.</div>';
+    topHtml='<div class="vr-st"><div><b>'+ids.length+'</b><small>Watching now</small></div><div><b>'+fk(peak)+'</b><small>Peak viewers</small></div><div><b>'+fk(likes)+'</b><small>Likes</small></div></div>'+
+      (rows.join("")||'<div class="vr-empty"><span>\ud83d\udc40</span>'+(watching?"Nobody is ranked yet.":"Stay LIVE to bring in more viewers.")+'</div>');
   }
-  function row(n,un,url,g,k,gone){
-    n=n||"Viewer";
-    return '<div class="vw-row"><em class="vw-rk'+(g&&k<3?" r"+(k+1):"")+'">'+(g?k+1:"")+'</em>'+av(url,n,48)+'<div class="t"><b>'+esc(n)+'</b><small>'+(un?"@"+esc(un):"")+(gone?" · left":"")+'</small></div>'+(g?'<div class="vw-gv"><b>\ud83e\ude99 '+fk(g.total)+'</b><small>'+g.gifts+(g.gifts===1?" gift":" gifts")+'</small></div>':'')+'</div>';
+  async function loadGd(c,host,me){
+    if(!c||!host){gdHtml='<div class="vr-empty">Go LIVE first.</div>';return}
+    var on=true,rows=[],paid=null;
+    var s=await c.from("guardian_settings").select("enabled").eq("host_id",host).maybeSingle();if(s.data)on=!!s.data.enabled;
+    var b=await c.rpc("guardian_board",{p_host:host});if(b.error){gdHtml='<div class="vr-empty">Could not load. Close and try again.</div>';return}
+    rows=Array.isArray(b.data)?b.data:[];
+    try{var p=await c.rpc("guardian_status",{p_host:host});if(p.data&&p.data.active)paid=p.data}catch(e){}
+    await names(c,rows.map(function(x){return x.user_id}));
+    var h=paid?'<div class="vr-note">\ud83e\udd8c Paid Guardian: <b>'+esc(paid.name||"Viewer")+'</b></div>':'';
+    if(!on){h+='<div class="vr-empty"><span>\ud83d\udee1\ufe0f</span>The weekly Guardian is off.'+(watching?'':'<button type="button" class="vr-go" data-gdon="1">Turn on Guardian</button>')+'</div>';gdHtml=h;return}
+    var top=rows[0],has=top&&Number(top.coins)>=100;
+    if(watching&&me&&me!==host){
+      var mine=rows.filter(function(x){return x.user_id===me})[0],have=mine?Number(mine.coins):0;
+      var need=top?Math.max(100,Number(top.coins)+1):100;
+      h+='<div class="vr-note">'+(has&&top.user_id===me?"You are the Guardian this week \ud83c\udf89":"Send "+fk(Math.max(0,need-have))+" more coins this week to become Guardian.")+'</div>';
+    }else if(has)h+='<div class="vr-note">\ud83d\udee1\ufe0f Your Guardian this week: <b>'+esc(((profs[top.user_id]||{}).display_name)||((profs[top.user_id]||{}).username)||"Viewer")+'</b></div>';
+    h+=rows.map(function(x,k){var q=profs[x.user_id]||{};return row(q.display_name||q.username,q.username,q.avatar_url,k+1,coins(x.coins,"this week"))}).join("")||'<div class="vr-empty"><span>\ud83d\udee1\ufe0f</span>No Guardian yet this week.</div>';
+    gdHtml=h;
   }
-  load();tm=setInterval(load,3000);
+  async function load(){
+    var me=LS.user&&LS.user.id,c=SB(),mine=++seq;
+    var sid=watching?LS.curLive.streamId:LS.hostStreamId,host=watching?LS.curLive.hostId:me;
+    try{if(tab==="top")await loadTop(c,sid,host,me);else await loadGd(c,host,me)}catch(e){}
+    if(!dead&&mine===seq)paint();
+  }
+  paint();load();tm=setInterval(load,4000);
 };
 })();
 </script>
