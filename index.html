@@ -13388,7 +13388,7 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
     document.head.appendChild(s);
   }
   let boxes = [], wrap = null, sheet = null, busy = false;
-  const ERR = { not_enough: "Not enough coins.", bad_amount: "Pick 5 to 2000, in steps of 5.", bad_slots: "Winners: 1 to 100, and not more than the coins.", bad_qty: "Choose 1 to 100 gifts, up to 2,000 coins in total.", not_live: "This LIVE has ended.", own_box: "You can't open this box.", not_open: "Not open yet.", expired: "This box has ended.", already_claimed: "You already opened it.", all_taken: "All coins were taken.", not_signed_in: "Please log in first." };
+  const ERR = { not_enough: "Not enough coins.", bad_amount: "Pick 5 to 2000, in steps of 5.", bad_slots: "Winners: 1 to 100, and not more than the coins.", already_member: "You are already in this Fan Club.", own_club: "This is your own Fan Club.", bad_places: "Choose 1 to 100 places.", bad_qty: "Choose 1 to 100 gifts, up to 2,000 coins in total.", not_live: "This LIVE has ended.", own_box: "You can't open this box.", not_open: "Not open yet.", expired: "This box has ended.", already_claimed: "You already opened it.", all_taken: "All coins were taken.", not_signed_in: "Please log in first." };
   const errMsg = (e) => { const m = (e && e.message) || ""; const k = Object.keys(ERR).find((x) => m.includes(x)); return k ? ERR[k] : "Something went wrong. Try again."; };
   function secs(iso) { return Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 1000)); }
   const mmss = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
@@ -13405,8 +13405,8 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
     const __h = boxes.map((b) => {
       const left = secs(b.opens_at), isOpen = left === 0, cl = (b.claims || []);
       const can = isOpen && !b.mine && b.sender !== me() && b.claimed < b.slots;
-      const res = cl.length ? `<div class="tb-res">${cl.slice(-3).map((c) => esc(c.name || "Someone") + " +" + c.amount + (b.gift ? " 🎁" : "")).join(" · ")}</div>` : "";
-      return `<div class="tb-box ${isOpen ? "open" : ""}"><div class="em">${isOpen ? "🎁" : "📦"}</div><div><b>${b.gift ? "Free " + esc(b.gift) + " gifts" : fmt(b.amount) + " coins"}</b> from ${esc(b.sender_name || "Someone")}<br>${isOpen ? (b.mine ? "You opened it ✓" : b.claimed >= b.slots ? "All taken" : "Opened! " + (b.slots - b.claimed) + " spots left") : "Opens in " + mmss(left)}${res}</div>${can ? `<button class="tb-open" data-claim="${b.id}">Open</button>` : ""}</div>`;
+      const res = cl.length ? `<div class="tb-res">${cl.slice(-3).map((c) => esc(c.name || "Someone") + " +" + c.amount + (b.gift === "Super Fan" ? " 🧡" : b.gift ? " 🎁" : "")).join(" · ")}</div>` : "";
+      return `<div class="tb-box ${isOpen ? "open" : ""}"><div class="em">${isOpen ? "🎁" : "📦"}</div><div><b>${b.gift === "Super Fan" ? b.slots + " Super Fan places" : b.gift ? "Free " + esc(b.gift) + " gifts" : fmt(b.amount) + " coins"}</b> from ${esc(b.sender_name || "Someone")}<br>${isOpen ? (b.mine ? "You opened it ✓" : b.claimed >= b.slots ? "All taken" : "Opened! " + (b.slots - b.claimed) + " spots left") : "Opens in " + mmss(left)}${res}</div>${can ? `<button class="tb-open" data-claim="${b.id}">Open</button>` : ""}</div>`;
     }).join(""); if (wrap.__h !== __h) { wrap.__h = __h; wrap.innerHTML = __h; }
   }
   async function claim(id) {
@@ -13414,7 +13414,8 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
     const { data, error } = await sb.rpc("claim_treasure", { p_box: id }); busy = false;
     if (error) { tst(errMsg(error)); poll(); return; }
     const box = boxes.find((b) => b.id === id);
-    if (box && box.gift) { tst("🎉 You got " + data + " × " + box.gift + "! Open the gift panel to send."); bagLoad(); }
+    if (box && box.gift === "Super Fan") { tst("🧡 You joined the Fan Club!"); }
+    else if (box && box.gift) { tst("🎉 You got " + data + " × " + box.gift + "! Open the gift panel to send."); bagLoad(); }
     else { LS.coins = (LS.coins || 0) + data; tst("🎉 You got " + data + " coins!"); }
     poll();
   }
@@ -13424,13 +13425,13 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
     try { const { data } = await sb.rpc("treasure_active", { p_stream: cl.streamId }); boxes = data || []; } catch (e) { /* keep */ }
     render();
   }
-  function openSheet() {
+  function openSheet(start) {
     if (!me()) { location.hash = "#/login"; return; }
     const ctx = liveCtx(); if (!ctx) { tst("Open this during a LIVE."); return; }
     css(); if (sheet) sheet.remove();
     const PRE = [[20, 16], [100, 25], [1000, 100]];
     let amt = 20, slots = 16, mins = 1, custom = false, page = "send", help = false, hist = null;
-    let kind = "coins", gName = "Rose", gQty = 50, gSlots = 30, gCustom = false;
+    let fQty = 1, fCustom = false, kind = start === "fan" ? "fan" : "coins", gName = "Rose", gQty = 50, gSlots = 30, gCustom = false;
     const GPRE = [["Rose", 50, 30], ["Finger Heart", 30, 25], ["Cap", 20, 20], ["Doughnut", 6, 6]];
     const all = () => (LS.GIFTS || []).filter((g, i, a) => g.cost <= 100 && g.name !== "Level Up Ship" && a.findIndex((x) => x.name === g.name) === i).sort((a, b) => a.cost - b.cost);
     const gf = (n) => all().find((g) => g.name === n) || { name: n, icon: "🎁", cost: 0 };
@@ -13440,27 +13441,33 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
       if (page === "hist") {
         sh.innerHTML = `<div class="tbx-sh"><div class="tbx-top"><button class="tbx-ic" data-back="1" aria-label="Back">‹</button><b>History</b><i></i></div><div class="tbx-body">${
           hist === null ? '<p class="tbx-none">Loading…</p>' : hist === false ? '<p class="tbx-none">Could not load. Go back and try again.</p>' : !hist.length ? '<p class="tbx-none">You have not sent a box yet.</p>' :
-          hist.map((h) => `<div class="tbx-card"><b>${esc(h.host)}'s LIVE</b><small>${esc(new Date(h.created_at).toLocaleString())}</small><div class="tbx-ln"><span>${h.claimed}/${h.slots} viewers collected ${h.gift ? esc(h.gift) : "coins"}</span><em>🪙 ${fmt(h.collected)}</em></div><div class="tbx-ln"><span>${h.settled ? "Returned to balance" : "Still open"}</span><em>🪙 ${fmt(h.amount - h.collected)}</em></div></div>`).join("")}</div></div>`;
+          hist.map((h) => `<div class="tbx-card"><b>${esc(h.host)}'s LIVE</b><small>${esc(new Date(h.created_at).toLocaleString())}</small><div class="tbx-ln"><span>${h.claimed}/${h.slots} viewers ${h.gift === "Super Fan" ? "joined the Fan Club" : "collected " + (h.gift ? esc(h.gift) : "coins")}</span><em>🪙 ${fmt(h.collected)}</em></div><div class="tbx-ln"><span>${h.settled ? "Returned to balance" : "Still open"}</span><em>🪙 ${fmt(h.amount - h.collected)}</em></div></div>`).join("")}</div></div>`;
         return;
       }
-      sh.innerHTML = `<div class="tbx-sh"><div class="tbx-top"><button class="tbx-ic" data-x="1" aria-label="Close">✕</button><b>Treasure Box</b><button class="tbx-ic" data-hist="1" aria-label="History">📄</button></div><div class="tbx-body">
-<div class="tbx-kind"><button data-k="coins" class="${kind === "coins" ? "on" : ""}">Coins</button><button data-k="gifts" class="${kind === "gifts" ? "on" : ""}">Gifts</button></div>
-<div class="tbx-hero"><h4>${kind === "coins" ? "Engage viewers with a box of coins" : "Send a Treasure Box of free gifts"} <button data-help="1" aria-label="Help">?</button></h4><span>📦${kind === "coins" ? "🪙" : "🎁"}</span></div>
-${help ? '<div class="tbx-note">' + (kind === "coins" ? "When the countdown ends, viewers can open the box and share the coins. Coins nobody takes come back to you." : "When the countdown ends, viewers can open the box and win free gifts to send in a LIVE. Gifts nobody takes come back to you as coins.") + "</div>" : ""}
-${kind === "gifts" ? giftCard() : `<div class="tbx-card"><div class="tbx-h"><b>Items</b><button data-cust="1">${custom ? "Presets" : "Customize ✎"}</button></div>${custom ?
+      sh.innerHTML = `<div class="tbx-sh"><div class="tbx-top"><button class="tbx-ic" data-x="1" aria-label="Close">✕</button><b>${kind === "fan" ? "Super Fan Box" : "Treasure Box"}</b><button class="tbx-ic" data-hist="1" aria-label="History">📄</button></div><div class="tbx-body">
+<div class="tbx-kind"><button data-k="coins" class="${kind === "coins" ? "on" : ""}">Coins</button><button data-k="gifts" class="${kind === "gifts" ? "on" : ""}">Gifts</button><button data-k="fan" class="${kind === "fan" ? "on" : ""}">Super Fan</button></div>
+<div class="tbx-hero"><h4>${kind === "coins" ? "Engage viewers with a box of coins" : kind === "fan" ? "Treat viewers to Super Fan places" : "Send a Treasure Box of free gifts"} <button data-help="1" aria-label="Help">?</button></h4><span>📦${kind === "coins" ? "🪙" : kind === "fan" ? "🧡" : "🎁"}</span></div>
+${help ? '<div class="tbx-note">' + (kind === "fan" ? "When the countdown ends, viewers can open the box and join this creator's Fan Club for free. People already in the club cannot take a place. Places nobody takes come back to you as coins." : kind === "coins" ? "When the countdown ends, viewers can open the box and share the coins. Coins nobody takes come back to you." : "When the countdown ends, viewers can open the box and win free gifts to send in a LIVE. Gifts nobody takes come back to you as coins.") + "</div>" : ""}
+${kind === "gifts" ? giftCard() : kind === "fan" ? fanCard() : `<div class="tbx-card"><div class="tbx-h"><b>Items</b><button data-cust="1">${custom ? "Presets" : "Customize ✎"}</button></div>${custom ?
   `<label class="tbx-in">Coins (5 to 2000, steps of 5)<input id="tbc" type="number" inputmode="numeric" min="5" max="2000" step="5" value="${amt}"></label><label class="tbx-in">Winners (up to 100)<input id="tbs" type="number" inputmode="numeric" min="1" max="100" value="${slots}"></label>` :
   PRE.map((p) => `<button class="tbx-item${amt === p[0] && slots === p[1] ? " on" : ""}" data-p="${p[0]},${p[1]}"><b>🪙 ${fmt(p[0])}</b><small>${p[1]} winners</small></button>`).join("")}</div>`}
 <div class="tbx-h" style="margin:0 2px 6px"><b>Countdown</b></div><div class="tbx-mins">${[1, 3, 5].map((m) => `<button data-m="${m}" class="${m === mins ? "on" : ""}">${m} min</button>`).join("")}</div></div>
-<div class="tbx-foot"><small>Your balance: 🪙 ${LS.coins == null ? "…" : fmt(LS.coins)}</small><button class="tbx-go" ${busy ? "disabled" : ""}>${busy ? "Sending…" : kind === "gifts" ? "Activate (🪙 " + fmt(gf(gName).cost * gQty) + ")" : "Send"}</button></div></div>`;
+<div class="tbx-foot"><small>Your balance: 🪙 ${LS.coins == null ? "…" : fmt(LS.coins)}</small><button class="tbx-go" ${busy ? "disabled" : ""}>${busy ? "Sending…" : kind === "gifts" ? "Activate (🪙 " + fmt(gf(gName).cost * gQty) + ")" : kind === "fan" ? "Send (🪙 " + fmt(fCost() * fQty) + ")" : "Send"}</button></div></div>`;
     };
     const read = () => { const a = sh.querySelector("#tbc"), s = sh.querySelector("#tbs"); if (a) amt = Math.round(+a.value) || 0; if (s) slots = Math.round(+s.value) || 0;
-      const n = sh.querySelector("#tbg"), q = sh.querySelector("#tbq"), w = sh.querySelector("#tbw"); if (n) gName = n.value; if (q) gQty = Math.round(+q.value) || 0; if (w) gSlots = Math.round(+w.value) || 0; };
+      const n = sh.querySelector("#tbg"), q = sh.querySelector("#tbq"), w = sh.querySelector("#tbw"); const f = sh.querySelector("#tbf"); if (f) fQty = Math.round(+f.value) || 0;
+      if (n) gName = n.value; if (q) gQty = Math.round(+q.value) || 0; if (w) gSlots = Math.round(+w.value) || 0; };
+    const fCost = () => gf("Heart Me").cost || 5;
+    function fanCard() {
+      return `<div class="tbx-card"><div class="tbx-h"><b>Fan Club places</b></div>` + [1, 5, 10].map((n) => `<button class="tbx-item${!fCustom && fQty === n ? " on" : ""}" data-f="${n}"><b>🧡 Super Fan ×${n}</b><small>🪙 ${fmt(n * fCost())}</small></button>`).join("") +
+        (fCustom ? `<label class="tbx-in">How many places (1 to 100)<input id="tbf" type="number" inputmode="numeric" min="1" max="100" value="${fQty}"></label>` : `<button class="tbx-item" data-fcust="1"><b>🧡 Customize ✎</b></button>`) + "</div>";
+    }
     function giftCard() {
       return `<div class="tbx-card"><div class="tbx-h"><b>Gift</b><button data-gcust="1">${gCustom ? "Presets" : "Customize ✎"}</button></div>${gCustom ?
         `<label class="tbx-in">Gift<select id="tbg">${all().map((g) => `<option value="${esc(g.name)}"${g.name === gName ? " selected" : ""}>${esc(g.name)} · ${g.cost} coins</option>`).join("")}</select></label><label class="tbx-in">How many gifts (up to 100)<input id="tbq" type="number" inputmode="numeric" min="1" max="100" value="${gQty}"></label><label class="tbx-in">Winners<input id="tbw" type="number" inputmode="numeric" min="1" max="100" value="${gSlots}"></label>` :
         GPRE.map((p) => `<button class="tbx-item${gName === p[0] && gQty === p[1] && gSlots === p[2] ? " on" : ""}" data-g="${p.join("|")}"><b><i>${gf(p[0]).icon}</i> ${esc(p[0])} ×${p[1]}</b><small>${p[2]} winners</small></button>`).join("")}</div>`;
     }
-    sh.addEventListener("change", (e) => { if (e.target.id === "tbg" || e.target.id === "tbq") { read(); draw(); } });
+    sh.addEventListener("change", (e) => { if (e.target.id === "tbg" || e.target.id === "tbq" || e.target.id === "tbf") { read(); const go = sh.querySelector(".tbx-go"); if (go) go.textContent = kind === "fan" ? "Send (🪙 " + fmt(fCost() * fQty) + ")" : "Activate (🪙 " + fmt(gf(gName).cost * gQty) + ")"; } });
     draw();
     sb.from("wallets").select("coins").eq("user_id", me()).maybeSingle().then(({ data }) => { if (data && data.coins != null) { LS.coins = data.coins; if (sh.isConnected && page === "send") { read(); draw(); } } }, () => {});
     sh.addEventListener("click", async (e) => {
@@ -13475,6 +13482,16 @@ ${kind === "gifts" ? giftCard() : `<div class="tbx-card"><div class="tbx-h"><b>I
       if (d.cust) { custom = !custom; if (!custom && !PRE.some((p) => p[0] === amt && p[1] === slots)) { amt = PRE[0][0]; slots = PRE[0][1]; } return draw(); }
       if (d.p) { const p = d.p.split(","); amt = +p[0]; slots = +p[1]; return draw(); }
       if (d.k) { kind = d.k; help = false; return draw(); }
+      if (d.f) { fQty = +d.f; fCustom = false; return draw(); }
+      if (d.fcust) { fCustom = true; return draw(); }
+      if (b.classList.contains("tbx-go") && !busy && kind === "fan") {
+        if (fQty < 1 || fQty > 100) { tst(ERR.bad_places); return; }
+        const c = liveCtx(); if (!c) { tst("This LIVE has ended."); return close(); }
+        busy = true; draw();
+        const { data, error } = await sb.rpc("send_fan_treasure", { p_stream: c.streamId, p_slots: fQty, p_minutes: mins }); busy = false;
+        if (error) { tst(errMsg(error)); if (/not_enough/.test(error.message || "")) { close(); location.hash = "#/recharge"; } else draw(); return; }
+        LS.coins = data.coins; close(); tst("🧡 Super Fan Box sent!"); poll(); return;
+      }
       if (d.gcust) { gCustom = !gCustom; if (!gCustom && !GPRE.some((p) => p[0] === gName && p[1] === gQty && p[2] === gSlots)) { [gName, gQty, gSlots] = GPRE[0]; } return draw(); }
       if (d.g) { const p = d.g.split("|"); gName = p[0]; gQty = +p[1]; gSlots = +p[2]; return draw(); }
       if (b.classList.contains("tbx-go") && !busy && kind === "gifts") {
@@ -21234,13 +21251,14 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
     if(k==="wish"){window.LSgoalsLive();return}
     if(k==="draw"){L.drawSheet();return}
     if(k==="box"){L.tbOpen();return}
+    if(k==="fan"){L.tbOpen("fan");return}
     var t=document.getElementById(k==="poll"?"plBtn":k==="goal"?"glBtn":"plCard");if(t)t.click()});
 }
 L.interactSheet=interact;
