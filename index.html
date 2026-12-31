@@ -19580,6 +19580,43 @@ setInterval(function(){
 window.addEventListener("hashchange",function(){shut();card(null)});
 })();
 </script>
+<style id="tt-vseat1">
+/* Voice chat uses only the round seats: no video guest boxes */
+html.voice-room #hostslots.guests,html.voice-room #hostslots.guests.host[data-gbl],html.voice-room .room>.guests,html.voice-room .room>.guests.lay-side{display:none !important}
+</style>
+<script id="tt-vseat1js">
+/* Voice chat: the empty seats work. Streamer taps one to invite, viewer taps one to ask to join. */
+(function(){
+  var W=360,H=720;
+  function blocked(el){
+    if(el.closest("button,a,input,textarea,select,label,[role=button],[role=dialog],[data-k],.gslot,.msg,#plCard,#gifts"))return true;
+    for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+      var s=getComputedStyle(el);if(s.position==="fixed"&&+s.zIndex>=500)return true;
+    }
+    return false;
+  }
+  function seatAt(e){
+    var v=[].slice.call(document.querySelectorAll("video")).filter(function(v){return v.offsetWidth>200&&v.videoHeight&&Math.abs(v.videoWidth/v.videoHeight-W/H)<.02})[0];
+    if(!v)return 0;
+    var r=v.getBoundingClientRect(),cs=getComputedStyle(v),s=(cs.objectFit==="contain"?Math.min:Math.max)(r.width/W,r.height/H),p=cs.objectPosition.split(" ");
+    function off(free,q){return /%$/.test(q)?free*parseFloat(q)/100:parseFloat(q)||0}
+    var x=(e.clientX-r.left-off(r.width-W*s,p[0]||"50%"))/s,y=(e.clientY-r.top-off(r.height-H*s,p[1]||"50%"))/s;
+    if(/^matrix\(-/.test(cs.transform))x=W-x;
+    for(var i=1;i<9;i++)if(Math.hypot(x-(90+(i%3)*90),y-(208+Math.floor(i/3)*96))<44)return i;
+    return 0;
+  }
+  document.addEventListener("click",function(e){
+    if(!document.documentElement.classList.contains("voice-room")||blocked(e.target))return;
+    var i=seatAt(e);if(!i)return;
+    var slot;
+    if(document.querySelector(".preview.pin")){
+      var id=window.LSvoice&&window.LSvoice.people()[i];
+      slot=document.querySelector(id?'#hostslots .gslot[data-id="'+id+'"]':"#hostslots .gslot:not([data-id])");
+    }else slot=document.querySelector(".room .guests .gslot:not([data-id])");
+    if(slot)slot.click();
+  },true);
+})();
+</script>
 <style id="tt-draw1">
 .dg-ov{position:fixed;inset:0;background:#0006;z-index:10040;display:flex;align-items:flex-end}
 .dg-sh{width:100%;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
@@ -22509,7 +22546,7 @@ function draw(x){
     if(id&&talking(id)){x.beginPath();x.arc(cx,cy,35,0,7);x.lineWidth=4;x.strokeStyle="#35e0a0";x.stroke()}
     x.fillStyle=p?"#fff":"#77778c";x.font="12px system-ui,sans-serif";x.fillText(p?p.n.slice(0,11):"Empty",cx,cy+47)}
 }
-window.LSvoice={on:false,stream:async function(wantAudio,orig){
+window.LSvoice={on:false,people:function(){return people},stream:async function(wantAudio,orig){
   var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
   await refresh();draw(x);
   var out=c.captureStream(10),n=0,iv=setInterval(function(){if(++n%15===0)refresh();draw(x)},200);
