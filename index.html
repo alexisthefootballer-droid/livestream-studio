@@ -20362,6 +20362,10 @@ html.gl-live .preview.pin{-webkit-user-select:none;user-select:none;-webkit-tap-
 })();
 </script>
 <style id="tt-battle">
+.bt-ui.co :is(.bt-bar,.bt-time,.bt-res,.bt-x2,.bt-mx,.bt-task,.bt-glove){display:none !important}
+.bt-ui.co .bt-end{top:calc(var(--pt) + var(--ph) + 8px)}
+#coOne{position:fixed;right:10px;top:calc(62px + env(safe-area-inset-top));z-index:60;background:#0008;color:#fff;border:1px solid #fff5;border-radius:999px;padding:8px 13px;font:700 13px system-ui}
+#coOne.on{background:#fe2c55;border-color:#fe2c55}
 .preview[data-battle] #hostslots,.room[data-battle] > .guests{display:none !important}
 html .preview.pin[data-battle] #stage{position:absolute !important;inset:auto !important;left:0 !important;top:var(--pt) !important;width:50% !important;height:var(--ph) !important;border:0 !important;border-radius:0 !important;overflow:hidden}
 html .preview.pin[data-battle] #stage video,html .preview.pin[data-battle] #stage canvas{width:100% !important;height:100% !important;object-fit:cover}
@@ -20411,7 +20415,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   if(!window.LS)return;
   var GLOVE='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b1f4d" stroke="#ffd54a" stroke-width="3"/><path d="M19 27c0-8 6-13 14-13s14 5 14 13v7c0 4-2 7-5 9H23c-3-2-4-5-4-8z" fill="#19c9b7"/><path d="M19 29c-5-2-9 1-8 6 1 4 5 7 11 7z" fill="#12a597"/><rect x="22" y="44" width="21" height="9" rx="3" fill="#fff"/><path d="M27 23c3-3 9-3 12 0" stroke="#d7fffa" stroke-width="3" fill="none" stroke-linecap="round"/><text x="33" y="39" text-anchor="middle" font-family="system-ui" font-size="14" font-weight="900" fill="#0b1f4d">×5</text></svg>';
   var boostEnd=[0,0],mine=0,glove=null,using=false,bonus=null,openEnd=0,bonusEnd=[0,0],told=0;
-  var board=null,off=0,sid=null,ui=null,opp=null,oppKey="",invite=0,asked=null,busy=false,popId=0;
+  var board=null,askedCo=false,off=0,sid=null,ui=null,opp=null,oppKey="",invite=0,asked=null,busy=false,popId=0;
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function fmt(v){return v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(v);}
   function say(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#000e;color:#fff;padding:13px 18px;border-radius:14px;z-index:100004;font:600 15px system-ui;max-width:84%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove();},2800);}
@@ -20492,7 +20496,8 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       var end=ui.querySelector(".bt-end");
       if(end)end.onclick=async function(e){e.stopPropagation();end.disabled=true;var r=await LS.sb.rpc("battle_end",{p_stream:sid});if(r.error){say("Could not end it. Try again.");end.disabled=false;}else tick();};
     }
-    var me=board.sides[0],he=board.sides[1];
+    var me=board.sides[0],he=board.sides[1],co=board.kind==="cohost";
+    ui.classList.toggle("co",co);
     var bar=ui.querySelectorAll(".bt-bar i");
     bar[0].textContent=fmt(me.score);bar[1].textContent=fmt(he.score);
     bar[0].style.flexGrow=me.score||1;bar[1].style.flexGrow=he.score||1;
@@ -20502,7 +20507,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     var ra=ui.querySelector(".bt-res.a"),rb=ui.querySelector(".bt-res.b");
     ra.textContent=running?"":me.score>he.score?"🏆 WIN":me.score<he.score?"LOSE":"DRAW";
     rb.textContent=running?"":he.score>me.score?"🏆 WIN":he.score<me.score?"LOSE":"DRAW";
-    var eb=ui.querySelector(".bt-end");if(eb)eb.style.display=running?"":"none";
+    var eb=ui.querySelector(".bt-end");if(eb){eb.style.display=running?"":"none";eb.textContent=co?"End co-host":"End battle";}
     [".bt-x2.a",".bt-x2.b"].forEach(function(q,i){
       var x=ui.querySelector(q),s=Math.max(0,Math.ceil((boostEnd[i]-Date.now())/1000));
       if(!running||!s){if(x.innerHTML)x.innerHTML="";return;}
@@ -20515,7 +20520,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     var on=left(bonusEnd[0]),open=left(openEnd),have=me.bonus_have||0;
     var line=!running||!mult?"":on?"⚡ ×"+mult+" is ON · "+on+"s · gifts count "+mult+" times":open&&have<bonus.qty?"⚡ Get ×"+mult+": send "+bonus.qty+" "+bonus.gift+" · "+have+"/"+bonus.qty+" · "+open+"s":"";
     tk.style.display=line?"flex":"none";tk.classList.toggle("on",!!on);if(tk.textContent!==line)tk.textContent=line;
-    if(running&&mult&&open&&told!==board.id){told=board.id;say("⚡ ×"+mult+" bonus! "+(b.host?"Ask your viewers to send ":"Send ")+bonus.qty+" "+bonus.gift+" in the first minute.");}
+    if(!co&&running&&mult&&open&&told!==board.id){told=board.id;say("⚡ ×"+mult+" bonus! "+(b.host?"Ask your viewers to send ":"Send ")+bonus.qty+" "+bonus.gift+" in the first minute.");}
     var gb=ui.querySelector(".bt-glove");
     if(gb){
       var g=glove||{},ml=Math.max(0,Math.ceil((mine-Date.now())/1000));
@@ -20537,28 +20542,29 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     document.body.appendChild(ov);return ov;
   }
   function row(name,avatar,btns){return '<div class="bt-row"><span class="av" style="'+(avatar?'background-image:url(&quot;'+esc(avatar)+'&quot;)':'')+'">'+(avatar?'':esc(String(name).charAt(0).toUpperCase()))+'</span><b>'+esc(name)+'</b>'+btns+'</div>';}
-  async function openList(){
+  async function openList(co){
+    co=co===true;
     if(!LS.hostStreamId){say("Go LIVE first.");return;}
-    if(board&&board.status==="running"){say("You are already in a battle.");return;}
-    var ov=sheet('<h4>⚔️ Battle another streamer</h4><div class="bt-list" style="text-align:center;color:#999;padding:14px">Loading…</div>');
+    if(board&&board.status==="running"){say(board.kind==="cohost"?"You are already co-hosting.":"You are already in a battle.");return;}
+    var ov=sheet('<h4>'+(co?'🤝 Co-host for 1':'⚔️ Battle another streamer')+'</h4>'+(co?'<p style="margin:-4px 0 12px;color:#bbb;text-align:center;font-size:13px">Two LIVEs, side by side. You each keep your own viewers.</p>':'')+'<div class="bt-list" style="text-align:center;color:#999;padding:14px">Loading…</div>');
     var list=ov.querySelector(".bt-list");
     ov.addEventListener("click",async function(e){
       if(e.target===ov){ov.remove();return;}
       var btn=e.target.closest("[data-b]");if(!btn)return;
-      btn.disabled=true;var r=await LS.sb.rpc("battle_invite",{p_stream:LS.hostStreamId,p_other:btn.dataset.b});
-      if(r.error){say(/busy/.test(r.error.message)?"That streamer is already in a battle.":"Could not invite. Try again.");btn.disabled=false;return;}
-      asked=r.data;invite=Date.now();ov.remove();say("Invite sent. Waiting for them to accept…");
+      btn.disabled=true;var r=await LS.sb.rpc(co?"cohost_invite":"battle_invite",{p_stream:LS.hostStreamId,p_other:btn.dataset.b});
+      if(r.error){say(/busy/.test(r.error.message)?"That streamer is busy with another streamer.":"Could not invite. Try again.");btn.disabled=false;return;}
+      asked=r.data;askedCo=co;invite=Date.now();ov.remove();say("Invite sent. Waiting for them to accept…");
     });
     var r=await LS.sb.rpc("battle_live_list",{p_stream:LS.hostStreamId});
     if(r.error){list.textContent="Could not load. Close and try again.";return;}
     var d=r.data||[];
     if(!d.length){list.textContent="No other streamer is live right now.";return;}
     list.style.cssText="";
-    list.innerHTML=d.map(function(x){return row(x.name,x.avatar,'<button type="button" class="bt-btn" data-b="'+x.stream_id+'"'+(x.busy?" disabled":"")+'>'+(x.busy?"In battle":"Invite")+'</button>');}).join("");
+    list.innerHTML=d.map(function(x){return row(x.name,x.avatar,'<button type="button" class="bt-btn" data-b="'+x.stream_id+'"'+(x.busy?" disabled":"")+'>'+(x.busy?"Busy":"Invite")+'</button>');}).join("");
   }
   function pop(inv){
-    popId=inv.id;
-    var ov=sheet('<h4>⚔️ Battle invite</h4>'+row(inv.name,inv.avatar,'')+'<p style="margin:4px 0 14px;color:#bbb;text-align:center">wants a 5 minute battle with you</p><div style="display:flex;gap:10px"><button type="button" class="bt-btn g" data-a="0" style="flex:1;padding:14px">Decline</button><button type="button" class="bt-btn" data-a="1" style="flex:1;padding:14px">Accept</button></div>');
+    popId=inv.id;var co=inv.kind==="cohost";
+    var ov=sheet('<h4>'+(co?'🤝 Co-host invite':'⚔️ Battle invite')+'</h4>'+row(inv.name,inv.avatar,'')+'<p style="margin:4px 0 14px;color:#bbb;text-align:center">'+(co?'wants to co-host with you. You each stay in your own LIVE.':'wants a 5 minute battle with you')+'</p><div style="display:flex;gap:10px"><button type="button" class="bt-btn g" data-a="0" style="flex:1;padding:14px">Decline</button><button type="button" class="bt-btn" data-a="1" style="flex:1;padding:14px">Accept</button></div>');
     var timer=setTimeout(function(){ov.remove();},35000);
     ov.addEventListener("click",async function(e){
       var b=e.target.closest("[data-a]");if(!b)return;
@@ -20579,7 +20585,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       if(b.host&&!running){
         if(asked){
           var s=await LS.sb.rpc("battle_status",{p_id:asked});
-          if(s.data==="declined"){say("They declined the battle.");asked=null;}
+          if(s.data==="declined"){say(askedCo?"They declined the co-host.":"They declined the battle.");asked=null;}
           else if(Date.now()-invite>45000){say("No answer to your invite.");asked=null;}
           else if(s.data&&s.data!=="pending")asked=null;
         }
@@ -20593,6 +20599,24 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   setInterval(function(){
     draw();
     var bar=document.getElementById("hostBar"),gift=document.getElementById("hbGift");
+    var hb=box(),one=document.getElementById("coOne");
+    if(!hb||!hb.host){if(one)one.remove();}
+    else{
+      if(!one){one=document.createElement("button");one.type="button";one.id="coOne";document.body.appendChild(one);
+        one.onclick=function(){
+          if(board&&board.status==="running"&&board.kind==="cohost"){
+            var ov=sheet('<h4>🤝 Co-host for 1</h4><button type="button" class="bt-btn" data-x="1" style="width:100%;padding:14px">End co-host</button>');
+            ov.addEventListener("click",async function(e){
+              if(e.target===ov){ov.remove();return;}
+              if(!e.target.closest("[data-x]"))return;
+              ov.remove();var r=await LS.sb.rpc("battle_end",{p_stream:LS.hostStreamId});
+              if(r.error)say("Could not end it. Try again.");else tick();
+            });
+          }else openList(true);
+        };}
+      var on=!!(board&&board.status==="running"&&board.kind==="cohost"),lab=on?"🤝 Co-hosting":"🤝 Co-host for 1";
+      if(one.textContent!==lab)one.textContent=lab;one.classList.toggle("on",on);
+    }
     if(bar&&gift&&!document.getElementById("hbBattle")){
       var btn=document.createElement("button");btn.type="button";btn.id="hbBattle";btn.setAttribute("aria-label","Battle another streamer");btn.textContent="⚔️";
       btn.onclick=openList;gift.insertAdjacentElement("afterend",btn);
