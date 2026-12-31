@@ -19255,8 +19255,98 @@ function open(){
   me.querySelector("input").onchange=function(){hear=this.checked;if(bus){try{bus.disconnect(ac.destination)}catch(e){}if(hear)bus.connect(ac.destination)}};
   me.onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.x){shut();return}pick(b.dataset.v)};
 }
-L.voiceSheet=open;
+L.voiceSheet=open;L.voicePick=pick;L.voiceCur=function(){return cur};
 L.__vf={list:LIST,build:build};
+})();
+</script>
+<style id="tt-pb1">
+.pb-ov{position:fixed;inset:0;z-index:100000;background:#0006;display:flex;align-items:flex-end;font-family:system-ui}
+.pb-sh{width:100%;max-width:520px;margin:0 auto;max-height:80%;overflow:auto;box-sizing:border-box;background:#161618;color:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+.pb-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.pb-h b{font-size:18px}
+.pb-sh button{border:0;border-radius:10px;background:#3a3a3e;color:#fff;font:700 14px system-ui;padding:10px 14px}.pb-sh button.red{background:#fe2c55}.pb-sh button:disabled{opacity:.5}
+.pb-row{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff1a}.pb-row div{flex:1;min-width:0}.pb-row b{display:block}.pb-row small{color:#ffffff99}
+.pb-sh label{display:block;font-size:13px;color:#ffffffaa;margin:10px 0 4px}
+.pb-sh input,.pb-sh select{width:100%;box-sizing:border-box;background:#2b2b2e;color:#fff;border:0;border-radius:10px;padding:11px;font:15px system-ui}
+.pb-s{display:flex;flex-wrap:wrap;gap:8px}.pb-s button{font-weight:500}.pb-s button.on{background:#fe2c55}
+#pbQ{position:fixed;right:10px;bottom:26vh;z-index:42;display:flex;flex-direction:column;gap:8px}
+#pbQ button{width:44px;height:44px;border-radius:50%;border:1px solid #fff6;background:#000a;font-size:21px;padding:0}
+</style>
+<script id="tt-pb1js">
+(function(){
+var L=window.LS=window.LS||{},KEY="md-playbooks";
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tst(m){if(L.toast){L.toast(m);return}var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:100010;background:#000d;color:#fff;padding:10px 16px;border-radius:999px;font:14px system-ui;max-width:86vw;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
+/* playbooks are kept on this phone */
+function load(){try{var a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+function fxList(){return(L.camFx&&L.camFx.list)||[]}
+function voices(){return(L.__vf&&L.__vf.list)||[]}
+function sounds(){return(L.__se&&L.__se.list)||[]}
+function name(list,key){for(var i=0;i<list.length;i++)if(list[i][0]===key)return list[i][1];return"None"}
+function fxName(k){var e=fxList().filter(function(x){return x.k===k})[0];return e&&k!=="orig"?e.n:"None"}
+var me=null,on=null;
+function shut(){if(me){me.remove();me=null}}
+function quick(p){
+  var q=document.getElementById("pbQ");if(q)q.remove();
+  if(!p||!p.sounds||!p.sounds.length)return;
+  q=document.createElement("div");q.id="pbQ";
+  q.innerHTML=p.sounds.map(function(i){var s=sounds()[i];return s?'<button type="button" data-i="'+i+'" aria-label="'+s[0]+'">'+s[1]+'</button>':""}).join("");
+  q.onclick=function(e){var b=e.target.closest("[data-i]");if(b)L.__se.play(+b.dataset.i)};
+  document.body.appendChild(q);
+}
+async function run(p){
+  if(!L.hostRoom){tst("Go LIVE first.");return}
+  shut();on=p.id;quick(p);
+  if(L.camFx&&L.camFx.select)L.camFx.select(p.fx||"orig");
+  if(L.voicePick)await L.voicePick(p.voice||"none");
+  var a=load();a.forEach(function(x){x.last=x.id===p.id});save(a);
+  tst("Playbook on: "+p.name);
+}
+async function off(){
+  on=null;quick(null);shut();
+  if(L.camFx&&L.camFx.select)L.camFx.select("orig");
+  if(L.voicePick)await L.voicePick("none");
+  tst("Playbook off.");
+}
+function sheet(html){shut();me=document.createElement("div");me.className="pb-ov";me.innerHTML='<div class="pb-sh">'+html+'</div>';document.body.appendChild(me);return me}
+function open(){
+  if(!L.hostRoom){tst("Go LIVE first.");return}
+  var a=load();
+  var o=sheet('<div class="pb-h"><b>📒 Playbooks</b><button type="button" data-x="1" aria-label="Close">✕</button></div>'+
+    (a.length?"":'<p style="color:#ffffffaa">Save your favourite effect, voice and sounds. Turn them all on with one tap.</p>')+
+    a.map(function(p){var bits=["Effect: "+fxName(p.fx),"Voice: "+name(voices(),p.voice),(p.sounds||[]).length+" sounds"];
+      return'<div class="pb-row"><div><b>'+esc(p.name)+(p.last?' <small>(last used)</small>':"")+'</b><small>'+esc(bits.join(" · "))+'</small></div><button type="button" data-del="'+p.id+'">Delete</button><button type="button" class="red" data-use="'+p.id+'">'+(on===p.id?"On ✓":"Use")+'</button></div>'}).join("")+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+(on?'<button type="button" data-off="1" style="flex:1">Turn off</button>':"")+'<button type="button" class="red" data-new="1" style="flex:1">+ New playbook</button></div>');
+  o.onclick=function(e){
+    if(e.target===o){shut();return}
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.x){shut();return}
+    if(d.off){off();return}
+    if(d.new){if(load().length>=10){tst("You can keep 10 playbooks. Delete one first.");return}create();return}
+    if(d.del){save(load().filter(function(p){return p.id!==d.del}));if(on===d.del){on=null;quick(null)}open();return}
+    if(d.use){var p=load().filter(function(x){return x.id===d.use})[0];if(p)run(p)}
+  };
+}
+function create(){
+  var picked=[],fx=(L.camFx&&L.camFx.cur)||"orig",v=(L.voiceCur&&L.voiceCur())||"none";
+  var o=sheet('<div class="pb-h"><b>New playbook</b><button type="button" data-x="1" aria-label="Close">✕</button></div>'+
+    '<label>Name</label><input class="pb-n" maxlength="30" placeholder="Example: Party night">'+
+    '<label>Effect</label><select class="pb-f"><option value="orig">None</option>'+fxList().filter(function(e){return e.k!=="orig"}).map(function(e){return'<option value="'+esc(e.k)+'"'+(e.k===fx?" selected":"")+'>'+esc(e.n)+'</option>'}).join("")+'</select>'+
+    '<label>Voice</label><select class="pb-v">'+voices().map(function(x){return'<option value="'+x[0]+'"'+(x[0]===v?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'+
+    '<label>Quick sounds (up to 4)</label><div class="pb-s">'+sounds().map(function(s,i){return'<button type="button" data-s="'+i+'">'+s[1]+' '+s[0]+'</button>'}).join("")+'</div>'+
+    '<button type="button" class="red" data-save="1" style="width:100%;margin-top:14px">Save</button>');
+  o.onclick=function(e){
+    if(e.target===o){shut();return}
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.x){open();return}
+    if(d.s){var i=+d.s,k=picked.indexOf(i);if(k>-1)picked.splice(k,1);else{if(picked.length>=4){tst("Choose up to 4 sounds.");return}picked.push(i)}b.className=k>-1?"":"on";return}
+    if(d.save){var n=o.querySelector(".pb-n").value.trim();if(!n){tst("Give it a name.");return}
+      var a=load();a.push({id:"p"+Date.now(),name:n,fx:o.querySelector(".pb-f").value,voice:o.querySelector(".pb-v").value,sounds:picked});
+      if(!save(a)){tst("Your phone could not save it.");return}open()}
+  };
+}
+setInterval(function(){if(!L.hostRoom){on=null;if(document.getElementById("pbQ"))quick(null);shut()}},1000);
+L.playbookSheet=open;
 })();
 </script>
 <style id="tt-draw1">
@@ -22039,7 +22129,7 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(L.sfxSheet)items.push(["sfx","🔊 Sound effects"]);if(L.voiceSheet)items.push(["voice","🎙️ Voice effects"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(L.sfxSheet)items.push(["sfx","🔊 Sound effects"]);if(L.voiceSheet)items.push(["voice","🎙️ Voice effects"]);if(L.playbookSheet)items.push(["pb","📒 Playbooks"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
@@ -22049,6 +22139,7 @@ function interact(){
     if(k==="kar"){L.karaokeSheet();return}
     if(k==="sfx"){L.sfxSheet();return}
     if(k==="voice"){L.voiceSheet();return}
+    if(k==="pb"){L.playbookSheet();return}
     if(k==="goody"){L.goodySheet();return}
     if(k==="wall"){L.wallSheet();return}
     if(k==="box"){L.tbOpen();return}
