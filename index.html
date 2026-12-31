@@ -18842,12 +18842,13 @@ function openSheet(){
   var cur=st.id===LS.hostStreamId?st.theme:null,typed=cur?st.title||"":"";
   function close(){me.remove();if(sh===me)sh=null}
   function paint(){
-    me.innerHTML='<div class="wp-sh"><div class="wp-h"><b>Wallpaper templates</b><button type="button" data-x="1" aria-label="Close">✕</button></div><div class="wp-body"><label>Your own title (optional)<input type="text" id="wpT" maxlength="40" value="'+esc(typed)+'" placeholder="Leave empty to use the template title"></label><div class="wp-grid">'+Object.keys(T).map(function(k){var t=T[k];return'<div class="wp-card'+(k===cur?" on":"")+'" data-t="'+k+'" role="button" style=\'background:'+art(t.e,t.a,t.b).replace(/'/g,"%27")+"'><span>"+t.e+" "+t.title+"</span><i>"+new Array(10).join("<u></u>")+"</i><em>"+(k===cur?"Applied ✓":"Apply")+"</em></div>"}).join("")+"</div>"+(cur?'<button type="button" class="wp-off" data-off="1">Remove wallpaper</button>':"")+"</div></div>";
+    me.innerHTML='<div class="wp-sh"><div class="wp-h"><b>Wallpaper templates</b><button type="button" data-x="1" aria-label="Close">✕</button></div><div class="wp-body"><label>Your own title (optional)<input type="text" id="wpT" maxlength="40" value="'+esc(typed)+'" placeholder="Leave empty to use the template title"></label><div class="wp-grid">'+Object.keys(T).map(function(k){var t=T[k];return'<div class="wp-card'+(k===cur?" on":"")+'" data-t="'+k+'" role="button" style=\'background:'+art(t.e,t.a,t.b).replace(/'/g,"%27")+"'><span>"+t.e+" "+t.title+"</span><i>"+new Array(10).join("<u></u>")+"</i><em>"+(k===cur?"Applied ✓":"Apply")+"</em></div>"}).join("")+"</div>"+(cur?'<button type="button" class="wp-off" data-off="1">Remove wallpaper</button>':"")+(LS.openBoards?'<button type="button" class="wp-off" data-board="1">📌 Add a board (photo or words)</button>':"")+"</div></div>";
   }
   me.addEventListener("input",function(e){if(e.target.id==="wpT")typed=e.target.value});
   me.addEventListener("click",async function(e){
     e.stopPropagation();
     if(e.target===me||e.target.closest("[data-x]")){close();return}
+    if(e.target.closest("[data-board]")){close();LS.openBoards();return}
     var off=e.target.closest("[data-off]"),card=e.target.closest("[data-t]");if(busy||!off&&!card)return;
     var id=LS.hostStreamId,k=card&&card.dataset.t,title=k?(typed.trim()||T[k].title):null;busy=true;
     try{
@@ -20204,6 +20205,12 @@ build([]);
 .bd-sw{display:flex;justify-content:space-between;align-items:center;font-size:17px;padding:8px 0}
 .bd-sw input{width:44px;height:26px;accent-color:#fe2c55}
 .bd-sw i{display:none}
+.bd-ph{display:block;max-width:100%;max-height:170px;border-radius:12px;margin:0 auto 10px}.bd-ph[hidden]{display:none}
+.bd-add{display:block;text-align:center;border:2px dashed #8888;border-radius:12px;padding:11px;margin-bottom:10px;font-weight:700;cursor:pointer}.bd-add input{display:none}
+#bdPic{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 150px);z-index:39;width:108px;height:108px;padding:0;border:2px solid #fff;border-radius:14px;overflow:hidden;background:#000}
+#bdPic img{width:100%;height:100%;object-fit:cover;display:block}
+.bd-big{position:fixed;inset:0;z-index:100003;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.bd-big img{max-width:100%;max-height:72vh;border-radius:14px}.bd-big button{margin:0 6px;border:0;border-radius:999px;padding:11px 20px;font:700 15px system-ui;background:#fff;color:#111}
 #bdPill{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 76px);z-index:60;pointer-events:none;background:#000a;border-radius:14px;padding:6px 10px;color:#fff;font-size:13px;max-width:70vw;line-height:1.3}
 </style>
 <script id="tt-bd1js">
@@ -20212,30 +20219,62 @@ build([]);
 if(!window.LS)return;
 function sbc(){return LS.sb}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-window.__lsBoard=window.__lsBoard||null;window.__lsAge=window.__lsAge||null;
+window.__lsImg=window.__lsImg==null?null:window.__lsImg;window.__lsBoard=window.__lsBoard||null;window.__lsAge=window.__lsAge||null;
 var prev=LS.startBroadcast;
 if(prev&&!prev.__bd){LS.startBroadcast=async function(){
   var bc=await prev.apply(this,arguments);
-  var u={};if(window.__lsBoard!=null)u.board_text=window.__lsBoard||null;if(window.__lsAge!=null)u.age_18=!!window.__lsAge;
-  if(Object.keys(u).length&&sbc()&&LS.user){sbc().from("streams").update(u).eq("host_id",LS.user.id).eq("is_live",true).then(function(){},function(){});window.__lsBoard=null;window.__lsAge=null}
+  var u={};if(window.__lsImg!=null)u.board_img=window.__lsImg||null;if(window.__lsBoard!=null)u.board_text=window.__lsBoard||null;if(window.__lsAge!=null)u.age_18=!!window.__lsAge;
+  if(Object.keys(u).length&&sbc()&&LS.user){sbc().from("streams").update(u).eq("host_id",LS.user.id).eq("is_live",true).then(function(){},function(){});window.__lsImg=null;window.__lsBoard=null;window.__lsAge=null}
   return bc};LS.startBroadcast.__bd=1}
 async function myLive(){
   if(!sbc()||!LS.user)return null;
-  try{var r=await sbc().from("streams").select("id,board_text,age_18").eq("host_id",LS.user.id).eq("is_live",true).order("created_at",{ascending:false}).limit(1);return r.data&&r.data[0]||null}catch(e){return null}}
+  try{var r=await sbc().from("streams").select("id,board_text,board_img,age_18").eq("host_id",LS.user.id).eq("is_live",true).order("created_at",{ascending:false}).limit(1);return r.data&&r.data[0]||null}catch(e){return null}}
 function shell(id,html){var ov=document.createElement("div");ov.id=id;ov.className="bd-ov";ov.innerHTML='<div class="bd-sh">'+html+'</div>';document.body.appendChild(ov);
   ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest(".bd-x"))ov.remove()});return ov}
 async function openBoards(){
   if(document.getElementById("bdBoards"))return;
   var live=await myLive();var cur=live?live.board_text||"":(window.__lsBoard||"");
-  var ov=shell("bdBoards",'<div class="bd-top"><b>\uD83D\uDCCC Boards</b><button type="button" class="bd-x">\u2715</button></div><p class="bd-p">Write a notice that stays pinned at the top of your LIVE. Viewers see it. Up to 140 letters.</p><textarea class="bd-t" maxlength="140" rows="3" placeholder="Example: Gift Rose to join the Fan Club!"></textarea><div class="bd-c"></div><div class="bd-act"><button type="button" class="bd-rm">Remove</button><button type="button" class="bd-save">Save</button></div><div class="bd-m"></div>');
+  var ov=shell("bdBoards",'<div class="bd-top"><b>\uD83D\uDCCC Boards</b><button type="button" class="bd-x">\u2715</button></div><p class="bd-p">Write a notice that stays pinned at the top of your LIVE. Viewers see it. Up to 140 letters. You can also add a photo.</p><textarea class="bd-t" maxlength="140" rows="3" placeholder="Example: Gift Rose to join the Fan Club!"></textarea><div class="bd-c"></div><img class="bd-ph" alt="Your board photo" hidden><label class="bd-add">\uD83D\uDCF7 Add a photo<input type="file" accept="image/*" class="bd-f"></label><div class="bd-act"><button type="button" class="bd-rm">Remove</button><button type="button" class="bd-save">Save</button></div><div class="bd-m"></div>');
   var t=ov.querySelector(".bd-t"),m=ov.querySelector(".bd-m");t.value=cur;
+  var img=live?live.board_img||"":(window.__lsImg||""),ph=ov.querySelector(".bd-ph"),up=false;
+  function show(){ph.hidden=!img;if(img)ph.src=img}
+  show();
+  ov.querySelector(".bd-f").onchange=async function(){
+    var f=this.files&&this.files[0];this.value="";if(!f||up)return;
+    if(!LS.user){location.hash="#/login";return}
+    up=true;m.textContent="Adding your photo\u2026";
+    try{var blob=await shrink(f),path=LS.user.id+"/"+Date.now()+".jpg",st=sbc().storage.from("boards");
+      var r=await st.upload(path,blob,{contentType:"image/jpeg"});if(r.error)throw r.error;
+      img=st.getPublicUrl(path).data.publicUrl;show();m.textContent="Photo added. Tap Save.";
+    }catch(e){m.textContent="Could not add that photo. Try another."}
+    up=false;
+  };
   async function save(v){
-    if(live){var r=await sbc().from("streams").update({board_text:v||null}).eq("id",live.id);if(r.error){m.textContent="Could not save. Try again.";return}m.textContent=v?"Pinned on your LIVE.":"Removed.";}
-    else{window.__lsBoard=v;m.textContent=v?"Saved. It will show when you go live.":"Removed."}
+    if(up){m.textContent="Wait, the photo is still loading.";return}
+    if(live){var r=await sbc().from("streams").update({board_text:v||null,board_img:img||null}).eq("id",live.id);if(r.error){m.textContent="Could not save. Try again.";return}m.textContent=v||img?"Pinned on your LIVE.":"Removed.";}
+    else{window.__lsBoard=v;window.__lsImg=img;m.textContent=v||img?"Saved. It will show when you go live.":"Removed."}
     setTimeout(function(){ov.remove()},700);setTimeout(poll,800)}
   ov.querySelector(".bd-save").onclick=function(){save(t.value.trim())};
-  ov.querySelector(".bd-rm").onclick=function(){t.value="";save("")};
+  ov.querySelector(".bd-rm").onclick=function(){t.value="";img="";show();save("")};
 }
+function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){var k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no()},"image/jpeg",.82)};i.onerror=function(){URL.revokeObjectURL(u);no()};i.src=u})}
+/* the photo board on the LIVE */
+var picAt=0,picHid="",picSrc="",picFor="";
+function picDrop(){var e=document.getElementById("bdPic");if(e)e.remove();document.querySelectorAll(".bd-big").forEach(function(x){x.remove()})}
+function picCtx(){if(LS.curLive&&/#\/live\//.test(location.hash))return LS.curLive.streamId;if(LS.hostStreamId&&document.querySelector(".preview.pin"))return LS.hostStreamId;return null}
+async function picPoll(){
+  var id=picCtx();if(!id||!sbc()){picFor="";picSrc="";picDrop();return}
+  if(picFor===id&&Date.now()-picAt<6000)return;picAt=Date.now();picFor=id;
+  try{var r=await sbc().from("streams").select("board_img").eq("id",id).maybeSingle();if(r.error)return;picSrc=(r.data&&r.data.board_img)||""}catch(e){return}
+  var el=document.getElementById("bdPic");
+  if(!picSrc||picSrc===picHid||picCtx()!==id){picDrop();return}
+  if(!el){el=document.createElement("button");el.type="button";el.id="bdPic";el.setAttribute("aria-label","Board photo");el.appendChild(new Image());document.body.appendChild(el);el.onclick=big}
+  var i=el.firstChild;i.alt="Board";if(i.getAttribute("src")!==picSrc)i.src=picSrc;
+}
+function big(){var o=document.createElement("div");o.className="bd-big";o.innerHTML='<img alt="Board"><div><button type="button" data-h="1">Hide board</button><button type="button">Close</button></div>';o.firstChild.src=picSrc;document.body.appendChild(o);
+  o.onclick=function(e){if(e.target.dataset.h){picHid=picSrc;picDrop()}else o.remove()}}
+setInterval(picPoll,1500);
+LS.openBoards=openBoards;
 async function openAge(){
   if(document.getElementById("bdAge"))return;
   var live=await myLive();var on=live?!!live.age_18:!!window.__lsAge;
