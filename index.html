@@ -20885,7 +20885,7 @@ setInterval(function(){
   if(c)return;
   c=document.createElement("div");c.id="sdlCard";
   var pc=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&innerWidth>=900,MINE=location.origin+"/?studio=1#/golive";
-  c.innerHTML='<b>\uD83D\uDDA5 MingleDeck LIVE Studio (for your computer)</b><div><button type="button">'+(pc?"Open Studio":"Send to my PC")+'</button><a href="'+URL_DL+'" target="_blank" rel="noopener">\u2B07 OBS</a><a class="sl" href="https://streamlabs.com/desktop-app" target="_blank" rel="noopener">\u2B07 Streamlabs</a></div>';
+  c.innerHTML='<b>\uD83D\uDDA5 MingleDeck LIVE Studio (for your computer)</b><div><button type="button">'+(pc?"Open Studio":"Send to my PC")+'</button><a href="'+URL_DL+'" target="_blank" rel="noopener">\u2B07 OBS</a><a class="sl" href="https://streamlabs.com/desktop-app" target="_blank" rel="noopener">\u2B07 Streamlabs</a></div><div><a href="https://store.steampowered.com/genre/Free%20to%20Play/" target="_blank" rel="noopener">\uD83C\uDFAE Free PC games on Steam</a></div>';
   c.querySelector("button").onclick=function(){var b=this;
     if(pc){location.href=MINE;return}
     if(navigator.share){navigator.share({title:"MingleDeck LIVE Studio",text:"Open this on your computer",url:MINE}).catch(function(){});return}
@@ -21253,6 +21253,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.added
 #stPanel{top:calc(68px + env(safe-area-inset-top));z-index:62;background:#0b0b12;display:flex;flex-direction:column;padding:0 16px 8px;overflow-y:auto}
 #stPanel h3{margin:6px 0 10px;font-size:18px}
 #stPanel .rw{display:flex;gap:12px;align-items:center;width:100%;border:0;background:#1c1c26;color:#fff;font:700 15px system-ui,sans-serif;padding:14px;margin-top:8px;border-radius:14px;text-align:left}
+#stPanel a.rw{box-sizing:border-box;text-decoration:none;flex:none}
 #stPanel .stsp{flex:1;min-height:14px}
 #stPanel .cam{align-self:center;border:0;background:none;color:#fff;font:700 13px system-ui,sans-serif;margin-bottom:14px}
 #stPanel .cam i{display:block;font-style:normal;font-size:30px;margin-bottom:4px}
@@ -21356,7 +21357,7 @@ function learn(){
   sheet("About LIVE Studio").innerHTML='<p>Go live from your <b>computer</b> with your screen or game, camera and microphone.</p><ol><li>Tap <b>Get download link</b> and send it to your computer.</li><li>Open it in Chrome or Edge and sign in.</li><li>Add your screen or game, then press <b>Go LIVE</b>.</li><li>On your phone, use <b>Monitor LIVE</b> to read chat and gifts.</li></ol><p>You can also use free streaming software with your stream key:<br><a href="https://obsproject.com/download" target="_blank" rel="noopener">OBS Studio</a><br><a href="https://streamlabs.com/desktop-app" target="_blank" rel="noopener">Streamlabs Desktop</a></p>'}
 function panel(){
   var d=document.createElement("div");d.id="stPanel";
-  d.innerHTML='<h3>MingleDeck LIVE Studio</h3><button type="button" class="rw" data-a="learn">\uD83D\uDD17 <span>Learn more</span></button><button type="button" class="rw" data-a="link">\u2B07 <span>Get download link</span></button><div class="stsp"></div><button type="button" class="cam" data-a="cam"><i>\uD83D\uDCF1</i>Share camera</button><button type="button" class="mon" data-a="mon">Monitor LIVE</button><button type="button" class="obs" data-a="obs">Go LIVE with OBS or Streamlabs</button>';
+  d.innerHTML='<h3>MingleDeck LIVE Studio</h3><button type="button" class="rw" data-a="learn">\uD83D\uDD17 <span>Learn more</span></button><button type="button" class="rw" data-a="link">\u2B07 <span>Get download link</span></button><a class="rw" href="https://store.steampowered.com/genre/Free%20to%20Play/" target="_blank" rel="noopener">\uD83C\uDFAE <span>Free PC games on Steam</span></a><div class="stsp"></div><button type="button" class="cam" data-a="cam"><i>\uD83D\uDCF1</i>Share camera</button><button type="button" class="mon" data-a="mon">Monitor LIVE</button><button type="button" class="obs" data-a="obs">Go LIVE with OBS or Streamlabs</button>';
   d.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
     if(a==="learn")learn();else if(a==="link")getLink(b);else if(a==="obs")useObs=true;
     else if(!LS.user)location.hash="#/auth";else if(a==="cam")shareCamera();else monitor()});
