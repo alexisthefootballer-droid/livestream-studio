@@ -21480,6 +21480,12 @@ html.gl-setup #gsTools #plBtn{order:4}html.gl-setup #gsTools [data-k="flip"]{ord
 #plCard .f button{background:#fe2c55;border:0;color:#fff;border-radius:12px;padding:4px 10px;font-weight:700}
 #plCard.min{width:auto;cursor:pointer;padding:6px 12px;font-weight:700}
 #plCard[data-new]{display:none !important}
+.pl-sh .pl-tabs{display:flex;gap:8px}
+.pl-sh .pl-tabs button{background:#2c2c31;margin:0;padding:10px}
+.pl-sh .pl-tabs button.on{background:#fe2c55}
+.pl-sh select{width:100%;box-sizing:border-box;background:#1e1e22;color:#ffd35a;border:1px solid #ffffff22;border-radius:10px;padding:9px;font-size:14px;margin:-2px 0 12px}
+#plCard .o em{font-style:normal}#plCard .o em svg,#plCard .o em img{width:18px;height:18px;vertical-align:middle}
+#plCard .o small{display:block;opacity:.75;font-size:11px}
 #shLiveHost{display:none !important}
 </style>
 <script id="tt-pl1js">
@@ -21496,21 +21502,31 @@ function mark(){var b=document.getElementById("plBtn");if(b)b.classList.toggle("
 function pollForm(onSave,cur){
   if(document.querySelector(".pl-ov"))return;
   var o=cur?cur.opts:[];
-  var h='<h3>Poll</h3><input class="q" maxlength="120" placeholder="Ask a question" value="'+esc(cur?cur.q:"")+'">';
-  for(var i=0;i<4;i++)h+='<input class="op" maxlength="40" placeholder="Option '+(i+1)+(i>1?" (optional)":"")+'" value="'+esc(o[i]||"")+'">';
+  var gm=!!(cur&&cur.gifts),gf=(cur&&cur.gifts)||[];
+  var h='<h3>Poll &amp; Gift vote</h3><div class="pl-tabs"><button type="button" data-m="0">Free vote</button><button type="button" data-m="1">🎁 Gift vote</button></div><p class="pl-help"></p><input class="q" maxlength="120" placeholder="Ask a question" value="'+esc(cur?cur.q:"")+'">';
+  for(var i=0;i<4;i++)h+='<input class="op" maxlength="40" placeholder="Option '+(i+1)+(i>1?" (optional)":"")+'" value="'+esc(o[i]||"")+'"><select class="pl-g" aria-label="Gift for option '+(i+1)+'">'+VG.map(function(n,j){var g=gift(n);return'<option value="'+n+'"'+((gf[i]||VG[i])===n?" selected":"")+'>Gift: '+n+(g&&g.cost?" ("+g.cost+" coin"+(g.cost>1?"s":"")+")":"")+'</option>'}).join("")+'</select>';
   h+='<div class="pl-err"></div><button type="button" class="ok">Save poll</button>'+(cur?'<button type="button" class="alt rm">Remove poll</button>':'')+'<button type="button" class="alt" data-x="1">Cancel</button>';
   var ov=sheet(h),busy=false;
+  function mode(m){gm=m;[].forEach.call(ov.querySelectorAll("[data-m]"),function(b){b.classList.toggle("on",(b.dataset.m==="1")===m)});[].forEach.call(ov.querySelectorAll(".pl-g"),function(x){x.style.display=m?"":"none"});ov.querySelector(".pl-help").textContent=m?"Viewers vote by sending gifts. The choice with the most coins wins. You get 30%.":"Viewers vote for free. One vote each."}
+  ov.querySelector(".pl-tabs").onclick=function(e){var b=e.target.closest("[data-m]");if(b)mode(b.dataset.m==="1")};
+  mode(gm);
   ov.querySelector(".ok").onclick=async function(){
     if(busy)return;var q=ov.querySelector(".q").value.trim(),err=ov.querySelector(".pl-err");
     var opts=[].map.call(ov.querySelectorAll(".op"),function(x){return x.value.trim()}).filter(Boolean);
     if(!q){err.textContent="Type your question.";return}
     if(opts.length<2){err.textContent="Add at least 2 options.";return}
+    var gifts=null;
+    if(gm){gifts=[];[].forEach.call(ov.querySelectorAll(".op"),function(x,n){if(x.value.trim())gifts.push(ov.querySelectorAll(".pl-g")[n].value)});
+      if(gifts.some(function(g,n){return gifts.indexOf(g)!==n})){err.textContent="Choose a different gift for each option.";return}}
     busy=true;err.textContent="";
     try{if(LSx.moderate){var m=await LSx.moderate(q+" . "+opts.join(" . "),"dm");if(m&&m.allowed===false){err.textContent=m.message||"It breaks the chat rules.";busy=false;return}}}catch(e){}
-    var ok=await onSave({q:q,opts:opts});busy=false;if(ok===false){err.textContent="Could not save. Try again.";return}ov.remove();
+    var ok=await onSave({q:q,opts:opts,gifts:gifts});busy=false;if(ok===false){err.textContent="Could not save. Try again.";return}ov.remove();
   };
   var rm=ov.querySelector(".rm");if(rm)rm.onclick=function(){onSave(null);ov.remove()};
 }
+var VG=["Rose","Finger Heart","Hearts","Coffee","Cap","Bravo","Confetti","GG"];
+function gift(n){return(LSx.GIFTS||[]).find(function(g){return g.name===n})}
+function create(sid,p){return p.gifts?sb.rpc("gift_vote_create",{p_stream:sid,p_question:p.q,p_options:p.opts,p_gifts:p.gifts}):sb.rpc("poll_create",{p_stream:sid,p_question:p.q,p_options:p.opts})}
 function setupPoll(){pollForm(async function(p){draft=p;mark();if(p)toast("Poll saved. It starts when you press Go LIVE.");return true},draft)}
 function note(title,text){sheet('<h3>'+title+'</h3><p>'+text+'</p><button type="button" data-x="1">OK</button>')}
 var prev=LSx.startBroadcast;
@@ -21521,7 +21537,7 @@ if(prev&&!prev.__pl){
       var d=draft;(async function(){
       try{var r=await sb.from("streams").select("id").eq("host_id",LSx.user.id).eq("is_live",true).order("created_at",{ascending:false}).limit(1);
         var id=r&&r.data&&r.data[0]&&r.data[0].id;
-        if(id){var c=await sb.rpc("poll_create",{p_stream:id,p_question:d.q,p_options:d.opts});if(!c.error){draft=null}else toast("Your poll could not start.")}
+        if(id){var c=await create(id,d);if(!c.error){draft=null}else toast("Your poll could not start.")}
       }catch(e){toast("Your poll could not start.")}
     })();
     }
@@ -21546,6 +21562,13 @@ function draw(p,res,host){
   c.className="";
   if(!p){c.className="min";c.innerHTML="📊 New poll";c.dataset.new="1";return}
   delete c.dataset.new;
+  if(p.gifts){
+    var coins=(res&&res.coins)||[],all=coins.reduce(function(a,b){return a+b},0),top=Math.max.apply(null,coins.concat(0));
+    c.innerHTML='<div class="h"><span>🎁 '+esc(p.question)+'</span><button type="button" data-min="1" aria-label="Hide">–</button></div>'
+    +p.options.map(function(o,i){var n=coins[i]||0,g=gift(p.gifts[i])||{},pc=all?Math.round(n*100/all):0;return'<button type="button" class="o" data-g="'+i+'"><i style="width:'+pc+'%"></i><span><em>'+(g.icon||"🎁")+'</em> '+esc(o)+(top&&n===top?" 👑":"")+'<small>'+(host?esc(p.gifts[i]):"Send "+esc(p.gifts[i])+" · "+(g.cost||""))+'</small></span><span>'+n+' 🪙</span></button>'}).join("")
+    +'<div class="f"><span>'+(host?"Most coins wins":"Tap to send and vote")+'</span>'+(host?'<button type="button" data-end="1">End vote</button>':'')+'</div>';
+    return;
+  }
   var counts=res.counts||[],tot=counts.reduce(function(a,b){return a+b},0),voted=res.mine!=null,show=host||voted;
   c.innerHTML='<div class="h"><span>📊 '+esc(p.question)+'</span><button type="button" data-min="1" aria-label="Hide">–</button></div>'
   +p.options.map(function(o,i){var pc=tot?Math.round((counts[i]||0)*100/tot):0;return'<button type="button" class="o" data-v="'+i+'">'+(show?'<i style="width:'+pc+'%"></i>':'')+'<span>'+esc(o)+(res.mine===i?" ✓":"")+'</span>'+(show?'<span>'+pc+'%</span>':'')+'</button>'}).join("")
@@ -21554,9 +21577,18 @@ function draw(p,res,host){
 async function onClick(e){
   var c=document.getElementById("plCard");
   if(cur.min){cur.min=false;refresh();return}
-  if(c.dataset.new){var sid=cur.sid;pollForm(async function(p){if(!p)return true;var r=await sb.rpc("poll_create",{p_stream:sid,p_question:p.q,p_options:p.opts});if(r.error)return false;refresh();return true});return}
+  if(c.dataset.new){var sid=cur.sid;pollForm(async function(p){if(!p)return true;var r=await create(sid,p);if(r.error)return false;refresh();return true});return}
   if(e.target.closest("[data-min]")){cur.min=true;refresh();return}
   if(e.target.closest("[data-end]")){await sb.rpc("poll_end",{p_poll:cur.poll});refresh();return}
+  var gv=e.target.closest("[data-g]");
+  if(gv){
+    if(!LSx.user){location.hash="#/auth";return}
+    if(cur.host||cur.sending||!cur.gifts)return;
+    var nm=cur.gifts[+gv.dataset.g];cur.sending=true;
+    var sr=await sb.rpc("send_gift",{p_name:nm,p_stream:cur.stream});cur.sending=false;
+    if(sr.error){if(/not_enough/.test(sr.error.message||"")){toast("Not enough coins.");location.hash="#/recharge"}else toast("Could not send it. Try again.");return}
+    LSx.coins=sr.data;toast(nm+" sent. Your vote counts!");refresh();return;
+  }
   var v=e.target.closest("[data-v]");if(!v)return;
   if(!LSx.user){location.hash="#/auth";return}
   if(cur.host)return;
@@ -21571,13 +21603,14 @@ async function refresh(){
   cur.busy=true;
   try{
     if(cur.sid!==sid){cur.sid=sid;cur.min=false;remove()}
-    var q=await sb.from("live_polls").select("id,host_id,question,options").eq("stream_id",sid).eq("active",true).limit(1);
+    var q=await sb.from("live_polls").select("id,host_id,question,options,gifts").eq("stream_id",sid).eq("active",true).limit(1);
     if(q.error)return;
     var p=q.data&&q.data[0];
     var host=hosting||!!(p&&LSx.user&&p.host_id===LSx.user.id);cur.host=host;
     if(!p){cur.poll=null;if(hosting)draw(null,null,true);else remove();return}
     cur.poll=p.id;
-    var r=await sb.rpc("poll_results",{p_poll:p.id});
+    cur.gifts=p.gifts||null;cur.hostId=p.host_id;cur.stream=sid;
+    var r=await sb.rpc(p.gifts?"gift_vote_results":"poll_results",{p_poll:p.id});
     draw(p,r.data||{},host);
   }catch(e){}finally{cur.busy=false}
 }
@@ -22359,8 +22392,8 @@ async function service(){
 L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
-  if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(L.sfxSheet)items.push(["sfx","🔊 Sound effects"]);if(L.voiceSheet)items.push(["voice","🎙️ Voice effects"]);if(L.playbookSheet)items.push(["pb","📒 Playbooks"]);if(L.songSheet)items.push(["song","🎶 Songs of LIVE"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll & Gift vote"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(L.sfxSheet)items.push(["sfx","🔊 Sound effects"]);if(L.voiceSheet)items.push(["voice","🎙️ Voice effects"]);if(L.playbookSheet)items.push(["pb","📒 Playbooks"]);if(L.songSheet)items.push(["song","🎶 Songs of LIVE"]);if(card&&card.dataset.new)items.push(["new","📊 Poll & Gift vote"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
