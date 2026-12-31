@@ -18391,6 +18391,189 @@ document.addEventListener("click",function(e){if(Date.now()-swallow<700){e.stopP
 .vw-row .t small{color:#888;font-size:14px}
 .vw-empty{color:#888;text-align:center;padding:36px 10px;font-size:16px}
 </style>
+<style id="tt-draw1">
+.dg-ov{position:fixed;inset:0;background:#0006;z-index:10040;display:flex;align-items:flex-end}
+.dg-sh{width:100%;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
+.dg-sh h3{margin:0 0 12px;text-align:center;font-size:18px}
+.dg-sh p{margin:0 0 4px;font-size:16px}.dg-sh small{color:#888;font-size:13px}
+.dg-word{display:flex;align-items:center;gap:10px;background:#f6f6f7;border-radius:10px;padding:14px;margin:12px 0 6px}
+.dg-word div{flex:1;min-width:0}.dg-word b{display:block;font-size:26px;margin-top:6px;overflow-wrap:anywhere}
+.dg-word button{border:0;background:none;color:#666;font:600 14px system-ui}
+.dg-own{width:100%;box-sizing:border-box;border:0;background:none;color:#111;font-size:16px;padding:8px 0;margin-bottom:8px}
+.dg-go{width:100%;border:0;border-radius:8px;background:#fe2c55;color:#fff;font:700 16px system-ui;padding:14px}
+.dg-pad{position:fixed;left:0;right:0;bottom:0;z-index:10030;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));font-family:system-ui}
+.dg-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.dg-head b{flex:1;min-width:0;font-size:17px}.dg-head em{font:800 italic 16px system-ui}
+.dg-head button{border:0;border-radius:999px;background:#f1f1f2;color:#111;font:700 13px system-ui;padding:8px 14px}
+.dg-pad canvas{display:block;width:100%;aspect-ratio:4/3;background:#fff;border:2px solid #e3e3e6;border-radius:12px;box-sizing:border-box;touch-action:none}
+.dg-tools{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px}
+.dg-tools button{width:34px;height:34px;flex:none;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ccc;padding:0;font-size:16px;background:#fff}
+.dg-tools button.on{box-shadow:0 0 0 3px #111}
+.dg-view{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 150px);width:min(72vw,300px);z-index:70;background:#fff;color:#111;border-radius:14px;padding:8px;font:600 13px system-ui;box-shadow:0 6px 24px #0008}
+.dg-view canvas{display:block;width:100%;aspect-ratio:4/3;background:#fff;border:1px solid #e3e3e6;border-radius:8px;box-sizing:border-box}
+.dg-view .dg-head{margin:0 0 6px}.dg-view .dg-head b{font-size:13px}.dg-view .dg-head em{font-size:13px}.dg-view .dg-head button{padding:3px 9px}
+.dg-hint{text-align:center;margin-top:6px;letter-spacing:1px}
+</style>
+<script id="tt-draw1js">
+(function(){
+"use strict";
+var LS=window.LS;if(!LS)return;
+var WORDS=["mountains","sun","house","tree","fish","car","flower","cat","dog","star","moon","boat","apple","banana","umbrella","bicycle","guitar","camera","rocket","crown","heart","cloud","rain","snowman","pizza","ice cream","football","glasses","clock","key","book","chair","bridge","island","volcano","butterfly","elephant","giraffe","snake","spider","airplane","train","candle","balloon","cake","phone","shoe","hat","ladder","rainbow"];
+var COL=["#111111","#e11d48","#2563eb","#16a34a","#f59e0b"],TIME=120;
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tst(m){var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;top:38%;transform:translateX(-50%);background:#000e;color:#fff;padding:13px 18px;border-radius:14px;z-index:100004;font:600 15px system-ui;max-width:84%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},3200)}
+function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N} ]+/gu," ").replace(/\s+/g," ").trim()}
+function hit(msg,word){var m=" "+norm(msg)+" ",w=norm(word);return !!w&&m.indexOf(" "+w+" ")>-1}
+function mmss(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function blanks(w){return w.split(" ").map(function(p){return Array(p.length+1).join("_ ").trim()}).join("   ")}
+function paint(cv,strokes){
+  var c=cv.getContext("2d");c.clearRect(0,0,1000,750);c.lineCap="round";c.lineJoin="round";
+  strokes.forEach(function(s){
+    if(!s||!s.p.length)return;
+    c.strokeStyle=c.fillStyle=s.c;c.lineWidth=s.w;
+    if(s.p.length<4){c.beginPath();c.arc(s.p[0],s.p[1],s.w/2,0,7);c.fill();return}
+    c.beginPath();c.moveTo(s.p[0],s.p[1]);for(var i=2;i<s.p.length;i+=2)c.lineTo(s.p[i],s.p[i+1]);c.stroke();
+  });
+}
+function canvas(){var v=document.createElement("canvas");v.width=1000;v.height=750;return v}
+function send(o){try{var p=LS.hostRoom.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(o)),{reliable:true});if(p&&p.catch)p.catch(function(){})}catch(e){}}
+
+/* ---------- host ---------- */
+var G=null;
+function setup(){
+  if(G){return}
+  if(!LS.hostStreamId||!LS.hostRoom){tst("Go LIVE first.");return}
+  var i=Math.floor(Math.random()*WORDS.length);
+  var o=document.createElement("div");o.className="dg-ov";
+  o.innerHTML='<div class="dg-sh"><h3>Draw &amp; Guess</h3><p>Get viewers to guess your drawings</p><small>🕒 2 minutes to draw a word. Viewers guess in the chat.</small>'+
+    '<div class="dg-word"><div><small>Your word is</small><b></b></div><button type="button" data-ch="1">⇅ Change</button></div>'+
+    '<input class="dg-own" maxlength="24" placeholder="Tap to enter your own word" autocomplete="off"><button type="button" class="dg-go">Start drawing</button></div>';
+  document.body.appendChild(o);
+  var b=o.querySelector(".dg-word b"),own=o.querySelector(".dg-own");b.textContent=WORDS[i];
+  own.oninput=function(){b.textContent=own.value.trim()||WORDS[i]};
+  o.addEventListener("click",async function(e){
+    if(e.target===o){o.remove();return}
+    if(e.target.closest("[data-ch]")){i=(i+1+Math.floor(Math.random()*(WORDS.length-1)))%WORDS.length;own.value="";b.textContent=WORDS[i];return}
+    var go=e.target.closest(".dg-go");if(!go)return;
+    var w=own.value.trim()||WORDS[i];
+    if(!norm(w)){tst("Use letters or numbers for your word.");return}
+    go.disabled=true;
+    if(own.value.trim()&&LS.moderate){try{var m=await LS.moderate(w,"dm");if(m&&m.allowed===false){tst("That word breaks the chat rules.");go.disabled=false;return}}catch(err){}}
+    o.remove();start(w);
+  });
+}
+async function start(word){
+  if(G||!LS.hostRoom)return;
+  var sid=LS.hostStreamId,sb=LS.sb,g=G={id:Date.now(),word:word,strokes:[],end:Date.now()+TIME*1000,color:COL[0],wide:8,last:0,done:false,sid:sid};
+  var el=document.createElement("div");el.className="dg-pad";
+  el.innerHTML='<div class="dg-head"><b>Draw: '+esc(word)+'</b><em></em><button type="button" data-end="1">End</button></div><div class="dg-board"></div>'+
+    '<div class="dg-tools">'+COL.map(function(c,k){return'<button type="button" data-c="'+c+'" class="'+(k?"":"on")+'" style="background:'+c+'" aria-label="Colour '+(k+1)+'"></button>'}).join("")+
+    '<button type="button" data-er="1" aria-label="Eraser">🧽</button><button type="button" data-undo="1" aria-label="Undo">↩️</button><button type="button" data-clear="1" aria-label="Clear">🗑️</button></div>';
+  document.body.appendChild(el);g.el=el;
+  var cv=canvas();el.querySelector(".dg-board").appendChild(cv);
+  var cur=null,sent=0,lastSend=0;
+  function pt(e){var r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*750)]}
+  function flush(){if(!cur||cur.p.length<=sent)return;send({t:"dg",a:"s",r:g.id,k:g.strokes.indexOf(cur),c:cur.c,w:cur.w,at:sent,p:cur.p.slice(sent,sent+400)});sent=Math.min(cur.p.length,sent+400);lastSend=Date.now()}
+  cv.onpointerdown=function(e){if(g.done||g.strokes.length>=600)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}cur={c:g.color,w:g.wide,p:pt(e)};g.strokes.push(cur);sent=0;paint(cv,g.strokes);flush()};
+  cv.onpointermove=function(e){if(!cur||g.done)return;var q=pt(e);if(cur.p.length<2000){cur.p.push(q[0],q[1]);paint(cv,g.strokes);if(Date.now()-lastSend>120)flush()}};
+  cv.onpointerup=cv.onpointercancel=function(){while(cur&&cur.p.length>sent)flush();cur=null};
+  el.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.end){finish(null);return}
+    if(d.c||d.er){g.color=d.c||"#ffffff";g.wide=d.er?48:8;el.querySelectorAll(".dg-tools button").forEach(function(x){x.classList.toggle("on",x===b)});return}
+    if(d.undo){g.strokes.pop();paint(cv,g.strokes);full();return}
+    if(d.clear){g.strokes=[];paint(cv,g.strokes);full()}
+  });
+  function state(){send({t:"dg",a:"state",r:g.id,left:Math.max(0,Math.ceil((g.end-Date.now())/1000)),hint:blanks(g.word)})}
+  function full(){
+    send({t:"dg",a:"reset",r:g.id});
+    g.strokes.forEach(function(s,k){for(var at=0;at<s.p.length;at+=400)send({t:"dg",a:"s",r:g.id,k:k,c:s.c,w:s.w,at:at,p:s.p.slice(at,at+400)})});
+    state();
+  }
+  g.full=full;
+  var LK=window.LivekitClient,room=LS.hostRoom;
+  function joined(){setTimeout(function(){if(G===g&&!g.done)full()},1200)}
+  if(LK&&room.on){room.on(LK.RoomEvent.ParticipantConnected,joined);g.off=function(){try{room.off(LK.RoomEvent.ParticipantConnected,joined)}catch(e){}}}
+  /* only messages written after the round starts count */
+  try{var m=await sb.from("messages").select("id").eq("stream_id",sid).order("id",{ascending:false}).limit(1);g.last=m.data&&m.data[0]&&m.data[0].id||0}catch(e){}
+  if(G!==g)return;
+  full();
+  var n=0;
+  g.tm=setInterval(async function(){
+    if(G!==g||g.done)return;
+    if(LS.hostStreamId!==sid){close();return}
+    var left=Math.max(0,Math.ceil((g.end-Date.now())/1000));
+    el.querySelector(".dg-head em").textContent=mmss(left);
+    if(!left){finish(null);return}
+    n++;if(n%4===0)state();
+    if(n%3===0&&!g.busy){
+      g.busy=true;
+      try{
+        var r=await sb.from("messages").select("id,user_id,body,kind").eq("stream_id",sid).eq("kind","chat").gt("id",g.last).order("id",{ascending:true}).limit(100);
+        var rows=r.data||[];
+        for(var k=0;k<rows.length;k++){
+          g.last=rows[k].id;
+          if(rows[k].user_id!==(LS.user&&LS.user.id)&&hit(rows[k].body,g.word)){
+            var name="A viewer";
+            try{var p=await sb.from("profiles").select("display_name,username").eq("id",rows[k].user_id).maybeSingle();name=p.data&&(p.data.display_name||p.data.username)||name}catch(e){}
+            if(G===g)finish(name);break;
+          }
+        }
+      }catch(e){}
+      g.busy=false;
+    }
+  },500);
+}
+function close(){if(!G)return;clearInterval(G.tm);if(G.off)G.off();if(G.el)G.el.remove();G=null}
+function finish(winner){
+  var g=G;if(!g||g.done)return;g.done=true;
+  send({t:"dg",a:"end",r:g.id,word:g.word,winner:winner});
+  tst(winner?"🎉 "+winner+" guessed it: "+g.word:"Round over. The word was: "+g.word);
+  close();
+}
+LS.drawSheet=setup;
+
+/* ---------- viewers ---------- */
+var room=null,V=null,hidden=0;
+function drop(){if(!V)return;clearInterval(V.tm);V.el.remove();V=null}
+function view(r){
+  if(V&&V.r===r)return V;
+  drop();
+  var el=document.createElement("div");el.className="dg-view";
+  el.innerHTML='<div class="dg-head"><b>🎨 Guess the drawing</b><em></em><button type="button" aria-label="Hide">✕</button></div><div class="dg-board"></div><div class="dg-hint"></div><div class="dg-hint" style="letter-spacing:0;font-weight:500">Type your guess in the chat</div>';
+  var cv=canvas();el.querySelector(".dg-board").appendChild(cv);document.body.appendChild(el);
+  el.querySelector("button").onclick=function(){hidden=r;el.style.display="none"};
+  if(hidden===r)el.style.display="none";
+  V={r:r,el:el,cv:cv,strokes:[],end:0,seen:Date.now()};
+  var v=V;v.tm=setInterval(function(){
+    var left=v.end?Math.max(0,Math.ceil((v.end-Date.now())/1000)):0;
+    if(v.end)el.querySelector("em").textContent=mmss(left);
+    if(Date.now()-v.seen>12000&&V===v)drop();
+  },500);
+  return V;
+}
+function onData(payload,p){
+  var cl=LS.curLive;if(!p||!cl||p.identity!==cl.hostId)return;
+  var d;try{d=JSON.parse(new TextDecoder().decode(payload))}catch(e){return}
+  if(!d||d.t!=="dg"||!(d.r>0))return;
+  if(d.a==="end"){if(V&&V.r===d.r){drop();tst(d.winner?"🎉 "+d.winner+" guessed it: "+d.word:"Time is up. The word was: "+d.word)}return}
+  var v=view(d.r);v.seen=Date.now();
+  if(d.a==="state"){v.end=Date.now()+(+d.left||0)*1000;v.el.querySelector(".dg-hint").textContent=String(d.hint||"")}
+  else if(d.a==="reset"){v.strokes=[];paint(v.cv,v.strokes)}
+  else if(d.a==="s"&&d.k>=0&&d.k<600&&Array.isArray(d.p)){
+    var s=v.strokes[d.k]||(v.strokes[d.k]={c:COL.indexOf(d.c)>-1?d.c:"#ffffff",w:d.w===48?48:8,p:[]});
+    for(var i=0;i<d.p.length&&d.at+i<2000;i++)s.p[d.at+i]=+d.p[i]||0;
+    paint(v.cv,v.strokes);
+  }
+}
+setInterval(function(){
+  var LK=window.LivekitClient,r=/^#\/live\//.test(location.hash)?LS.viewRoom:null;
+  if(r===room)return;
+  if(room){try{room.off(LK.RoomEvent.DataReceived,onData)}catch(e){}drop()}
+  room=r;
+  if(room&&LK&&room.on)room.on(LK.RoomEvent.DataReceived,onData);
+},800);
+})();
+</script>
 <style id="tt-vr1">
 .vr-sh{width:100%;max-width:520px;margin:0 auto;height:66%;display:flex;flex-direction:column;background:#fff;color:#111;border-radius:22px 22px 0 0;font-family:system-ui}
 .vr-top{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid #e8e8ea}
@@ -20950,11 +21133,12 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
     if(k==="wish"){window.LSgoalsLive();return}
+    if(k==="draw"){L.drawSheet();return}
     var t=document.getElementById(k==="poll"?"plBtn":k==="goal"?"glBtn":"plCard");if(t)t.click()});
 }
 L.interactSheet=interact;
