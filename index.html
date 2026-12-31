@@ -19163,6 +19163,102 @@ L.sfxSheet=open;
 L.__se={list:S,play:play,gain:G};
 })();
 </script>
+<style id="tt-vf1">
+.vf-sh{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;z-index:100000;background:#000;color:#fff;border-radius:18px 18px 0 0;font-family:system-ui;padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+.vf-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px}.vf-h span{font-size:13px;color:#ffffffcc}
+.vf-h button{border:0;background:#3a3a3e;color:#fff;border-radius:10px;padding:8px 12px;font:700 14px system-ui}
+.vf-r{display:flex;gap:10px;overflow-x:auto;padding:16px 14px 6px}
+.vf-r button{flex:0 0 64px;border:0;background:none;color:#fff;font:500 12px system-ui;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px}
+.vf-r i{width:58px;height:58px;border-radius:50%;background:#2b2b2e;display:flex;align-items:center;justify-content:center;font-size:26px;font-style:normal;border:2px solid transparent}
+.vf-r button.on{color:#fe2c55}.vf-r button.on i{border-color:#fe2c55}
+.vf-m{display:flex;gap:8px;align-items:center;padding:8px 14px 0;font-size:13px}
+</style>
+<script id="tt-vf1js">
+(function(){
+var L=window.LS=window.LS||{};
+var LIST=[["none","None","🚫"],["chip","Chipmunk","🐿️"],["deep","Deep","🐻"],["robot","Robot","🤖"],["echo","Echo","🔁"],["melodic","Melodic","🎵"],["mega","Megaphone","📣"],["vibrato","Vibrato","〰️"],["electro","Electronic","💾"],["crisp","Crisp","💎"],["soft","Soft","☁️"],["vintage","Vintage","📻"]];
+/* build one effect between two nodes; returns the things to start and stop */
+function build(c,inp,out,id){
+  var run=[],nodes=[],t0=c.currentTime+.02;
+  function G(v){var g=c.createGain();g.gain.value=v;nodes.push(g);return g}
+  function F(type,f,q,db){var b=c.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;if(db)b.gain.value=db;nodes.push(b);return b}
+  function D(t){var d=c.createDelay(1);d.delayTime.value=t;nodes.push(d);return d}
+  function chain(){for(var i=0;i<arguments.length-1;i++)arguments[i].connect(arguments[i+1])}
+  function lfo(f,depth,target,type){var o=c.createOscillator();o.type=type||"sine";o.frequency.value=f;var g=G(depth);o.connect(g);g.connect(target);o.start(t0);run.push(o)}
+  function dist(k){var w=c.createWaveShaper(),n=1024,a=new Float32Array(n);for(var i=0;i<n;i++){var x=i*2/n-1;a[i]=Math.tanh(k*x)/Math.tanh(k)}w.curve=a;nodes.push(w);return w}
+  /* change pitch with two moving delay lines that take turns */
+  function shift(semi,level){
+    var r=Math.pow(2,semi/12),W=.08,T=W/Math.abs(1-r),n=Math.round(T*c.sampleRate),ramp=c.createBuffer(1,n,c.sampleRate),fade=c.createBuffer(1,n,c.sampleRate),a=ramp.getChannelData(0),b=fade.getChannelData(0);
+    for(var i=0;i<n;i++){var p=i/n;a[i]=W*(r>1?1-p:p);b[i]=Math.pow(Math.sin(Math.PI*p),2)}
+    var sum=G(level);[0,T/2].forEach(function(off){
+      var d=D(0),g=G(0),m=c.createBufferSource(),f=c.createBufferSource();m.buffer=ramp;f.buffer=fade;m.loop=f.loop=true;m.connect(d.delayTime);f.connect(g.gain);chain(inp,d,g,sum);m.start(t0,off);f.start(t0,off);run.push(m,f)});
+    sum.connect(out);
+  }
+  if(id==="chip")shift(7,1);
+  else if(id==="deep")shift(-5,1.1);
+  else if(id==="melodic"){var dry=G(.75);chain(inp,dry,out);shift(4,.4);shift(7,.32)}
+  else if(id==="robot"){var rm=G(0);lfo(55,1,rm.gain,"square");var d=D(.008),fb=G(.55),mix=G(.9);chain(inp,rm,mix,out);chain(rm,d,fb,d);chain(d,mix)}
+  else if(id==="echo"){var e=D(.24),k=G(.42),wet=G(.6);chain(inp,out);chain(inp,e,k,e);chain(e,wet,out)}
+  else if(id==="mega"){chain(inp,F("highpass",600,.7),F("peaking",1800,1.2,9),dist(6),F("lowpass",3200,.7),G(.6),out)}
+  else if(id==="vibrato"){var v=D(.008);lfo(6,.0035,v.delayTime);chain(inp,v,out)}
+  else if(id==="electro"){var q=G(0);lfo(420,1,q.gain);var c1=D(.012),c2=G(.6);chain(inp,G(.55),out);chain(inp,q,G(.6),out);chain(inp,c1,c2,c1);chain(c1,G(.35),out)}
+  else if(id==="crisp"){chain(inp,F("highpass",140,.7),F("highshelf",3200,0,9),G(.9),out)}
+  else if(id==="soft"){chain(inp,F("lowshelf",250,0,4),F("lowpass",3400,.5),G(.9),out)}
+  else if(id==="vintage"){chain(inp,F("highpass",350,.8),F("lowpass",2800,.8),dist(2.5),G(.7),out);
+    var n=c.createBuffer(1,c.sampleRate*3,c.sampleRate),x=n.getChannelData(0),s=3;for(var i=0;i<x.length;i++){s=(s*16807)%2147483647;x[i]=s%2300<3?(s%200-100)/600:(s%1000-500)/120000}
+    var hs=c.createBufferSource();hs.buffer=n;hs.loop=true;hs.connect(out);hs.start(t0);run.push(hs)}
+  else chain(inp,out);
+  return{stop:function(){run.forEach(function(x){try{x.stop();x.disconnect()}catch(e){}});nodes.forEach(function(x){try{x.disconnect()}catch(e){}});try{inp.disconnect()}catch(e){}}};
+}
+function tst(m){if(L.toast){L.toast(m);return}var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:100010;background:#000d;color:#fff;padding:10px 16px;border-radius:999px;font:14px system-ui;max-width:86vw;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
+var cur="none",ac=null,src=null,g=null,bus=null,dest=null,orig=null,hear=false,me=null,busy=false;
+function mic(){
+  var r=L.hostRoom;if(!r)return null;var p=r.localParticipant,m=p.audioTrackPublications||p.audioTracks,found=null;
+  if(m)m.forEach(function(x){if(!found&&x.track&&x.source==="microphone"&&["music","karaoke","sfx"].indexOf(x.trackName)<0)found=x});
+  return found&&found.track&&found.track.sender?found.track:null;
+}
+function drop(){if(g){g.stop();g=null}if(src){try{src.disconnect()}catch(e){}src=null}}
+function reset(){
+  var t=mic();if(t&&dest)try{t.sender.replaceTrack(t.mediaStreamTrack)}catch(e){}
+  drop();if(ac){try{ac.close()}catch(e){}}ac=bus=dest=orig=null;
+}
+async function apply(){
+  if(cur==="none"){reset();return true}
+  var t=mic();if(!t)return false;
+  if(!ac){var AC=window.AudioContext||window.webkitAudioContext;ac=new AC();bus=ac.createDynamicsCompressor();bus.threshold.value=-10;bus.ratio.value=8;dest=ac.createMediaStreamDestination();bus.connect(dest)}
+  if(ac.resume)ac.resume();
+  drop();orig=t.mediaStreamTrack;src=ac.createMediaStreamSource(new MediaStream([orig]));g=build(ac,src,bus,cur);
+  try{bus.disconnect(ac.destination)}catch(e){}if(hear)bus.connect(ac.destination);
+  await t.sender.replaceTrack(dest.stream.getAudioTracks()[0]);return true;
+}
+async function pick(id){
+  if(busy)return;busy=true;var was=cur;cur=id;
+  try{if(!await apply()){cur=was;tst("Your microphone is not on the LIVE yet.")}}
+  catch(e){cur="none";reset();tst("This phone could not change your voice.")}
+  busy=false;draw();
+}
+setInterval(function(){
+  if(!L.hostRoom){if(ac){cur="none";reset()}shut();return}
+  if(cur==="none"||busy||!ac)return;
+  var t=mic();if(!t)return;
+  if(ac.state==="suspended")ac.resume();
+  if(t.mediaStreamTrack!==orig)apply();
+  else if(t.sender.track!==dest.stream.getAudioTracks()[0])t.sender.replaceTrack(dest.stream.getAudioTracks()[0]);
+},1500);
+function shut(){if(me){me.remove();me=null}}
+function draw(){if(me)me.querySelectorAll("[data-v]").forEach(function(b){b.className=b.dataset.v===cur?"on":""})}
+function open(){
+  if(!L.hostRoom){tst("Go LIVE first.");return}
+  shut();me=document.createElement("div");me.className="vf-sh";
+  me.innerHTML='<div class="vf-h"><span>Voice effects change how your voice sounds on your LIVE.</span><button type="button" data-x="1" aria-label="Close">✕</button></div><div class="vf-r">'+LIST.map(function(x){return'<button type="button" data-v="'+x[0]+'"><i>'+x[2]+'</i>'+x[1]+'</button>'}).join("")+'</div><label class="vf-m"><input type="checkbox"'+(hear?" checked":"")+'> Let me hear it (use earphones)</label>';
+  document.body.appendChild(me);draw();
+  me.querySelector("input").onchange=function(){hear=this.checked;if(bus){try{bus.disconnect(ac.destination)}catch(e){}if(hear)bus.connect(ac.destination)}};
+  me.onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.x){shut();return}pick(b.dataset.v)};
+}
+L.voiceSheet=open;
+L.__vf={list:LIST,build:build};
+})();
+</script>
 <style id="tt-draw1">
 .dg-ov{position:fixed;inset:0;background:#0006;z-index:10040;display:flex;align-items:flex-end}
 .dg-sh{width:100%;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));font-family:system-ui;box-sizing:border-box}
@@ -21943,7 +22039,7 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(L.sfxSheet)items.push(["sfx","🔊 Sound effects"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(L.sfxSheet)items.push(["sfx","🔊 Sound effects"]);if(L.voiceSheet)items.push(["voice","🎙️ Voice effects"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
@@ -21952,6 +22048,7 @@ function interact(){
     if(k==="vw"){L.wishSheet();return}
     if(k==="kar"){L.karaokeSheet();return}
     if(k==="sfx"){L.sfxSheet();return}
+    if(k==="voice"){L.voiceSheet();return}
     if(k==="goody"){L.goodySheet();return}
     if(k==="wall"){L.wallSheet();return}
     if(k==="box"){L.tbOpen();return}
