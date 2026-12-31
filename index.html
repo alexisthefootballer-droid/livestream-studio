@@ -19194,6 +19194,16 @@ setInterval(tick,400);
 #glPill .gl-bar2 i{display:block;height:100%;background:linear-gradient(90deg,#fe2c55,#ffc93c);border-radius:3px;transition:width .4s}
 #glPill .done .gl-bar2 i{background:#2fd47a}
 #glPill .gl-msg{font-size:12px;opacity:.8;margin-top:2px}
+html:has(.preview.pin) #glPill{top:calc(env(safe-area-inset-top) + 118px)}
+#glPill .gl-pin{border:2px solid #ffd54a;border-radius:12px;padding:5px 8px;background:#3b1d8fcc;margin:2px 0}
+#glPill .gl-send{pointer-events:auto;margin-top:5px;border:0;border-radius:999px;background:#fe2c55;color:#fff;font:700 12px system-ui;padding:6px 14px}
+.lg-now .lg-sh{background:linear-gradient(#37145f,#220c40);--a:#7c4ddf}
+.lg-now .lg-card{margin:0;flex:none}
+.lg-now .lg-time{align-self:flex-end;font-weight:800;font-style:italic;font-size:15px;color:#fff}
+.lg-prog{width:60%;background:#ffffff26;border-radius:999px;padding:8px;font:800 italic 17px system-ui}
+.lg-con{background:none;border:0;color:#ffffffbb;font-size:15px;padding:6px}
+.lg-who{align-self:stretch;max-height:120px;overflow:auto}.lg-who div{display:flex;justify-content:space-between;gap:10px;padding:5px 4px;font-size:14px}.lg-who em{font-style:normal;color:#ffd86b;white-space:nowrap}
+.lg-change{display:block;width:100%;margin-top:8px;background:#ffffff14;border:0;color:#fff;border-radius:14px;padding:13px;font-weight:700}
 </style>
 <script id="tt-gl1js">
 
@@ -19218,10 +19228,10 @@ function load(){
 function store(s){mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function nextGal(start,n){var a=gifts().slice().sort(function(x,y){return x.cost-y.cost}),i=0;for(;i<a.length;i++)if(a[i].name===start)break;
   return[{g:start,n:n}].concat(a.slice(i+1,i+6).map(function(x){return{g:x.name,n:defN(x.cost)}}))}
-function payload(s){return s.sel.slice(0,2).map(function(id){
+function payload(s){var u=(s.at||Date.now())+TTL;return s.sel.slice(0,2).map(function(id){
   if(id==="sf")return{t:"sf",n:s.sf.n,msg:s.sf.msg};
   if(id==="gal")return{t:"gal",msg:s.gal.msg,auto:!!s.gal.auto,items:s.gal.auto?nextGal(s.gal.g,s.gal.n):[{g:s.gal.g,n:s.gal.n}]};
-  var c=s.gift.filter(function(x){return x.id===id})[0];return c?{t:"gift",msg:c.msg,items:c.items}:null}).filter(Boolean)}
+  var c=s.gift.filter(function(x){return x.id===id})[0];return c?{t:"gift",msg:c.msg,items:c.items}:null}).filter(Boolean).map(function(x){x.until=u;return x})}
 
 function el(html,cls,onbg){var o=document.createElement("div");o.className="lg-ov "+(cls||"");o.innerHTML='<div class="lg-sh">'+html+'</div>';document.body.appendChild(o);o.addEventListener("click",function(e){if(e.target===o){o.remove();if(onbg)onbg()}});return o}
 function head(t){return'<div class="lg-top"><button type="button" class="lg-back">‹</button><b>'+t+'</b><i></i></div>'}
@@ -19333,6 +19343,71 @@ function setupTick(){
   tools.insertAdjacentElement("afterend",row);
   row.querySelector("button").onclick=openSheet;refreshBtn();
 }
+/* live goal panel: time left, contributors, pin */
+function left(u){if(!u)return"";var s=Math.max(0,Math.floor((u-Date.now())/1000));return[s/3600,s/60%60,s%60].map(function(v){return String(Math.floor(v)).padStart(2,"0")}).join(":")}
+async function openLive(){
+  if(document.getElementById("lgLive"))return;
+  var id=window.LS&&LS.hostStreamId||await findStream(),c=sbc();
+  if(!id||!c){openSheet();return}
+  var r=await c.rpc("live_goal_progress",{p_stream:id});
+  if(r.error){openSheet();return}
+  var list=r.data||[];
+  if(!list.length){openSheet();return}
+  var tab=0,who=null,busyPin=false,tm=0,tick=0;
+  var o=el('<div class="lg-tabs"></div><p class="lg-say"></p><div class="lg-live"></div><div class="lg-err"></div><button type="button" class="lg-change">Change goals ✎</button>',"lg-now",function(){clearInterval(tm)});
+  o.id="lgLive";
+  function close(){clearInterval(tm);o.remove()}
+  function label(g){return g.t==="sf"?"Super Fan":g.t==="gal"?"Gallery goal":"Gift goal"}
+  function card(){
+    var g=list[tab],rows,done;
+    if(g.t==="sf"){done=g.have>=g.n;rows='<div class="lg-art">💗</div><small>New Fan Club members</small><div class="lg-prog">'+Math.min(g.have,g.n)+"/"+g.n+'</div>'}
+    else{
+      var a=g.items||[];
+      if(g.t==="gal"){var i=0;while(i<a.length-1&&a[i].have>=a[i].n)i++;a=[a[i]]}
+      done=a.every(function(x){return x.have>=x.n});
+      rows=a.map(function(x){return'<div class="lg-art">'+ic(x.g)+'</div><b>'+esc(x.g)+'</b><small>🪙 '+cost(x.g).toLocaleString()+'</small><div class="lg-prog">'+Math.min(x.have,x.n)+"/"+x.n+'</div>'}).join("")}
+    var t=left(g.until),total=who?who.length:0;
+    return'<div class="lg-card on">'+(t?'<small class="lg-exp lg-time">'+t+'</small>':'')+rows+(done?'<b>🎉 Goal reached</b>':'')+
+      '<button type="button" class="lg-con">'+(who?total+" contributor"+(total===1?"":"s"):"Contributors")+' ›</button><div class="lg-who" hidden></div>'+
+      '<button type="button" class="lg-go lg-pinb">'+(g.pin?"Unpin":"Pin")+'</button></div>'}
+  function draw(){
+    var g=list[tab],open=o.querySelector(".lg-who");open=open&&!open.hidden;
+    o.querySelector(".lg-tabs").innerHTML=list.map(function(x,i){return'<button type="button" data-i="'+i+'" data-t="x" class="'+(i===tab?"on":"")+'">'+label(x)+'</button>'}).join("");
+    o.querySelector(".lg-say").textContent=g.msg?"“"+g.msg+"”":"";
+    o.querySelector(".lg-live").innerHTML=card();
+    var w=o.querySelector(".lg-who");w.hidden=!open;
+    w.innerHTML=who&&who.length?who.map(function(p){return'<div><span>'+esc(p.name)+'</span><em>'+(p.coins?"×"+p.n+" · 🪙 "+Number(p.coins).toLocaleString():"joined")+'</em></div>'}).join(""):'<div><span>Nobody yet.</span></div>';
+  }
+  async function people(){var at=tab,x=await c.rpc("goal_contributors",{p_stream:id,p_idx:list[at].i});if(at===tab&&!x.error&&o.isConnected){who=x.data||[];draw()}}
+  async function reload(){
+    var x=await c.rpc("live_goal_progress",{p_stream:id});if(x.error||!o.isConnected)return;
+    if(!(x.data||[]).length){close();return}
+    list=x.data;if(tab>=list.length){tab=0;who=null}draw();people();
+  }
+  o.addEventListener("click",async function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.i!=null){tab=+b.dataset.i;who=null;draw();people();return}
+    if(b.classList.contains("lg-change")){close();openSheet();return}
+    if(b.classList.contains("lg-con")){var w=o.querySelector(".lg-who");w.hidden=!w.hidden;return}
+    if(b.classList.contains("lg-pinb")&&!busyPin){
+      busyPin=true;b.disabled=true;
+      var g=list[tab],on=!g.pin,s=await c.from("streams").select("goals").eq("id",id).maybeSingle();
+      var goals=s.data&&s.data.goals,err=s.error||!goals;
+      if(!err){goals.forEach(function(x,i){x.pin=on&&i===g.i});err=(await c.from("streams").update({goals:goals}).eq("id",id)).error}
+      busyPin=false;
+      if(err){o.querySelector(".lg-err").textContent="Could not pin. Try again.";b.disabled=false;return}
+      o.querySelector(".lg-err").textContent=on?"Pinned on your LIVE ✓":"Unpinned";
+      await reload();pollGoal();
+    }
+  });
+  draw();people();
+  tm=setInterval(function(){
+    if(!o.isConnected){clearInterval(tm);return}
+    var t=o.querySelector(".lg-time");if(t&&list[tab])t.textContent=left(list[tab].until);
+    if(++tick%6===0)reload();
+  },1000);
+}
+window.LSgoalsLive=openLive;
 var sid=null,busy=false;
 async function findStream(){
   var m=location.hash.match(/^#\/live\/([0-9a-f-]{20,})/i);if(m)return m[1];
@@ -19354,9 +19429,11 @@ async function pollGoal(){
     if(!sid){hide();return}
     var r=await sbc().rpc("live_goal_progress",{p_stream:sid});
     if(r.error)return;
-    var html=(r.data||[]).map(function(g){var v=view(g);return v?v.html+(g.msg?'<div class="gl-msg">'+(v.done?"Time to celebrate: ":"")+esc(g.msg)+"</div>":""):""}).join("");
+    var viewer=/^#\/live\//.test(location.hash);
+    var html=(r.data||[]).map(function(g){var v=view(g);if(!v)return"";var h=v.html+(g.msg?'<div class="gl-msg">'+(v.done?"Time to celebrate: ":"")+esc(g.msg)+"</div>":"");
+      return g.pin?'<div class="gl-pin">📌 '+h+(viewer&&!v.done&&g.t!=="sf"?'<button type="button" class="gl-send">Send gift 🎁</button>':'')+'</div>':h}).join("");
     if(!html){hide();return}
-    var p=document.getElementById("glPill");if(!p){p=document.createElement("div");p.id="glPill";document.body.appendChild(p)}
+    var p=document.getElementById("glPill");if(!p){p=document.createElement("div");p.id="glPill";document.body.appendChild(p);p.addEventListener("click",function(e){if(e.target.closest(".gl-send")){var b=document.getElementById("giftBtn");if(b)b.click()}})}
     if(p.__h!==html){p.__h=html;p.innerHTML=html}
   }catch(e){}finally{busy=false}
 }
@@ -20873,10 +20950,11 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
+    if(k==="wish"){window.LSgoalsLive();return}
     var t=document.getElementById(k==="poll"?"plBtn":k==="goal"?"glBtn":"plCard");if(t)t.click()});
 }
 L.interactSheet=interact;
