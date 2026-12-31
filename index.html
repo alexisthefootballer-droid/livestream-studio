@@ -21401,5 +21401,22 @@ setInterval(function(){
 #sndSheet .row button{flex:none;border:0;border-radius:99px;background:#3a3a46;color:#fff;font:700 13px system-ui,sans-serif;padding:9px 12px}#sndSheet .row .use,#sndSheet .red{background:#fe2c55}
 #sndSheet .wide{width:100%;border:0;border-radius:99px;color:#fff;font:700 15px system-ui,sans-serif;padding:13px;margin-top:12px}#sndSheet .wide:not(.red){background:#3a3a46}
 #sndSheet input{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#26262f;color:#fff;font:400 16px system-ui,sans-serif;padding:12px}</style>
+<script id="tt-awake1js">
+/* Mobile gaming / LIVE Studio: keep this page awake while another app is in front, by looping a tone too low to hear. */
+(function(){
+var a=null;
+function tone(){var r=8000,n=r*2,b=new DataView(new ArrayBuffer(44+n*2));
+  function t(o,s){for(var i=0;i<s.length;i++)b.setUint8(o+i,s.charCodeAt(i))}
+  t(0,"RIFF");b.setUint32(4,36+n*2,true);t(8,"WAVEfmt ");b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,r,true);b.setUint32(28,r*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);t(36,"data");b.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++)b.setInt16(44+i*2,Math.round(120*Math.sin(2*Math.PI*30*i/r)),true);
+  return URL.createObjectURL(new Blob([b.buffer],{type:"audio/wav"}))}
+setInterval(function(){
+  var on=!!document.getElementById("stuFab")&&!!document.querySelector(".preview.pin");
+  if(on){if(!a){a=new Audio(tone());a.loop=true}if(a.paused){var p=a.play();if(p)p.catch(function(){})}}
+  else if(a&&!a.paused)a.pause();
+  window.LSawake=a;
+},1000);
+})();
+</script>
 </body>
 </html>
