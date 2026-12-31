@@ -19052,73 +19052,200 @@ setInterval(tick,400);
 </style>
 <style id="tt-gl1">
 #glRow{margin:8px 0 4px}
-#glBtn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffff1f;border:0;color:#fff;border-radius:14px;padding:12px 14px;font-size:16px;font-weight:700}
-#glBtn em{font-style:normal;font-weight:500;color:#ffffffaa;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
-#glOv{position:fixed;inset:0;background:#0009;z-index:500;display:flex;align-items:flex-end}
-.gl-sh{width:100%;max-height:86vh;display:flex;flex-direction:column;background:#161618;color:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
-.gl-top{display:flex;justify-content:space-between;align-items:center;font-size:18px}
-.gl-x{background:#ffffff1f;border:0;color:#fff;border-radius:50%;width:32px;height:32px}
-.gl-p{margin:6px 0 10px;color:#ffffffaa;font-size:14px}
-.gl-q{width:100%;box-sizing:border-box;background:#2a2a2e;border:0;color:#fff;border-radius:12px;padding:11px 12px;font-size:16px;margin-bottom:8px}
-.gl-list{overflow-y:auto;flex:1;min-height:140px;max-height:38vh}
-.gl-g{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;border-bottom:1px solid #ffffff14;color:#fff;padding:9px 6px;text-align:left;font-size:16px}
-.gl-g.on{background:#ff2d5533;border-radius:10px}
-.gl-g .gi{font-size:26px;width:34px;text-align:center}.gl-g .gn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gl-g .gc{color:#ffd86b;font-size:14px}
-.gl-e{padding:20px;text-align:center;color:#ffffff88}
-.gl-tg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
-.gl-ch{display:flex;gap:6px;flex:1}.gl-ch button{background:#2a2a2e;border:0;color:#fff;border-radius:10px;padding:8px 10px;font-size:14px}
-.gl-n{width:84px;background:#2a2a2e;border:1px solid transparent;color:#fff;border-radius:10px;padding:8px;font-size:16px}
-.gl-act{display:flex;gap:10px}.gl-act button{flex:1;border:0;border-radius:24px;padding:13px;font-size:16px;font-weight:800;color:#fff}
-.gl-rm{background:#2a2a2e}.gl-save{background:#fe2c55}
+#glRow button{width:100%;display:flex;justify-content:space-between;align-items:center;background:#ffffff14;border:0;color:#fff;border-radius:14px;padding:13px 14px;font-size:16px;font-weight:700}
+#glRow em{font-style:normal;font-weight:500;opacity:.7}
+.lg-ov{position:fixed;inset:0;background:#0009;z-index:10050;display:flex;align-items:flex-end;justify-content:center}
+.lg-sh{width:100%;max-width:520px;max-height:90vh;overflow:auto;box-sizing:border-box;background:#161618;color:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));--a:#9b4dff;text-align:left}
+.lg-sh[data-tab="sf"],.lg-sf .lg-sh{--a:#ff8a2a}.lg-sh[data-tab="gal"],.lg-gal .lg-sh{--a:#2f8cff}
+.lg-ov button{cursor:pointer;font-family:inherit}
+.lg-tabs{display:flex;gap:4px;align-items:center;border-bottom:1px solid #ffffff1a}
+.lg-tabs [data-t]{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:#ffffff99;padding:8px 2px 10px;font-size:14px;font-weight:700}
+.lg-tabs [data-t].on{color:var(--a);border-bottom-color:var(--a)}
+.lg-help{width:26px;height:26px;flex:none;border-radius:50%;border:1px solid #ffffff55;background:none;color:#fff}
+.lg-say{text-align:center;margin:14px 6px;font-style:italic;color:#ffffffcc}
+.lg-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.lg-card{flex:0 0 78%;margin:0 auto;scroll-snap-align:center;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:2px solid #ffffff1f;border-radius:18px;padding:12px;background:linear-gradient(#ffffff12,#ffffff05)}
+.lg-card:not(:only-child){margin:0}
+.lg-card.on{border-color:var(--a)}
+.lg-card small{color:#ffffff99}
+.lg-exp{align-self:flex-start;font-size:12px}
+.lg-ck{position:absolute;right:10px;top:8px;width:24px;height:24px;border-radius:50%;border:2px solid #ffffff55;display:grid;place-items:center;font-size:14px;font-weight:800}
+.lg-card.on .lg-ck{background:var(--a);border-color:var(--a)}
+.lg-art{font-size:72px;line-height:1.1;position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:86px}
+.lg-art svg,.lg-art img{width:80px;height:80px}
+.lg-art i{font-style:normal;font-size:20px;font-weight:800;margin-left:4px}
+.lg-edit{background:#ffffff1a;border:0;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700}
+.lg-count{text-align:center;color:#ffffff99;font-size:14px;margin:10px 0 4px}
+.lg-err{color:#ffb4c0;font-size:13px;text-align:center;min-height:6px;margin:4px 0}
+.lg-go{width:100%;border:0;border-radius:999px;padding:14px;font-size:16px;font-weight:800;color:#fff;background:var(--a);margin-top:8px}
+.lg-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}.lg-top b{flex:1;text-align:center;font-size:18px}.lg-top i{width:34px}
+.lg-back{width:34px;height:34px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:22px;line-height:1}
+.lg-lb{display:block;font-weight:700;margin:4px 0 6px}
+.lg-msg{display:flex;gap:8px;background:#2a2a2e;border-radius:12px;padding:8px}
+.lg-msg textarea{flex:1;min-width:0;background:none;border:0;color:#fff;font:inherit;font-size:16px;resize:none;outline:0}
+.lg-sug{background:none;border:0;color:#fff;font-size:22px}
+.lg-sub{color:#ffffffaa;font-size:14px;margin:8px 0}
+.lg-row{display:flex;align-items:center;gap:12px;background:#ffffff10;border-radius:14px;padding:10px 12px;margin-top:10px}
+.lg-ri{font-size:34px;width:44px;text-align:center}.lg-ri svg,.lg-ri img{width:40px;height:40px}
+.lg-rt{flex:1;min-width:0}.lg-rt b{display:block}.lg-rt small{color:#ffd86b}
+.lg-row button{width:36px;height:36px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:16px}
+.lg-add{width:100%;margin-top:10px;border:1px dashed #ffffff55;background:none;color:#fff;border-radius:14px;padding:12px;font-weight:700}
+.lg-tg{display:flex;align-items:center;gap:12px;margin:14px 2px 4px;font-size:15px}.lg-tg span{flex:1}.lg-tg input{width:22px;height:22px;accent-color:var(--a)}
+.lg-num{display:flex;justify-content:space-between;align-items:center;background:#ffffff10;border-radius:14px;padding:12px 14px;margin-top:10px}
+.lg-num input,.lg-qty input{width:96px;background:#2a2a2e;border:0;color:#fff;border-radius:10px;padding:8px;font-size:16px;text-align:right}
+.lg-q{width:100%;box-sizing:border-box;background:#2a2a2e;border:0;color:#fff;border-radius:12px;padding:11px 12px;font-size:16px;margin:4px 0 8px}
+.lg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:40vh;overflow:auto;align-content:start;min-height:180px}
+.lg-g{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:2px solid transparent;border-radius:12px;color:#fff;padding:6px 2px;min-width:0}
+.lg-g.on{border-color:var(--a);background:#ffffff14}
+.lg-g span{font-size:30px;height:40px;display:grid;place-items:center}.lg-g span svg,.lg-g span img{width:40px;height:40px}
+.lg-g em{font-style:normal;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-g small{font-size:11px;color:#ffd86b}
+.lg-none{grid-column:1/-1;text-align:center;padding:20px;color:#ffffff88}
+.lg-qty{display:flex;gap:8px;align-items:center;margin-top:10px}.lg-qty button{border:1px solid #ffffff33;background:none;color:#fff;border-radius:999px;padding:8px 18px}.lg-qty button.on{border-color:var(--a);background:#ffffff14}
+.lg-hint{color:#ffffffaa;font-size:13px;margin:8px 0 0}
 #glPill{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 76px);z-index:60;pointer-events:none;background:#000a;border-radius:14px;padding:5px 10px 7px;color:#fff;font-size:13px;max-width:62vw}
+#glPill .gl-one+.gl-one,#glPill .gl-msg+.gl-one{margin-top:6px}
 #glPill .gl-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#glPill .gl-bar{height:5px;background:#ffffff33;border-radius:3px;margin-top:4px;overflow:hidden}
-#glPill .gl-bar i{display:block;height:100%;background:linear-gradient(90deg,#fe2c55,#ffc93c);border-radius:3px;transition:width .4s}
-#glPill.done .gl-bar i{background:#2fd47a}
+#glPill .gl-t svg,#glPill .gl-t img{width:18px;height:18px;vertical-align:middle}
+#glPill .gl-bar2{height:5px;min-width:130px;background:#ffffff33;border-radius:3px;margin-top:4px;overflow:hidden}
+#glPill .gl-bar2 i{display:block;height:100%;background:linear-gradient(90deg,#fe2c55,#ffc93c);border-radius:3px;transition:width .4s}
+#glPill .done .gl-bar2 i{background:#2fd47a}
+#glPill .gl-msg{font-size:12px;opacity:.8;margin-top:2px}
 </style>
 <script id="tt-gl1js">
 
 (function(){
+var KEY="md_goals",TTL=4*3600*1000,FALL=["Rose","Finger Heart","Coffee"],CHEER=["I'll sing a song if I reach my goal!","I'll dance for you when we hit it!","Big shout-out to everyone when we get there!","I'll answer any question if we make it!","Thank you dance when the goal is done!"];
 function sbc(){return window.LS&&window.LS.sb}
-window.__lsGoal=window.__lsGoal||null;
-function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function gifts(){var seen={},out=[];(window.LS&&LS.GIFTS||[]).forEach(function(x){if(x.name!=="Level Up Ship"&&!seen[x.name]){seen[x.name]=1;out.push(x)}});return out}
+function gf(n){var a=gifts();for(var i=0;i<a.length;i++)if(a[i].name===n)return a[i];return null}
+function ic(n){var g=gf(n);return g?g.icon:"🎁"}
+function cost(n){var g=gf(n);return g?g.cost:0}
+function num(v,d){v=parseInt(v,10);return v>0?Math.min(v,100000):d}
+function uid(){return"g"+Math.random().toString(36).slice(2,8)}
+function defN(c){return c<=10?10:c<=100?6:c<=1000?3:1}
+var mem=null;
+function fresh(){return{gift:FALL.filter(gf).map(function(n){return{id:uid(),msg:"",items:[{g:n,n:10}]}}),sf:{id:"sf",n:20,msg:""},gal:{id:"gal",g:gf("Rose")?"Rose":(gifts()[0]||{}).name,n:10,msg:"",auto:true},sel:[],at:0,keep:false}}
+function load(){
+  var s=mem;try{s=JSON.parse(localStorage.getItem(KEY))||mem}catch(e){}
+  if(!s||!s.gift||!s.sf||!s.gal)return fresh();
+  if(s.at&&Date.now()-s.at>TTL){s.sel=s.keep?s.sel.filter(function(id){return s.gift.some(function(x){return x.id===id})}):[];s.at=s.sel.length?Date.now():0}
+  return s}
+function store(s){mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function nextGal(start,n){var a=gifts().slice().sort(function(x,y){return x.cost-y.cost}),i=0;for(;i<a.length;i++)if(a[i].name===start)break;
+  return[{g:start,n:n}].concat(a.slice(i+1,i+6).map(function(x){return{g:x.name,n:defN(x.cost)}}))}
+function payload(s){return s.sel.slice(0,2).map(function(id){
+  if(id==="sf")return{t:"sf",n:s.sf.n,msg:s.sf.msg};
+  if(id==="gal")return{t:"gal",msg:s.gal.msg,auto:!!s.gal.auto,items:s.gal.auto?nextGal(s.gal.g,s.gal.n):[{g:s.gal.g,n:s.gal.n}]};
+  var c=s.gift.filter(function(x){return x.id===id})[0];return c?{t:"gift",msg:c.msg,items:c.items}:null}).filter(Boolean)}
+
+function el(html,cls,onbg){var o=document.createElement("div");o.className="lg-ov "+(cls||"");o.innerHTML='<div class="lg-sh">'+html+'</div>';document.body.appendChild(o);o.addEventListener("click",function(e){if(e.target===o){o.remove();if(onbg)onbg()}});return o}
+function head(t){return'<div class="lg-top"><button type="button" class="lg-back">‹</button><b>'+t+'</b><i></i></div>'}
+async function clean(msg){msg=(msg||"").trim().slice(0,80);if(!msg)return"";try{if(window.LS&&LS.moderate){var m=await LS.moderate(msg,"dm");if(m&&m.allowed===false)return null}}catch(e){}return msg}
+function msgBox(v,ph){return'<label class="lg-lb">How you\'ll celebrate (optional)</label><div class="lg-msg"><textarea maxlength="80" rows="2" placeholder="'+esc(ph)+'">'+esc(v)+'</textarea><button type="button" class="lg-sug" aria-label="Suggest another">⟳</button></div><div class="lg-err"></div>'}
+function wireMsg(o){var t=o.querySelector("textarea"),i=0;o.querySelector(".lg-sug").onclick=function(){t.value=CHEER[i++%CHEER.length]}}
+async function readMsg(o){var m=await clean(o.querySelector("textarea").value);if(m===null)o.querySelector(".lg-err").textContent="That message breaks the chat rules.";return m}
+
+/* pick a gift: s = {have:{name:count}} */
+function picker(opt){
+  var a=gifts().slice().sort(function(x,y){return x.cost-y.cost}),cur=opt.gift||"",n=opt.n||10;
+  var o=el(head(opt.title)+(opt.sub?'<p class="lg-sub">'+opt.sub+'</p>':'')+'<input class="lg-q" type="search" placeholder="Search gifts"><div class="lg-grid"></div>'+(opt.qty?'<div class="lg-qty"><button type="button" data-v="10">10</button><button type="button" data-v="c">Customize</button><input type="number" min="1" max="100000" inputmode="numeric"></div><p class="lg-hint"></p>':'')+'<button type="button" class="lg-go">Confirm</button>',"lg-pick"+(opt.progress?" lg-gal":""));
+  var grid=o.querySelector(".lg-grid"),q=o.querySelector(".lg-q"),inp=o.querySelector(".lg-qty input");
+  function hint(){if(!opt.qty)return;var custom=n!==10;inp.style.display=custom||inp.dataset.open?"block":"none";
+    o.querySelector('[data-v="10"]').classList.toggle("on",!custom&&!inp.dataset.open);o.querySelector('[data-v="c"]').classList.toggle("on",custom||!!inp.dataset.open);
+    o.querySelector(".lg-hint").textContent=cur?"Goal total: 🪙 "+(cost(cur)*n).toLocaleString():"Choose a gift first."}
+  function draw(){var t=q.value.trim().toLowerCase();grid.innerHTML=a.filter(function(x){return!t||x.name.toLowerCase().indexOf(t)>-1}).map(function(x){
+      return'<button type="button" class="lg-g'+(x.name===cur?" on":"")+'" data-n="'+esc(x.name)+'"><span>'+x.icon+'</span><em>'+esc(x.name)+'</em><small>'+(opt.progress?"0/"+(x.name===opt.gift?opt.n:defN(x.cost)):"🪙 "+x.cost)+'</small></button>'}).join("")||'<div class="lg-none">No gift found</div>'}
+  grid.onclick=function(e){var b=e.target.closest(".lg-g");if(!b)return;cur=b.dataset.n;grid.querySelectorAll(".lg-g").forEach(function(x){x.classList.toggle("on",x===b)});hint()};
+  q.oninput=draw;draw();
+  if(opt.qty){inp.value=n;if(n!==10)inp.dataset.open="1";
+    o.querySelector('[data-v="10"]').onclick=function(){n=10;inp.value=10;delete inp.dataset.open;hint()};
+    o.querySelector('[data-v="c"]').onclick=function(){inp.dataset.open="1";hint();inp.focus()};
+    inp.oninput=function(){n=num(inp.value,1);o.querySelector(".lg-hint").textContent=cur?"Goal total: 🪙 "+(cost(cur)*n).toLocaleString():"Choose a gift first."};hint()}
+  o.querySelector(".lg-back").onclick=function(){o.remove()};
+  o.querySelector(".lg-go").onclick=function(){if(!cur)return;o.remove();opt.done(cur,opt.progress?(cur===opt.gift?opt.n:defN(cost(cur))):n)};
+}
+
+function editGift(st,card,done){
+  var c=JSON.parse(JSON.stringify(card)),keep=st.keep;
+  var o=el(head("Edit Gift goal")+msgBox(c.msg,CHEER[0])+'<div class="lg-rows"></div><button type="button" class="lg-add">+ Add Gift</button><label class="lg-tg"><span>Auto-set the Gift(s) above as my Gift goal</span><input type="checkbox"'+(keep?" checked":"")+'></label><button type="button" class="lg-go">Confirm</button>');
+  function rows(){o.querySelector(".lg-rows").innerHTML=c.items.map(function(x,i){return'<div class="lg-row"><span class="lg-ri">'+ic(x.g)+'</span><span class="lg-rt"><b>'+esc(x.g)+'</b><small>🪙 '+cost(x.g)+' × '+x.n+'</small></span><button type="button" data-e="'+i+'" aria-label="Edit">✎</button>'+(c.items.length>1?'<button type="button" data-d="'+i+'" aria-label="Remove">✕</button>':'')+'</div>'}).join("");
+    o.querySelector(".lg-add").style.display=c.items.length<3?"":"none"}
+  rows();wireMsg(o);
+  function add(i){var x=c.items[i];picker({title:x?"Change Gift":"Add Gift",qty:true,gift:x&&x.g,n:x&&x.n,done:function(g,n){
+      var same=-1;c.items.forEach(function(y,j){if(y.g===g&&j!==i)same=j});
+      if(same>-1){c.items[same].n=n;if(x)c.items.splice(i,1)}else if(x)c.items[i]={g:g,n:n};else c.items.push({g:g,n:n});rows()}})}
+  o.querySelector(".lg-rows").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.e!=null)add(+b.dataset.e);else{c.items.splice(+b.dataset.d,1);rows()}};
+  o.querySelector(".lg-add").onclick=function(){add(-1)};
+  o.querySelector(".lg-back").onclick=function(){o.remove()};
+  o.querySelector(".lg-go").onclick=async function(){var m=await readMsg(o);if(m===null)return;c.msg=m;st.keep=o.querySelector(".lg-tg input").checked;o.remove();done(c)};
+}
+function editSf(st,done){
+  var o=el(head("Edit Super Fan goal")+msgBox(st.sf.msg,CHEER[0])+'<h4>Set the total number of Super Fans you aim for</h4><p class="lg-sub">Super Fans are new Fan Club members. Viewers join by sending you a Heart Me.</p><div class="lg-num"><span>Current</span><b>0</b></div><div class="lg-num"><span>Target</span><input type="number" min="1" max="100000" inputmode="numeric" value="'+st.sf.n+'"></div><button type="button" class="lg-go">Confirm</button>',"lg-sf");
+  wireMsg(o);o.querySelector(".lg-back").onclick=function(){o.remove()};
+  o.querySelector(".lg-go").onclick=async function(){var m=await readMsg(o);if(m===null)return;st.sf.msg=m;st.sf.n=num(o.querySelector(".lg-num input").value,20);o.remove();done()};
+}
+function editGal(st,done){
+  var g=JSON.parse(JSON.stringify(st.gal));
+  var o=el(head("Edit Gallery goal")+msgBox(g.msg,"Be the title gifter who hits my goal!")+'<p class="lg-sub">Any viewer who sends the specified amount or more completes the goal.</p><div class="lg-rows"></div><label class="lg-tg"><span>Once done, advance to next Gallery Gift</span><input type="checkbox"'+(g.auto?" checked":"")+'></label><button type="button" class="lg-go">Confirm</button>',"lg-gal");
+  function rows(){o.querySelector(".lg-rows").innerHTML='<div class="lg-row"><span class="lg-ri">'+ic(g.g)+'</span><span class="lg-rt"><b>'+esc(g.g)+'</b><small>0/'+g.n+' · 🪙 '+cost(g.g)+'</small></span><button type="button" aria-label="Edit">✎</button></div>'}
+  rows();wireMsg(o);
+  o.querySelector(".lg-rows").onclick=function(e){if(!e.target.closest("button"))return;picker({title:"Select Gallery Gift",progress:true,gift:g.g,n:g.n,done:function(nm,n){g.g=nm;g.n=n;rows()}})};
+  o.querySelector(".lg-back").onclick=function(){o.remove()};
+  o.querySelector(".lg-go").onclick=async function(){var m=await readMsg(o);if(m===null)return;g.msg=m;g.auto=o.querySelector(".lg-tg input").checked;st.gal=g;o.remove();done()};
+}
+
+function refreshBtn(){var b=document.getElementById("glBtn");if(!b)return;var n=load().sel.length;b.querySelector("em").textContent=n?n+" goal"+(n>1?"s":"")+" set":"Not set"}
+function openSheet(){
+  if(document.getElementById("lgMain"))return;
+  var st=load(),tab="gift",live=!!document.querySelector(".preview.pin");
+  var o=el('<div class="lg-tabs"><button type="button" data-t="gift">Gift goal</button><button type="button" data-t="sf">Super Fan goal</button><button type="button" data-t="gal">Gallery goal</button><button type="button" class="lg-help" aria-label="Help">?</button></div><p class="lg-say"></p><div class="lg-cards"></div><p class="lg-count"></p><div class="lg-err"></div><button type="button" class="lg-go">Save</button>');
+  o.id="lgMain";
+  var cards=o.querySelector(".lg-cards"),say=o.querySelector(".lg-say"),err=o.querySelector(".lg-err");
+  function card(id,icon,times,name,sub,edit){var on=st.sel.indexOf(id)>-1;
+    return'<div class="lg-card'+(on?" on":"")+'" data-id="'+id+'"><small class="lg-exp">Expires in 4 hours</small><span class="lg-ck">'+(on?"✓":"")+'</span><div class="lg-art">'+icon+'<i>×'+times+'</i></div><b>'+esc(name)+'</b><small>'+sub+'</small><button type="button" class="lg-edit">'+edit+'</button></div>'}
+  function draw(){
+    var m="",h="";
+    if(tab==="gift"){m=(st.gift.filter(function(c){return st.sel.indexOf(c.id)>-1})[0]||st.gift[0]||{}).msg||CHEER[0];
+      h=st.gift.map(function(c){var f=c.items[0];return card(c.id,ic(f.g),f.n,c.items.map(function(x){return x.g}).join(" + "),c.items.length>1?c.items.length+" gifts":"🪙 "+cost(f.g),"Edit Gift goal")}).join("")}
+    else if(tab==="sf"){m=st.sf.msg||CHEER[0];h=card("sf",ic("Heart Me"),st.sf.n,"Super Fan","Join with Heart Me · 🪙 "+cost("Heart Me"),"Edit Super Fan goal")}
+    else{m=st.gal.msg||"Be the title gifter who hits my goal!";h=card("gal",ic(st.gal.g),st.gal.n,st.gal.g,"🪙 "+cost(st.gal.g),"Edit Gallery goal")}
+    o.querySelector(".lg-sh").dataset.tab=tab;say.textContent="“"+m+"”";cards.innerHTML=h;
+    o.querySelectorAll(".lg-tabs [data-t]").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab)});
+    o.querySelector(".lg-count").textContent=st.sel.length+" goal"+(st.sel.length===1?"":"s")+" selected (max 2)"}
+  function pick(id){var i=st.sel.indexOf(id);if(i<0){if(st.sel.length>=2){err.textContent="You can choose 2 goals. Untick one first.";return}st.sel.push(id)}else st.sel.splice(i,1);err.textContent="";draw()}
+  function select(id){if(st.sel.indexOf(id)<0&&st.sel.length<2)st.sel.push(id)}
+  o.querySelector(".lg-tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(!b.dataset.t){err.textContent="Gift goal: gifts you want. Super Fan goal: new Fan Club members. Gallery goal: one viewer sends the full amount. Choose up to 2.";return}tab=b.dataset.t;err.textContent="";draw();cards.scrollLeft=0};
+  cards.onclick=function(e){var c=e.target.closest(".lg-card");if(!c)return;var id=c.dataset.id;
+    if(!e.target.closest(".lg-edit")){pick(id);return}
+    if(tab==="sf")editSf(st,function(){select("sf");draw()});
+    else if(tab==="gal")editGal(st,function(){select("gal");draw()});
+    else{var k=st.gift.map(function(x){return x.id}).indexOf(id);editGift(st,st.gift[k],function(n){st.gift[k]=n;select(id);draw()})}};
+  o.querySelector(".lg-go").onclick=async function(){
+    st.at=st.sel.length?Date.now():0;store(st);refreshBtn();
+    if(live&&sbc()&&LS.user){var r=await sbc().from("streams").update({goals:payload(st),goal_gift:null,goal_target:null}).eq("host_id",LS.user.id).eq("is_live",true);if(r.error){err.textContent="Could not save. Try again.";return}pollGoal()}
+    o.remove()};
+  draw();
+}
+window.LSgoals=openSheet;
+
 var prev=window.LS&&LS.startBroadcast;
 if(prev&&!prev.__gl){
   LS.startBroadcast=async function(){
     var bc=await prev.apply(this,arguments);
-    var g=window.__lsGoal;
-    if(g&&g.gift&&sbc()&&LS.user){sbc().from("streams").update({goal_gift:g.gift,goal_target:g.target}).eq("host_id",LS.user.id).eq("is_live",true).then(function(){},function(){});window.__lsGoal=null;refreshBtn()}
+    var p=payload(load());
+    if(p.length&&sbc()&&LS.user)sbc().from("streams").update({goals:p}).eq("host_id",LS.user.id).eq("is_live",true).then(function(){setTimeout(pollGoal,500)},function(){});
     return bc};
   LS.startBroadcast.__gl=1;
 }
-function refreshBtn(){var b=document.getElementById("glBtn");if(!b)return;var g=window.__lsGoal;b.querySelector("em").textContent=g&&g.gift?(g.icon+" "+g.gift+" x "+g.target):"Not set";}
-function giftList(){var seen={},out=[];(window.LS&&LS.GIFTS||[]).forEach(function(x){if(!seen[x.name]){seen[x.name]=1;out.push(x)}});return out}
-function openSheet(){
-  if(document.getElementById("glOv"))return;
-  var all=giftList(),cur=window.__lsGoal||{gift:"",target:10,icon:""};
-  var ov=document.createElement("div");ov.id="glOv";
-  ov.innerHTML='<div class="gl-sh"><div class="gl-top"><b>\uD83C\uDFAF LIVE goal</b><button type="button" class="gl-x">\u2715</button></div><p class="gl-p">Pick a gift and how many you want. Viewers see a progress bar on your LIVE.</p><input class="gl-q" type="search" placeholder="Search gifts"><div class="gl-list"></div><div class="gl-tg"><span>How many</span><div class="gl-ch"></div><input class="gl-n" type="number" min="1" max="100000" inputmode="numeric"></div><div class="gl-act"><button type="button" class="gl-rm">Remove goal</button><button type="button" class="gl-save">Save goal</button></div></div>';
-  document.body.appendChild(ov);
-  var list=ov.querySelector(".gl-list"),q=ov.querySelector(".gl-q"),n=ov.querySelector(".gl-n"),ch=ov.querySelector(".gl-ch");
-  n.value=cur.target||10;
-  [5,10,50,100,500].forEach(function(v){var b=document.createElement("button");b.type="button";b.textContent=v;b.onclick=function(){n.value=v};ch.appendChild(b)});
-  function draw(){var t=q.value.trim().toLowerCase();var a=t?all.filter(function(x){return x.name.toLowerCase().indexOf(t)>-1}):all.slice().sort(function(x,y){return x.cost-y.cost});
-    list.innerHTML=a.slice(0,80).map(function(x){return '<button type="button" class="gl-g'+(x.name===cur.gift?' on':'')+'" data-n="'+esc(x.name)+'"><span class="gi">'+x.icon+'</span><span class="gn">'+esc(x.name)+'</span><span class="gc">\uD83E\uDE99 '+x.cost+'</span></button>'}).join("")||'<div class="gl-e">No gift found</div>'}
-  draw();q.oninput=draw;
-  list.onclick=function(e){var b=e.target.closest(".gl-g");if(!b)return;var nm=b.dataset.n,g=all.filter(function(x){return x.name===nm})[0];cur={gift:nm,icon:g?g.icon:"",target:cur.target};list.querySelectorAll(".gl-g").forEach(function(x){x.classList.toggle("on",x===b)})};
-  function close(){ov.remove()}
-  ov.querySelector(".gl-x").onclick=close;ov.onclick=function(e){if(e.target===ov)close()};
-  ov.querySelector(".gl-rm").onclick=function(){window.__lsGoal=null;refreshBtn();close()};
-  ov.querySelector(".gl-save").onclick=function(){var v=Math.max(1,Math.min(100000,parseInt(n.value,10)||0));if(!cur.gift||!v){if(!cur.gift)list.style.outline="1px solid #f55";return}window.__lsGoal={gift:cur.gift,icon:cur.icon,target:v};refreshBtn();close()};
-}
 function setupTick(){
-  var setup=document.querySelector(".preview:not(.pin) ~ .pad")&&document.getElementById("go")&&!document.querySelector(".preview.pin");
+  var setup=document.getElementById("go")&&!document.querySelector(".preview.pin")&&document.querySelector(".preview:not(.pin) ~ .pad");
   var row=document.getElementById("glRow");
   if(!setup){if(row)row.remove();return}
   if(row)return;
   var tools=document.getElementById("gsTools");if(!tools)return;
   row=document.createElement("div");row.id="glRow";
-  row.innerHTML='<button type="button" id="glBtn"><span>\uD83C\uDFAF LIVE goal</span><em>Not set</em></button>';
+  row.innerHTML='<button type="button" id="glBtn"><span>🎯 LIVE goal</span><em>Not set</em></button>';
   tools.insertAdjacentElement("afterend",row);
   row.querySelector("button").onclick=openSheet;refreshBtn();
 }
@@ -19128,21 +19255,25 @@ async function findStream(){
   if(document.querySelector(".preview.pin")&&window.LS&&LS.user&&sbc()){
     try{var r=await sbc().from("streams").select("id").eq("host_id",LS.user.id).eq("is_live",true).order("created_at",{ascending:false}).limit(1);return r.data&&r.data[0]&&r.data[0].id||null}catch(e){}}
   return null}
-function pill(){var p=document.getElementById("glPill");if(!p){p=document.createElement("div");p.id="glPill";document.body.appendChild(p)}return p}
 function hide(){var p=document.getElementById("glPill");if(p)p.remove()}
+function line(icon,label,have,need,who){var done=have>=need;
+  return'<div class="gl-one'+(done?" done":"")+'"><div class="gl-t">'+(done?"🎉 ":"")+icon+" "+esc(label)+" <b>"+Math.min(have,need)+"/"+need+"</b>"+(done&&who?" · "+esc(who):"")+'</div><div class="gl-bar2"><i style="width:'+Math.min(100,Math.round(have*100/need))+'%"></i></div></div>'}
+function view(g){
+  if(g.t==="sf")return{html:line("💗","Super Fans",g.have,g.n),done:g.have>=g.n};
+  var a=g.items||[];if(!a.length)return null;
+  if(g.t==="gal"){var i=0;while(i<a.length-1&&a[i].have>=a[i].n)i++;var x=a[i];return{html:line(ic(x.g),"Gallery "+x.g,x.have,x.n,x.who),done:x.have>=x.n}}
+  return{html:a.map(function(x){return line(ic(x.g),x.g,x.have,x.n)}).join(""),done:a.every(function(x){return x.have>=x.n})}}
 async function pollGoal(){
   if(busy||!sbc())return;busy=true;
   try{
     sid=await findStream();
     if(!sid){hide();return}
-    var r=await sbc().from("streams").select("goal_gift,goal_target,is_live").eq("id",sid).limit(1);
-    var s=r.data&&r.data[0];
-    if(!s||!s.goal_gift||!s.goal_target||s.is_live===false){hide();return}
-    var c=await sbc().from("messages").select("id",{count:"exact",head:true}).eq("stream_id",sid).eq("kind","gift").eq("gift",s.goal_gift);
-    var n=c.count||0,done=n>=s.goal_target,icon="";
-    (window.LS&&LS.GIFTS||[]).forEach(function(x){if(x.name===s.goal_gift&&!icon)icon=x.icon});
-    var p=pill();p.className=done?"done":"";
-    p.innerHTML='<div class="gl-t">'+(done?'\uD83C\uDF89 Goal reached! ':'\uD83C\uDFAF ')+icon+' '+esc(s.goal_gift)+' <b>'+Math.min(n,s.goal_target)+'/'+s.goal_target+'</b></div><div class="gl-bar"><i style="width:'+Math.min(100,Math.round(n*100/s.goal_target))+'%"></i></div>';
+    var r=await sbc().rpc("live_goal_progress",{p_stream:sid});
+    if(r.error)return;
+    var html=(r.data||[]).map(function(g){var v=view(g);return v?v.html+(g.msg?'<div class="gl-msg">'+(v.done?"Time to celebrate: ":"")+esc(g.msg)+"</div>":""):""}).join("");
+    if(!html){hide();return}
+    var p=document.getElementById("glPill");if(!p){p=document.createElement("div");p.id="glPill";document.body.appendChild(p)}
+    if(p.__h!==html){p.__h=html;p.innerHTML=html}
   }catch(e){}finally{busy=false}
 }
 setInterval(setupTick,500);
@@ -20616,7 +20747,7 @@ async function service(){
 L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
-  if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: ask for a gift target"])}
+  if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
   else{if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
