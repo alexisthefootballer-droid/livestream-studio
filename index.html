@@ -15318,13 +15318,15 @@ function dashHtml(d){
  return h}
 function repCard(r){
  var media=r.kind==="video"&&(r.thumb_path||r.video_path)?(r.thumb_path?'<img class="ad-th" src="'+esc(vurl(r.thumb_path))+'" alt="">':'<video class="ad-th" muted preload="metadata" src="'+esc(vurl(r.video_path))+'#t=0.5"></video>'):"";
+ if(r.kind==="song"&&r.song_path&&!r.song_removed)media='<audio controls preload="none" style="width:100%" src="'+esc(window.LS.sb.storage.from("songs").getPublicUrl(r.song_path).data.publicUrl)+'"></audio>';
  var btn='';
  if(r.status==="open"){
+  if(r.kind==="song"&&!r.song_removed)btn+='<button class="ad-b red" data-a="delsong" data-v="'+r.target_id+'" data-p="'+esc(r.song_path||"")+'">Remove song</button>';
   if(r.kind==="video"){btn+='<button class="ad-b" data-a="hide" data-v="'+r.target_id+'" data-h="'+(r.hidden?0:1)+'">'+(r.hidden?"Unhide":"Hide video")+'</button><button class="ad-b red" data-a="delvid" data-v="'+r.target_id+'">Delete video</button>'}
   btn+='<button class="ad-b" data-a="susp" data-u="'+r.target_user+'">Suspend '+(cfg.suspend_hours||24)+'h</button><button class="ad-b red" data-a="ban" data-u="'+r.target_user+'">Ban</button><button class="ad-b alt" data-a="dismiss" data-id="'+r.id+'">Dismiss</button>';
  }
  return'<div class="ad-card"><div class="ad-h"><b>'+esc(r.reason||"Report")+'</b><small>'+ago(r.created_at)+'</small></div>'+media
- +'<p class="ad-p">'+esc(r.kind==="video"?"Video":"User")+' by <b>@'+esc(r.target||"?")+'</b> · reported by @'+esc(r.reporter||"?")+' · '+(r.n_reporters||1)+' reporter'+((r.n_reporters||1)>1?"s":"")+(r.hidden?" · hidden":"")+(r.banned?" · suspended":"")+'</p>'
+ +'<p class="ad-p">'+esc(r.kind==="video"?"Video":r.kind==="song"?"Song":"User")+' by <b>@'+esc(r.target||"?")+'</b> · reported by @'+esc(r.reporter||"?")+' · '+(r.n_reporters||1)+' reporter'+((r.n_reporters||1)>1?"s":"")+(r.hidden?" · hidden":"")+(r.banned?" · suspended":"")+'</p>'
  +(r.caption?'<p class="ad-p">“'+esc(r.caption)+'”</p>':"")
  +(r.status!=="open"?'<p class="ad-p">'+esc(r.status)+(r.resolution?": "+esc(r.resolution):"")+(r.resolved_by==="ai"?" (AI)":"")+(r.ai_note?"<br>"+esc(r.ai_note):"")+'</p>':(r.ai_note?'<p class="ad-p">\u{1F916} '+esc(r.ai_note)+'</p>':""))
  +(btn?'<div class="ad-acts">'+btn+'</div>':"")+'</div>'}
@@ -15366,6 +15368,7 @@ async function onClick(e){
   b.disabled=true;
   if(a==="hide"){await R("admin_hide_video",{p_video:b.dataset.v,p_hidden:b.dataset.h==="1"});toast(b.dataset.h==="1"?"Video hidden":"Video restored")}
   else if(a==="delvid"){if(!confirm("Delete this video for good?")){b.disabled=false;return}await R("admin_delete_video",{p_video:b.dataset.v});toast("Video deleted")}
+  else if(a==="delsong"){if(!confirm("Remove this song for good?")){b.disabled=false;return}await R("song_remove",{p_id:b.dataset.v});if(b.dataset.p)await window.LS.sb.storage.from("songs").remove([b.dataset.p]);toast("Song removed")}
   else if(a==="dismiss"){await R("admin_dismiss_report",{p_id:b.dataset.id});toast("Dismissed")}
   else if(a==="susp"){var why=prompt("Suspend for "+(cfg.suspend_hours||24)+" hours. Tell the member why (they will see this):","Breaking the community rules");if(why===null){b.disabled=false;return}await E({action:"ban",user_id:b.dataset.u,hours:cfg.suspend_hours||24,reason:why.trim()||"Breaking the community rules"});toast("Account suspended")}
   else if(a==="ban"){var why2=prompt("Ban permanently. Tell the member why (they will see this):","Breaking the community rules");if(why2===null){b.disabled=false;return}await E({action:"ban",user_id:b.dataset.u,reason:why2.trim()||"Breaking the community rules"});toast("Account banned")}
@@ -19214,7 +19217,7 @@ function tst(m){if(L.toast){L.toast(m);return}var d=document.createElement("div"
 var cur="none",ac=null,src=null,g=null,bus=null,dest=null,orig=null,hear=false,me=null,busy=false;
 function mic(){
   var r=L.hostRoom;if(!r)return null;var p=r.localParticipant,m=p.audioTrackPublications||p.audioTracks,found=null;
-  if(m)m.forEach(function(x){if(!found&&x.track&&x.source==="microphone"&&["music","karaoke","sfx"].indexOf(x.trackName)<0)found=x});
+  if(m)m.forEach(function(x){if(!found&&x.track&&x.source==="microphone"&&["music","karaoke","sfx","song"].indexOf(x.trackName)<0)found=x});
   return found&&found.track&&found.track.sender?found.track:null;
 }
 function drop(){if(g){g.stop();g=null}if(src){try{src.disconnect()}catch(e){}src=null}}
@@ -19347,6 +19350,234 @@ function create(){
 }
 setInterval(function(){if(!L.hostRoom){on=null;if(document.getElementById("pbQ"))quick(null);shut()}},1000);
 L.playbookSheet=open;
+})();
+</script>
+<style id="tt-sg1">
+.sg-ov{position:fixed;inset:0;z-index:100000;background:#0006;display:flex;align-items:flex-end;font-family:system-ui}
+.sg-sh{width:100%;max-width:520px;margin:0 auto;max-height:82%;overflow:auto;box-sizing:border-box;background:#161618;color:#fff;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+.sg-h{display:flex;align-items:center;justify-content:space-between;font-size:18px;margin-bottom:6px}
+.sg-sh button{border:0;border-radius:999px;background:#2c2c30;color:#fff;font:700 13px system-ui;padding:9px 13px}
+.sg-sh button.red{background:#fe2c55}
+.sg-sh p{margin:4px 0 8px;color:#ffffffaa;font-size:14px}
+.sg-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #ffffff14}
+.sg-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.sg-sh label{display:block;font-size:13px;color:#ffffffaa;margin:12px 0 6px}
+.sg-sh .sg-n{width:100%;box-sizing:border-box;border:0;border-radius:10px;background:#2c2c30;color:#fff;font:16px system-ui;padding:11px}
+.sg-sh input[type=range]{width:100%}
+.sg-sh .sg-ok{display:flex;gap:10px;align-items:flex-start;color:#fff;font-size:14px}
+.sg-sh .sg-rep{background:none;color:#ffffff88;padding:9px 4px}
+#sgCard{position:fixed;left:50%;top:22vh;transform:translateX(-50%);z-index:9500;pointer-events:none;background:linear-gradient(90deg,#7b3df0,#fe2c55);color:#fff;border-radius:16px;padding:9px 16px;font:700 14px system-ui;max-width:84vw;text-align:center;box-shadow:0 6px 24px #0008}
+#sgCard small{display:block;font-weight:600;opacity:.85}
+</style>
+<script id="tt-sg1js">
+(function(){
+var L=window.LS=window.LS||{},PRICE=199,CLIP=15,RATE=22050;
+function db(){return L.sb}
+function uid(){return L.user&&L.user.id}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tst(m){if(L.toast){L.toast(m);return}var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:100010;background:#000d;color:#fff;padding:10px 16px;border-radius:999px;font:14px system-ui;max-width:86vw;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},3200)}
+function url(path){return db().storage.from("songs").getPublicUrl(path).data.publicUrl}
+async function songsOf(h){var r=await db().from("song_gifts").select("id,title,path,created_at").eq("host_id",h).eq("removed",false).order("created_at");if(r.error)throw r.error;return Array.isArray(r.data)?r.data:[]}
+var me=null,pre=null;
+function quiet(){if(pre){try{pre.pause()}catch(e){}pre=null}if(src){try{src.stop()}catch(e){}src=null}}
+function shut(){quiet();if(me){me.remove();me=null}}
+function sheet(html){shut();me=document.createElement("div");me.className="sg-ov";me.innerHTML='<div class="sg-sh">'+html+'</div>';document.body.appendChild(me);return me}
+function head(t){return'<div class="sg-h"><b>'+t+'</b><button type="button" data-x="1" aria-label="Close">✕</button></div>'}
+function listen(path){quiet();pre=new Audio(url(path));var p=pre.play();if(p&&p.catch)p.catch(function(){tst("Could not play it.")})}
+function clock(s){s=Math.floor(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+
+/* ---------- streamer: my song gifts ---------- */
+var mine=[];
+async function open(){
+  if(!uid()){tst("Sign in first.");return}
+  var o=sheet(head("🎶 Songs of LIVE")+'<p>Loading…</p>');
+  o.onclick=function(e){if(e.target===o||e.target.closest("[data-x]"))shut()};
+  try{mine=await songsOf(uid())}catch(e){if(me===o){shut();tst("Could not load your songs. Try again.")}return}
+  if(me!==o)return;draw();
+}
+function draw(){
+  var o=sheet(head("🎶 Songs of LIVE")+'<p><b style="color:#fff">Let the world hear you.</b> Viewers pay '+PRICE+' coins to play your song on your LIVE. You get 30%.</p>'+
+    mine.map(function(s){return'<div class="sg-row"><b>'+esc(s.title)+'</b><button type="button" data-play="'+s.id+'">▶ Listen</button><button type="button" data-del="'+s.id+'">Remove</button></div>'}).join("")+
+    (mine.length<5?'<button type="button" class="red" data-up="1" style="width:100%;margin-top:14px">+ Upload a song</button>':'<p style="margin-top:12px">You can have 5 songs. Remove one to add another.</p>'));
+  o.onclick=async function(e){
+    if(e.target===o){shut();return}
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.x){shut();return}
+    if(d.up){upload();return}
+    var s=mine.filter(function(x){return x.id===(d.play||d.del)})[0];if(!s)return;
+    if(d.play){listen(s.path);return}
+    if(!confirm('Remove "'+s.title+'"?'))return;
+    b.disabled=true;var r=await db().rpc("song_remove",{p_id:s.id});
+    if(r.error){b.disabled=false;tst("Could not remove it. Try again.");return}
+    try{await db().storage.from("songs").remove([s.path])}catch(e2){}
+    mine=mine.filter(function(x){return x.id!==s.id});if(me===o)draw();
+  };
+}
+var src=null,pctx=null;
+function wav(buf){
+  var x=buf.getChannelData(0),n=x.length,v=new DataView(new ArrayBuffer(44+n*2)),i;
+  function w(at,s){for(var j=0;j<s.length;j++)v.setUint8(at+j,s.charCodeAt(j))}
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(i=0;i<n;i++){var s=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,s<0?s*32768:s*32767,true)}
+  return new Blob([v.buffer],{type:"audio/wav"});
+}
+async function cut(buf,start){
+  var len=Math.min(CLIP,buf.duration-start),c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,Math.floor(len*RATE),RATE);
+  var s=c.createBufferSource();s.buffer=buf;var g=c.createGain();g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(1,.15);g.gain.setValueAtTime(1,Math.max(.15,len-.6));g.gain.linearRampToValueAtTime(0,len);
+  s.connect(g);g.connect(c.destination);s.start(0,start,len);return wav(await c.startRendering());
+}
+function upload(){
+  var buf=null,busy=false;
+  var o=sheet(head("Upload a song")+'<label>Choose a song from your phone</label><input type="file" class="sg-f" accept="audio/*"><div class="sg-more" style="display:none">'+
+    '<label>Song name</label><input class="sg-n" maxlength="40">'+
+    '<div class="sg-part"><label class="sg-t"></label><input type="range" class="sg-s" min="0" step="1" value="0"></div>'+
+    '<button type="button" data-try="1" style="margin-top:8px">▶ Listen to this part</button>'+
+    '<label class="sg-ok"><input type="checkbox" class="sg-c"><span>I made this song, or I have the right to use it. Copied songs will be removed.</span></label>'+
+    '<button type="button" class="red" data-save="1" style="width:100%;margin-top:12px">Add song gift</button></div>');
+  var $=function(q){return o.querySelector(q)};
+  function label(){var a=+$(".sg-s").value;$(".sg-t").textContent="Best part: "+clock(a)+" – "+clock(Math.min(buf.duration,a+CLIP))}
+  o.oninput=function(e){if(e.target.matches(".sg-s")){quiet();label()}};
+  o.onchange=async function(e){
+    if(!e.target.matches(".sg-f"))return;var f=e.target.files&&e.target.files[0];if(!f)return;
+    quiet();buf=null;$(".sg-more").style.display="none";
+    if(f.size>25*1048576){tst("That file is too big. Choose one under 25 MB.");return}
+    try{pctx=pctx||new (window.AudioContext||window.webkitAudioContext)();var ab=await f.arrayBuffer();buf=await new Promise(function(ok,no){pctx.decodeAudioData(ab,ok,no)})}catch(err){tst("Your phone could not read that song. Try an MP3.");return}
+    if(me!==o)return;
+    if(buf.duration<3){buf=null;tst("That song is too short.");return}
+    $(".sg-more").style.display="";$(".sg-n").value=f.name.replace(/\.[^.]+$/,"").slice(0,40);
+    $(".sg-s").max=Math.max(0,Math.floor(buf.duration-CLIP));$(".sg-s").value=0;$(".sg-part").style.display=buf.duration>CLIP?"":"none";label();
+  };
+  o.onclick=async function(e){
+    if(e.target===o){if(!busy)shut();return}
+    var b=e.target.closest("button");if(!b||busy)return;var d=b.dataset;
+    if(d.x){open();return}
+    if(!buf)return;var start=+$(".sg-s").value;
+    if(d.try){quiet();if(pctx.resume)pctx.resume();src=pctx.createBufferSource();src.buffer=buf;src.connect(pctx.destination);src.start(0,start,CLIP);return}
+    if(!d.save)return;
+    var title=$(".sg-n").value.trim();if(!title){tst("Give your song a name.");return}
+    if(!$(".sg-c").checked){tst("Tick the box to confirm it is yours to use.");return}
+    quiet();busy=true;b.textContent="Adding…";b.disabled=true;
+    var path=uid()+"/"+Date.now()+".wav",bad=null;
+    try{
+      var up=await db().storage.from("songs").upload(path,await cut(buf,start),{contentType:"audio/wav"});if(up.error)throw up.error;
+      var r=await db().rpc("song_add",{p_title:title,p_path:path});
+      if(r.error){try{await db().storage.from("songs").remove([path])}catch(e2){}throw r.error}
+    }catch(err){bad=err}
+    busy=false;
+    if(bad){b.textContent="Add song gift";b.disabled=false;tst(/too_many/.test(bad.message||"")?"You already have 5 songs.":"Could not add the song. Try again.");return}
+    tst("🎶 Your song gift is ready.");if(me===o)open();
+  };
+}
+L.songSheet=open;
+
+/* ---------- the card everyone sees ---------- */
+var cardT=null;
+function card(title,who,secs){
+  var c=document.getElementById("sgCard");if(c)c.remove();clearTimeout(cardT);
+  if(!title)return;
+  c=document.createElement("div");c.id="sgCard";c.innerHTML='🎶 '+esc(title)+'<small>Song gift from '+esc(who)+'</small>';
+  document.body.appendChild(c);cardT=setTimeout(function(){c.remove()},Math.min(CLIP+1,secs||CLIP)*1000);
+}
+
+/* ---------- streamer phone plays each sent song for the room ---------- */
+var ac=null,out=null,dest=null,room=null,queue=[],playing=false,sid=null,last=null,hasSongs=false,asked=0,polling=false;
+function audio(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);dest=ac.createMediaStreamDestination();out.connect(dest)}
+  if(ac.state!=="running"&&ac.resume)ac.resume();
+}
+async function share(){
+  if(!L.hostRoom||room===L.hostRoom)return;
+  var t=dest.stream.getAudioTracks()[0];if(!t)return;room=L.hostRoom;
+  try{await room.localParticipant.publishTrack(t.clone(),{name:"song",dtx:false,red:false,stopMicTrackOnMute:false});await new Promise(function(r){setTimeout(r,700)})}catch(e){room=null}
+}
+document.addEventListener("pointerdown",function(){if(L.hostRoom&&hasSongs){audio();share()}},true);
+function say(o){try{L.hostRoom.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(o)),{reliable:true})}catch(e){}}
+async function next(){
+  if(playing||!queue.length||!L.hostRoom)return;playing=true;
+  var it=queue.shift(),secs=0;
+  try{
+    audio();await share();
+    var ab=await (await fetch(url(it.path))).arrayBuffer();
+    var b=await new Promise(function(ok,no){ac.decodeAudioData(ab,ok,no)});
+    if(ac.state!=="running"){tst("Tap the screen to hear the song gift.");for(var i=0;i<60&&ac.state!=="running";i++)await new Promise(function(r){setTimeout(r,250)})}
+    secs=b.duration;
+    card(it.title,it.who,secs);say({t:"sgift",title:it.title,who:it.who,s:secs});
+    var s=ac.createBufferSource();s.buffer=b;s.connect(out);s.start();
+  }catch(e){tst("A song gift could not play.")}
+  setTimeout(function(){playing=false;next()},secs*1000+400);
+}
+async function poll(){
+  var id=L.hostRoom&&L.hostStreamId;
+  if(!id){sid=null;last=null;queue=[];room=null;hasSongs=false;return}
+  if(polling)return;polling=true;
+  try{
+    if(sid!==id){sid=id;last=null;hasSongs=false;asked=0}
+    if(last===null){var f=await db().from("song_sends").select("id").eq("stream_id",id).order("id",{ascending:false}).limit(1);if(!f.error)last=(f.data&&f.data[0]&&f.data[0].id)||0}
+    else{
+      var r=await db().from("song_sends").select("id,song_id,sender").eq("stream_id",id).gt("id",last).order("id").limit(10);
+      var rows=(!r.error&&Array.isArray(r.data))?r.data:[];
+      for(var i=0;i<rows.length;i++){
+        var x=rows[i];last=Math.max(last,x.id);
+        var s=await db().from("song_gifts").select("title,path,removed").eq("id",x.song_id).maybeSingle();if(!s.data||s.data.removed)continue;
+        var p=await db().from("profiles").select("display_name,username").eq("id",x.sender).maybeSingle();
+        queue.push({title:s.data.title,path:s.data.path,who:(p.data&&(p.data.display_name||p.data.username))||"A viewer"});
+      }
+    }
+    if(Date.now()-asked>20000){asked=Date.now();try{hasSongs=(await songsOf(uid())).length>0}catch(e){}}
+  }catch(e){}
+  polling=false;next();
+}
+setInterval(poll,2000);
+
+/* ---------- viewer: hear card, send a song gift ---------- */
+var vroom=null;
+function onData(payload){try{var d=JSON.parse(new TextDecoder().decode(payload));if(d&&d.t==="sgift")card(String(d.title||"").slice(0,40),String(d.who||"A viewer").slice(0,40),+d.s)}catch(e){}}
+var list=[],listFor=null,listAt=0,sending=false;
+function watching(){return L.curLive&&/#\/live\//.test(location.hash)&&L.curLive.hostId!==uid()}
+function viewerSheet(){
+  var c=L.curLive;if(!c)return;var done={};
+  var o=sheet(head("🎶 Song gifts")+'<p>Send one and it plays on this LIVE.</p>'+list.map(function(s){return'<div class="sg-row"><b>'+esc(s.title)+'</b><button type="button" data-play="'+s.id+'" aria-label="Listen">▶</button><button type="button" class="red" data-send="'+s.id+'">Send · '+PRICE+' 🪙</button><button type="button" class="sg-rep" data-rep="'+s.id+'">Report</button></div>'}).join(""));
+  o.onclick=async function(e){
+    if(e.target===o){shut();return}
+    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+    if(d.x){shut();return}
+    var s=list.filter(function(x){return x.id===(d.play||d.send||d.rep)})[0];if(!s)return;
+    if(d.play){listen(s.path);return}
+    if(!uid()){tst("Sign in first.");return}
+    if(d.rep){
+      if(done[s.id]||!confirm('Report "'+s.title+'" as a copied song?'))return;
+      var rr=await db().from("reports").insert({reporter_id:uid(),kind:"song",target_id:s.id,target_user:c.hostId,reason:"Copied song or no right to use it"});
+      if(rr.error){tst("Could not send the report.");return}
+      done[s.id]=1;b.textContent="Reported";b.disabled=true;tst("Thanks. We will review it.");return;
+    }
+    if(sending)return;sending=true;b.disabled=true;quiet();
+    var r=await db().rpc("send_song",{p_song:s.id,p_stream:c.streamId});sending=false;b.disabled=false;
+    if(r.error){
+      var m=r.error.message||"";
+      if(/not_enough/.test(m)){shut();tst("Not enough coins.");location.hash="#/recharge";return}
+      tst(/song_gone/.test(m)?"That song was removed.":/stream_not_live/.test(m)?"This LIVE has ended.":"Could not send it. Try again.");listAt=0;return;
+    }
+    L.coins=r.data;shut();tst("🎶 Song gift sent!");
+  };
+}
+setInterval(function(){
+  var v=L.viewRoom||null;
+  if(v!==vroom){if(vroom&&vroom.off)try{vroom.off(LK.RoomEvent.DataReceived,onData)}catch(e){}vroom=v;if(v&&v.on&&window.LK)v.on(LK.RoomEvent.DataReceived,onData);card(null)}
+  var gs=document.getElementById("gifts"),ex=document.getElementById("sgBtn");
+  if(!gs||!watching()){if(ex)ex.remove();return}
+  var h=L.curLive.hostId;
+  if(!gs.classList.contains("hidden")&&(listFor!==h||Date.now()-listAt>15000)){
+    if(listFor!==h)list=[];listFor=h;listAt=Date.now();songsOf(h).then(function(a){if(listFor===h)list=a},function(){});
+  }
+  if(listFor!==h||!list.length){if(ex)ex.remove();return}
+  if(ex&&gs.contains(ex))return;if(ex)ex.remove();
+  var b=document.createElement("button");b.id="sgBtn";b.type="button";b.textContent="🎶 Song gifts ›";
+  b.style.cssText="flex:none;align-self:flex-start;background:linear-gradient(90deg,#7b3df0,#fe2c55);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:800";
+  b.addEventListener("click",function(e){e.stopPropagation();gs.classList.add("hidden");viewerSheet()});
+  var row=document.getElementById("giftExtra");if(!row||!gs.contains(row)){if(row)row.remove();row=document.createElement("div");row.id="giftExtra";row.style.cssText="flex:none;display:flex;flex-wrap:wrap;gap:8px";var bal=document.getElementById("giftBal");if(bal)bal.insertAdjacentElement("afterend",row);else gs.insertBefore(row,gs.firstChild)}
+  row.appendChild(b);
+},900);
+window.addEventListener("hashchange",function(){shut();card(null)});
 })();
 </script>
 <style id="tt-draw1">
@@ -22129,7 +22360,7 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(L.sfxSheet)items.push(["sfx","🔊 Sound effects"]);if(L.voiceSheet)items.push(["voice","🎙️ Voice effects"]);if(L.playbookSheet)items.push(["pb","📒 Playbooks"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(L.sfxSheet)items.push(["sfx","🔊 Sound effects"]);if(L.voiceSheet)items.push(["voice","🎙️ Voice effects"]);if(L.playbookSheet)items.push(["pb","📒 Playbooks"]);if(L.songSheet)items.push(["song","🎶 Songs of LIVE"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
@@ -22140,6 +22371,7 @@ function interact(){
     if(k==="sfx"){L.sfxSheet();return}
     if(k==="voice"){L.voiceSheet();return}
     if(k==="pb"){L.playbookSheet();return}
+    if(k==="song"){L.songSheet();return}
     if(k==="goody"){L.goodySheet();return}
     if(k==="wall"){L.wallSheet();return}
     if(k==="box"){L.tbOpen();return}
