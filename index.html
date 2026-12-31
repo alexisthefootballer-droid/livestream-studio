@@ -13331,6 +13331,26 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
   myEnigma();
 })();
 </script>
+<style id="tt-tbx">
+.tbx-sh{width:100%;max-width:520px;margin:0 auto;height:78%;display:flex;flex-direction:column;background:#f7f7f8;color:#111;border-radius:22px 22px 0 0;font-family:system-ui;overflow:hidden}
+.tbx button{font-family:inherit;cursor:pointer}
+.tbx-top{display:flex;align-items:center;gap:10px;padding:14px;background:#fff;border-bottom:1px solid #e8e8ea}.tbx-top b{flex:1;text-align:center;font-size:18px}.tbx-top i{width:36px}
+.tbx-ic{width:36px;height:36px;border-radius:50%;border:0;background:#f1f1f2;color:#111;font-size:18px}
+.tbx-body{flex:1;overflow:auto;padding:12px 14px}
+.tbx-hero{display:flex;align-items:center;gap:10px;margin-bottom:10px}.tbx-hero h4{flex:1;margin:0;font-size:19px}.tbx-hero span{font-size:42px;white-space:nowrap}
+.tbx-hero button{width:20px;height:20px;border-radius:50%;border:0;background:#ddd;color:#555;font:700 12px system-ui;padding:0;vertical-align:middle}
+.tbx-note{background:#fff;border-radius:12px;padding:11px 14px;font-size:14px;color:#555;margin-bottom:10px}
+.tbx-card{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px}.tbx-card>small{display:block;color:#888;margin:2px 0 8px}
+.tbx-h{display:flex;justify-content:space-between;align-items:center}.tbx-h button{border:0;background:none;color:#888;font-size:14px}
+.tbx-item{display:flex;justify-content:space-between;align-items:center;width:100%;border:2px solid #e3e3e6;border-radius:12px;background:#fff;color:#111;padding:13px 14px;margin-top:10px;font-size:16px}.tbx-item.on{border-color:#111}.tbx-item small{color:#888}
+.tbx-in{display:block;font-size:13px;color:#666;margin-top:10px}.tbx-in input{display:block;width:100%;box-sizing:border-box;border:2px solid #e3e3e6;border-radius:10px;padding:10px;font-size:16px;margin-top:4px;background:#fff;color:#111}
+.tbx-mins{display:flex;gap:8px}.tbx-mins button{flex:1;border:2px solid #e3e3e6;background:#fff;color:#111;border-radius:999px;padding:9px;font-weight:700}.tbx-mins button.on{border-color:#111}
+.tbx-foot{background:#fff;border-top:1px solid #e8e8ea;padding:8px 14px calc(12px + env(safe-area-inset-bottom));text-align:center}.tbx-foot small{color:#888}
+.tbx-go{width:100%;margin-top:6px;border:0;border-radius:999px;background:#fe2c55;color:#fff;font:700 16px system-ui;padding:14px}.tbx-go:disabled{opacity:.6}
+.tbx-ln{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:2px 0}.tbx-ln em{font-style:normal;font-weight:700;white-space:nowrap}
+.tbx-none{text-align:center;color:#888;padding:30px 0}
+.tb-toast{z-index:100004 !important}
+</style>
 <script>
 /* Treasure box */
 (function () {
@@ -13363,7 +13383,7 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
     document.head.appendChild(s);
   }
   let boxes = [], wrap = null, sheet = null, busy = false;
-  const ERR = { not_enough: "Not enough coins.", bad_amount: "Pick 5 to 2000, in steps of 5.", own_box: "You can't open this box.", not_open: "Not open yet.", expired: "This box has ended.", already_claimed: "You already opened it.", all_taken: "All coins were taken.", not_signed_in: "Please log in first." };
+  const ERR = { not_enough: "Not enough coins.", bad_amount: "Pick 5 to 2000, in steps of 5.", bad_slots: "Winners: 1 to 100, and not more than the coins.", not_live: "This LIVE has ended.", own_box: "You can't open this box.", not_open: "Not open yet.", expired: "This box has ended.", already_claimed: "You already opened it.", all_taken: "All coins were taken.", not_signed_in: "Please log in first." };
   const errMsg = (e) => { const m = (e && e.message) || ""; const k = Object.keys(ERR).find((x) => m.includes(x)); return k ? ERR[k] : "Something went wrong. Try again."; };
   function secs(iso) { return Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 1000)); }
   const mmss = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
@@ -13379,7 +13399,7 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
       wrap.addEventListener("click", (e) => { const b = e.target.closest("[data-claim]"); if (b) claim(b.dataset.claim); }); }
     const __h = boxes.map((b) => {
       const left = secs(b.opens_at), isOpen = left === 0, cl = (b.claims || []);
-      const can = isOpen && !b.mine && b.claimed < b.slots;
+      const can = isOpen && !b.mine && b.sender !== me() && b.claimed < b.slots;
       const res = cl.length ? `<div class="tb-res">${cl.slice(-3).map((c) => esc(c.name || "Someone") + " +" + c.amount).join(" · ")}</div>` : "";
       return `<div class="tb-box ${isOpen ? "open" : ""}"><div class="em">${isOpen ? "🎁" : "📦"}</div><div><b>${fmt(b.amount)} coins</b> from ${esc(b.sender_name || "Someone")}<br>${isOpen ? (b.mine ? "You opened it ✓" : b.claimed >= b.slots ? "All taken" : "Opened! " + (b.slots - b.claimed) + " spots left") : "Opens in " + mmss(left)}${res}</div>${can ? `<button class="tb-open" data-claim="${b.id}">Open</button>` : ""}</div>`;
     }).join(""); if (wrap.__h !== __h) { wrap.__h = __h; wrap.innerHTML = __h; }
@@ -13398,29 +13418,51 @@ LS.gbChat=function(el,uid){try{if(!el||!uid||!LS.gifterXpOf||!LS.gifterLevel)ret
   }
   function openSheet() {
     if (!me()) { location.hash = "#/login"; return; }
+    const ctx = liveCtx(); if (!ctx) { tst("Open this during a LIVE."); return; }
     css(); if (sheet) sheet.remove();
-    let amt = 100, mins = 1;
-    sheet = document.createElement("div"); sheet.className = "tb-ov"; document.body.appendChild(sheet);
+    const PRE = [[20, 16], [100, 25], [1000, 100]];
+    let amt = 20, slots = 16, mins = 1, custom = false, page = "send", help = false, hist = null;
+    const sh = sheet = document.createElement("div"); sh.className = "tb-ov tbx"; document.body.appendChild(sh);
+    const close = () => { sh.remove(); if (sheet === sh) sheet = null; };
     const draw = () => {
-      sheet.innerHTML = `<div class="tb-sh"><h3>📦 Treasure Box</h3><p>Put coins in a box. When the countdown ends, viewers in this live can open it and share the coins. Unclaimed coins come back to you.</p>
-<b style="font-size:14px">Coins in the box</b><div class="tb-chips">${AMTS.map((a) => `<button data-a="${a}" class="${a === amt ? "on" : ""}">${fmt(a)}</button>`).join("")}</div>
-<div style="font-size:13px;opacity:.8">Or type your own (5 to 2000, steps of 5): <input id="tbc" type="number" min="5" max="2000" step="5" value="${amt}"></div>
-<b style="font-size:14px;display:block;margin-top:14px">Countdown</b><div class="tb-chips">${[1, 3, 5].map((m) => `<button data-m="${m}" class="${m === mins ? "on" : ""}">${m} min</button>`).join("")}</div>
-<div style="font-size:13px;opacity:.75;text-align:center">Your balance: ${LS.coins == null ? "…" : fmt(LS.coins)} coins</div>
-<button class="tb-go" ${busy ? "disabled" : ""}>${busy ? "Sending…" : "Send box · " + fmt(amt) + " coins"}</button></div>`;
+      if (page === "hist") {
+        sh.innerHTML = `<div class="tbx-sh"><div class="tbx-top"><button class="tbx-ic" data-back="1" aria-label="Back">‹</button><b>History</b><i></i></div><div class="tbx-body">${
+          hist === null ? '<p class="tbx-none">Loading…</p>' : hist === false ? '<p class="tbx-none">Could not load. Go back and try again.</p>' : !hist.length ? '<p class="tbx-none">You have not sent a box yet.</p>' :
+          hist.map((h) => `<div class="tbx-card"><b>${esc(h.host)}'s LIVE</b><small>${esc(new Date(h.created_at).toLocaleString())}</small><div class="tbx-ln"><span>${h.claimed}/${h.slots} viewers collected coins</span><em>🪙 ${fmt(h.collected)}</em></div><div class="tbx-ln"><span>${h.settled ? "Returned to balance" : "Still open"}</span><em>🪙 ${fmt(h.amount - h.collected)}</em></div></div>`).join("")}</div></div>`;
+        return;
+      }
+      sh.innerHTML = `<div class="tbx-sh"><div class="tbx-top"><button class="tbx-ic" data-x="1" aria-label="Close">✕</button><b>Treasure Box</b><button class="tbx-ic" data-hist="1" aria-label="History">📄</button></div><div class="tbx-body">
+<div class="tbx-hero"><h4>Engage viewers with a box of coins <button data-help="1" aria-label="Help">?</button></h4><span>📦🪙</span></div>
+${help ? '<div class="tbx-note">When the countdown ends, viewers can open the box and share the coins. Coins nobody takes come back to you.</div>' : ""}
+<div class="tbx-card"><div class="tbx-h"><b>Items</b><button data-cust="1">${custom ? "Presets" : "Customize ✎"}</button></div>${custom ?
+  `<label class="tbx-in">Coins (5 to 2000, steps of 5)<input id="tbc" type="number" inputmode="numeric" min="5" max="2000" step="5" value="${amt}"></label><label class="tbx-in">Winners (up to 100)<input id="tbs" type="number" inputmode="numeric" min="1" max="100" value="${slots}"></label>` :
+  PRE.map((p) => `<button class="tbx-item${amt === p[0] && slots === p[1] ? " on" : ""}" data-p="${p[0]},${p[1]}"><b>🪙 ${fmt(p[0])}</b><small>${p[1]} winners</small></button>`).join("")}</div>
+<div class="tbx-h" style="margin:0 2px 6px"><b>Countdown</b></div><div class="tbx-mins">${[1, 3, 5].map((m) => `<button data-m="${m}" class="${m === mins ? "on" : ""}">${m} min</button>`).join("")}</div></div>
+<div class="tbx-foot"><small>Your balance: 🪙 ${LS.coins == null ? "…" : fmt(LS.coins)}</small><button class="tbx-go" ${busy ? "disabled" : ""}>${busy ? "Sending…" : "Send"}</button></div></div>`;
     };
+    const read = () => { const a = sh.querySelector("#tbc"), s = sh.querySelector("#tbs"); if (a) amt = Math.round(+a.value) || 0; if (s) slots = Math.round(+s.value) || 0; };
     draw();
-    sheet.addEventListener("click", async (e) => {
-      if (e.target === sheet) { sheet.remove(); sheet = null; return; }
-      const a = e.target.closest("[data-a]"); if (a) { amt = +a.dataset.a; return draw(); }
-      const m = e.target.closest("[data-m]"); if (m) { mins = +m.dataset.m; return draw(); }
-      if (e.target.closest(".tb-go") && !busy) {
-        const inp = sheet.querySelector("#tbc"); if (inp && +inp.value) amt = Math.round(+inp.value);
+    sb.from("wallets").select("coins").eq("user_id", me()).maybeSingle().then(({ data }) => { if (data && data.coins != null) { LS.coins = data.coins; if (sh.isConnected && page === "send") { read(); draw(); } } }, () => {});
+    sh.addEventListener("click", async (e) => {
+      if (e.target === sh) return close();
+      const b = e.target.closest("button"); if (!b) return;
+      const d = b.dataset;
+      if (d.x) return close();
+      read();
+      if (d.back) { page = "send"; return draw(); }
+      if (d.hist) { page = "hist"; hist = null; draw(); const r = await sb.rpc("my_treasure_history"); hist = r.error ? false : r.data || []; if (page === "hist") draw(); return; }
+      if (d.help) { help = !help; return draw(); }
+      if (d.cust) { custom = !custom; if (!custom && !PRE.some((p) => p[0] === amt && p[1] === slots)) { amt = PRE[0][0]; slots = PRE[0][1]; } return draw(); }
+      if (d.p) { const p = d.p.split(","); amt = +p[0]; slots = +p[1]; return draw(); }
+      if (d.m) { mins = +d.m; return draw(); }
+      if (b.classList.contains("tbx-go") && !busy) {
         if (amt < 5 || amt > 2000 || amt % 5) { tst(ERR.bad_amount); return; }
+        if (slots < 1 || slots > Math.min(100, amt)) { tst(ERR.bad_slots); return; }
+        const c = liveCtx(); if (!c) { tst("This LIVE has ended."); return close(); }
         busy = true; draw();
-        const { data, error } = await sb.rpc("send_treasure", { p_stream: LS.curLive.streamId, p_amount: amt, p_minutes: mins }); busy = false;
-        if (error) { const m2 = errMsg(error); tst(m2); if (/not_enough/.test(error.message || "")) { sheet.remove(); sheet = null; location.hash = "#/recharge"; } else draw(); return; }
-        LS.coins = data.coins; sheet.remove(); sheet = null; tst("📦 Treasure box sent!"); poll();
+        const { data, error } = await sb.rpc("send_treasure", { p_stream: c.streamId, p_amount: amt, p_minutes: mins, p_slots: slots }); busy = false;
+        if (error) { tst(errMsg(error)); if (/not_enough/.test(error.message || "")) { close(); location.hash = "#/recharge"; } else draw(); return; }
+        LS.coins = data.coins; close(); tst("📦 Treasure box sent!"); poll();
       }
     });
   }
@@ -21133,12 +21175,13 @@ L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
   if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll: ask viewers a question"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
-  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
+  else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(card&&card.dataset.new)items.push(["new","📊 Poll: ask viewers a question"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
     if(k==="battle"){L.battleSheet();return}
     if(k==="wish"){window.LSgoalsLive();return}
     if(k==="draw"){L.drawSheet();return}
+    if(k==="box"){L.tbOpen();return}
     var t=document.getElementById(k==="poll"?"plBtn":k==="goal"?"glBtn":"plCard");if(t)t.click()});
 }
 L.interactSheet=interact;
