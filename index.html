@@ -19609,6 +19609,11 @@ window.addEventListener("hashchange",function(){shut();card(null)});
 /* Voice chat uses only the round seats: no video guest boxes */
 html.voice-room #hostslots.guests,html.voice-room #hostslots.guests.host[data-gbl],html.voice-room .room>.guests,html.voice-room .room>.guests.lay-side{display:none !important}
 </style>
+<style id="tt-vfull1">
+/* Voice chat: the round seats always fill the screen, whatever guest layout was chosen (never a small bordered box) */
+html.voice-room.voice-room .preview.pin.pin.pin:not([data-battle]) #stage#stage,html.voice-room.voice-room.voice-room.voice-room.voice-room .room:not([data-battle])>.stagebox.stagebox{position:absolute !important;left:0 !important;right:0 !important;top:0 !important;bottom:0 !important;width:100% !important;height:100% !important;border:0 !important;border-radius:0 !important}
+@media (max-aspect-ratio:3/4){html.voice-room.voice-room .preview.pin.pin.pin:not([data-battle]) #stage#stage video,html.voice-room.voice-room.voice-room.voice-room.voice-room .room:not([data-battle])>.stagebox.stagebox video{object-fit:cover !important}}
+</style>
 <script id="tt-vseat1js">
 /* Voice chat: the empty seats work. Streamer taps one to invite, viewer taps one to ask to join. */
 (function(){
@@ -21913,6 +21918,7 @@ setInterval(function(){
   function place(){
     var pv=document.querySelector(".preview.pin")||document.querySelector(".preview"),hs=document.getElementById("hostslots");
     var room=document.querySelector(".room"),g=room&&room.querySelector(":scope > .guests");
+    if(document.documentElement.classList.contains("voice-room")){[pv,room].forEach(function(el){if(el)el.removeAttribute("data-party")});return}
     function on(el,n,top,maxH){
       if(el.hasAttribute("data-battle"))return{ph:0,th:1,rest:0};
       var W=el.clientWidth,H=el.clientHeight,ph=Math.round(Math.min(W*1.15,H-top-190)),rest=n-1;
