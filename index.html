@@ -10278,6 +10278,68 @@ async function openList(pl,uid){
   setInterval(tick,3000);
 })();
 </script>
+<script id="tt-aiwatchjs">
+/* AI safety watch: one switch in the admin dashboard. While on, the host's phone sends a small picture of the LIVE every 20 seconds. */
+(function(){
+  var L=window.LS=window.LS||{},on=false,asked=0,lastShot=0,busy=false,told=null;
+  function say(m){if(L.toast)L.toast(m);else alert(m)}
+  function picture(){
+    var v=[].filter.call(document.querySelectorAll("video"),function(x){return x.srcObject&&x.videoWidth&&x.getClientRects().length&&!x.closest(".cm-ov")}).slice(0,6);
+    if(!v.length)return null;
+    var cols=Math.ceil(Math.sqrt(v.length)),rows=Math.ceil(v.length/cols),w=v.length===1?384:256,c=document.createElement("canvas");
+    c.width=cols*w;c.height=rows*w;var g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,c.width,c.height);
+    v.forEach(function(x,i){var s=Math.min(w/x.videoWidth,w/x.videoHeight),dw=x.videoWidth*s,dh=x.videoHeight*s;g.drawImage(x,(i%cols)*w+(w-dw)/2,Math.floor(i/cols)*w+(w-dh)/2,dw,dh)});
+    return c.toDataURL("image/jpeg",0.6).split(",")[1];
+  }
+  setInterval(async function(){
+    var id=document.querySelector(".preview.pin")&&L.hostStreamId;
+    if(!id||!L.sb||busy)return;busy=true;
+    try{
+      if(Date.now()-asked>30000){asked=Date.now();var r=await L.sb.from("safety_settings").select("auto_on").eq("id",true).maybeSingle();if(!r.error)on=!!(r.data&&r.data.auto_on)}
+      if(on){
+        if(told!==id){told=id;say("🛡️ Safety watch is on. AI checks pictures of this LIVE.")}
+        if(Date.now()-lastShot>20000){var p=picture();if(p){lastShot=Date.now();await L.sb.functions.invoke("live-safety",{body:{streamId:id,image:p}})}}
+      }
+    }catch(e){}finally{busy=false}
+  },4000);
+
+  /* the switch, at the top of the admin dashboard Overview */
+  var NAMES={nudity:"🔞 Nudity",alcohol:"🍺 Drinking or smoking",danger:"🔥 Danger",abuse:"🤬 Bullying",age:"🧒 Child",rules:"📜 Rules"},drawing=false;
+  async function testAI(){
+    var c=document.createElement("canvas");c.width=c.height=64;var g=c.getContext("2d");g.fillStyle="#468";g.fillRect(0,0,64,64);
+    var r=await L.sb.functions.invoke("live-safety",{body:{test:true,image:c.toDataURL("image/jpeg").split(",")[1]}});
+    if(r.error||!r.data)return"Could not reach the AI. Try again.";
+    return r.data.ok?null:r.data.error||"The AI is not working.";
+  }
+  async function card(box){
+    var s=await L.sb.from("safety_settings").select("auto_on,last_check_at,last_error").eq("id",true).maybeSingle();
+    if(s.error||!s.data){box.innerHTML='<b class="ad-t">🛡️ AI safety watch</b><p class="ad-p">Could not load.</p>';return}
+    var d=s.data,w=await L.sb.from("live_warnings").select("kind,created_by,created_at,streams(title,profiles(username))").order("id",{ascending:false}).limit(5);
+    if(w.error)w=await L.sb.from("live_warnings").select("kind,created_by,created_at").order("id",{ascending:false}).limit(5);
+    var list=(w.data||[]).map(function(x){var n=x.streams&&x.streams.profiles&&x.streams.profiles.username;return'<p class="ad-p" style="margin:4px 0">'+(NAMES[x.kind]||"⚠️")+(n?" · @"+L.esc(n):"")+" · "+new Date(x.created_at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+(x.created_by?"":" · by AI")+'</p>'}).join("");
+    box.innerHTML='<b class="ad-t">🛡️ AI safety watch</b><div class="ad-seg"><button type="button" data-ai="0" class="'+(d.auto_on?"":"on")+'">Off</button><button type="button" data-ai="1" class="'+(d.auto_on?"on":"")+'">On</button></div>'
+      +'<p class="ad-p">'+(d.auto_on?"ON. AI looks at every LIVE about every 20 seconds and shows the ⚠️ warning by itself. This uses your AI credit.":"OFF. No automatic warnings.")+'</p>'
+      +(d.last_error?'<p class="ad-p" style="color:#ff8a8a">'+L.esc(d.last_error)+'</p>':d.auto_on?'<p class="ad-p">✅ AI is working.</p>':"")
+      +(list?'<p class="ad-p" style="margin-bottom:2px"><b>Last warnings</b></p>'+list:"");
+    box.querySelectorAll("[data-ai]").forEach(function(b){b.onclick=async function(e){
+      e.stopPropagation();var want=b.dataset.ai==="1";box.querySelectorAll("[data-ai]").forEach(function(x){x.disabled=true});
+      try{
+        if(want){var err=await testAI();if(err){say(err);return await card(box)}}
+        var u=await L.sb.from("safety_settings").update({auto_on:want,updated_at:new Date().toISOString()}).eq("id",true).select("auto_on");
+        if(u.error||!u.data||!u.data.length)say("Could not save.");else{asked=0;say(want?"AI safety watch is ON":"AI safety watch is OFF")}
+        await card(box);
+      }catch(x){say("Could not save.");await card(box)}
+    }});
+  }
+  new MutationObserver(function(){
+    var bd=document.getElementById("adBd");if(!bd||drawing)return;
+    var tab=document.querySelector('#adTabs [data-t="overview"].on');
+    if(!tab||bd.querySelector("#aiWatch")||!bd.querySelector(".ad-card"))return;
+    drawing=true;var box=document.createElement("div");box.className="ad-card";box.id="aiWatch";box.innerHTML='<b class="ad-t">🛡️ AI safety watch</b><p class="ad-p">Loading…</p>';
+    bd.insertBefore(box,bd.firstChild);drawing=false;card(box).catch(function(){});
+  }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 <script>
 /* LIVE recordings: save my live to my account, then replay, download or post it. */
 (function () {
