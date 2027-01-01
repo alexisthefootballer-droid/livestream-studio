@@ -22835,16 +22835,38 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   document.addEventListener("click",function(){if(opp){try{opp.room.startAudio();}catch(e){}opp.audio.forEach(function(a){var p=a.play&&a.play();if(p&&p.catch)p.catch(function(){});});}},true);
   /* 2 vs 2: each side can add one partner (a guest in that LIVE) under the streamer */
   var who={};
-  function partner(room,uid){
-    if(!room||!room.remoteParticipants)return null;
+  function partner(room,uid,pref){
+    var all=guests(room,uid);
+    for(var i=0;i<all.length;i++)if(all[i].id===pref)return all[i];
+    return all[0]||null;
+  }
+  function guests(room,uid){
+    var out=[];if(!room||!room.remoteParticipants)return out;
     var list=Array.from(room.remoteParticipants.values());if(room.localParticipant)list.push(room.localParticipant);
     for(var i=0;i<list.length;i++){
       var id=list[i].identity,tp=list[i].trackPublications;
       if(!id||id===uid||id.indexOf(uid+":")===0||!tp)continue;
       var pubs=Array.from(tp.values());
-      for(var j=0;j<pubs.length;j++)if(pubs[j].kind==="video"&&pubs[j].track&&!pubs[j].isMuted)return{id:id,track:pubs[j].track,name:list[i].name};
+      for(var j=0;j<pubs.length;j++)if(pubs[j].kind==="video"&&pubs[j].track&&!pubs[j].isMuted){out.push({id:id,track:pubs[j].track,name:list[i].name});break;}
     }
-    return null;
+    return out;
+  }
+  /* the streamer chooses who plays on their side */
+  function choose(e){
+    if(e)e.stopPropagation();
+    var me=board&&board.sides&&board.sides[0];if(!me)return;
+    var all=guests(LS.hostRoom,me.uid),cur=partner(LS.hostRoom,me.uid,me.partner);
+    if(!all.length){if(LS.inviteSheet)LS.inviteSheet();return;}
+    var ov=sheet('<h4>Choose your partner</h4>'+all.map(function(g){var on=cur&&cur.id===g.id;return row(label(g),"",'<button type="button" class="bt-btn'+(on?' g':'')+'" data-p="'+esc(g.id)+'">'+(on?"Playing ✓":"Choose")+'</button>')}).join("")+'<button type="button" class="bt-btn g" data-new="1" style="width:100%;margin-top:10px;padding:13px">＋ Invite someone else</button>');
+    ov.addEventListener("click",async function(ev){
+      ev.stopPropagation();
+      if(ev.target===ov){ov.remove();return;}
+      if(ev.target.closest("[data-new]")){ov.remove();if(LS.inviteSheet)LS.inviteSheet();return;}
+      var x=ev.target.closest("[data-p]");if(!x)return;ov.remove();
+      var r=await LS.sb.from("streams").update({battle_partner:x.dataset.p}).eq("id",LS.hostStreamId);
+      if(r.error){say("Could not save. Try again.");return;}
+      me.partner=x.dataset.p;draw();
+    });
   }
   function label(g){
     if(who[g.id])return who[g.id];
@@ -22854,7 +22876,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   }
   function unhook(v){if(v&&v.__t){try{v.__t.detach(v);}catch(e){}v.__t=null;}}
   function quad(b,el,me,he,running,co){
-    var mine=co?null:partner(b.host?LS.hostRoom:LS.viewRoom,me.uid),theirs=co?null:partner(opp&&opp.room,he.uid),on=!!(mine||theirs);
+    var mine=co?null:partner(b.host?LS.hostRoom:LS.viewRoom,me.uid,me.partner),theirs=co?null:partner(opp&&opp.room,he.uid,he.partner),on=!!(mine||theirs);
     if(on){el.setAttribute("data-quad","1");el.style.setProperty("--ph",Math.round(Math.min(el.clientWidth*1.12,el.clientHeight-parseInt(el.style.getPropertyValue("--pt"),10)-190))+"px");}
     else el.removeAttribute("data-quad");
     [mine,theirs].forEach(function(g,i){
@@ -22867,7 +22889,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
         else{var p=document.createElement("p");p.textContent=!i&&b.host?"＋ Add partner":"Waiting for partner";box.appendChild(p);}
       }
       if(g){var vid=box.querySelector("video");if(vid.__t!==g.track){unhook(vid);g.track.attach(vid);vid.__t=g.track;var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}
-        var em=box.querySelector("em"),t=label(g);if(em.textContent!==t)em.textContent=t;}
+        var em=box.querySelector("em"),t=label(g)+(!i&&b.host?" · change":"");if(em.textContent!==t)em.textContent=t;}
     });
     var add=ui.querySelector(".bt-add");if(add)add.style.display=running&&!co&&!mine&&!on?"":"none";
   }
@@ -22906,9 +22928,8 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
         else{glove.used=true;mine=Date.now()+30000;boostEnd[0]=mine;say("Glove on! Your gifts count 5 times for 30 seconds.");}
         draw();
       };
-      var invitePartner=function(e){e.stopPropagation();if(LS.inviteSheet)LS.inviteSheet();};
-      var add=ui.querySelector(".bt-add");if(add)add.onclick=invitePartner;
-      if(b.host)ui.querySelector(".bt-co.a").onclick=invitePartner;
+      var add=ui.querySelector(".bt-add");if(add)add.onclick=choose;
+      if(b.host)ui.querySelector(".bt-co.a").onclick=choose;
       var end=ui.querySelector(".bt-end");
       if(end)end.onclick=async function(e){e.stopPropagation();end.disabled=true;var r=await LS.sb.rpc("battle_end",{p_stream:sid});if(r.error){say("Could not end it. Try again.");end.disabled=false;}else tick();};
     }
