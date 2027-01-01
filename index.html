@@ -19701,6 +19701,15 @@ setInterval(poll,4000);
 #gpOv .me{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;margin-bottom:16px}
 #gpOv .me span{width:46px;height:46px;border-radius:50%;overflow:hidden;background:#3a3a4a;display:grid;place-items:center;flex:none}
 #gpOv .me img{width:100%;height:100%;object-fit:cover}
+#gpOv .me div{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#gpOv .gear,#gpOv .back{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#2b2c36;color:#fff;font-size:22px;padding:0}
+#gpOv .hr{display:flex;align-items:center;gap:12px;padding:14px 2px}
+#gpOv .hr b{flex:1;font-size:16px}
+#gpOv .sw{width:54px;height:32px;flex:none;border:0;border-radius:99px;background:#4a4b57;position:relative;padding:0}
+#gpOv .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+#gpOv .sw[aria-checked="true"]{background:#fe2c55}
+#gpOv .sw[aria-checked="true"]::after{left:25px}
+#gpOv .hint{color:#aaa;font-size:13px;padding:0 2px 18px}
 #gpOv .tl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 #gpOv .tl button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;border-radius:16px;background:#2b2c36;color:#fff;padding:18px 4px 12px;font:600 13px system-ui,sans-serif}
 #gpOv .tl i{font-style:normal;font-size:28px;line-height:1}
@@ -19719,6 +19728,14 @@ setInterval(poll,4000);
 (function(){
 var LS=window.LS;if(!LS)return;
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+var mon=null;
+LS.hearStop=function(){if(mon){mon.pause();mon.srcObject=null;mon=null}};
+function hear(on){
+  LS.hearStop();
+  var t=LS.guestStream&&LS.guestStream.getAudioTracks()[0];if(!on||!t)return;
+  mon=new Audio();mon.srcObject=new MediaStream([t]);
+  var p=mon.play();if(p&&p.catch)p.catch(function(){LS.hearStop()});
+}
 function shut(){["gpOv","gpAsk"].forEach(function(id){var o=document.getElementById(id);if(o)o.remove()})}
 window.addEventListener("hashchange",shut);
 function ask(jb,host){
@@ -19739,7 +19756,19 @@ LS.guestPanel=function(jb){
   var me=LS.myProfile||{},name=me.display_name||me.username||"You";
   var ov=el("div");ov.id="gpOv";var sh=el("div","sh"),top=el("div","me"),av=el("span");
   if(me.avatar_url){var im=el("img");im.src=me.avatar_url;im.alt="";av.appendChild(im)}else av.textContent=name.charAt(0).toUpperCase();
-  top.appendChild(av);top.appendChild(el("div",null,name));sh.appendChild(top);
+  top.appendChild(av);top.appendChild(el("div",null,name));
+  var gear=el("button","gear","\u2699\uFE0F");gear.type="button";gear.setAttribute("aria-label","Settings");top.appendChild(gear);sh.appendChild(top);
+  gear.onclick=function(e){
+    e.stopPropagation();
+    var st=el("div","sh"),hd=el("div","me"),bk=el("button","back","\u2039");bk.type="button";bk.setAttribute("aria-label","Back");
+    bk.onclick=function(ev){ev.stopPropagation();ov.replaceChild(sh,st)};
+    hd.appendChild(bk);hd.appendChild(el("div",null,"Settings"));st.appendChild(hd);
+    var row=el("div","hr"),sw=el("button","sw");sw.type="button";sw.setAttribute("role","switch");sw.setAttribute("aria-label","Hear your voice");sw.setAttribute("aria-checked",String(!!mon));
+    sw.onclick=function(){hear(!mon);sw.setAttribute("aria-checked",String(!!mon))};
+    row.appendChild(el("b",null,"Hear your voice"));row.appendChild(sw);st.appendChild(row);
+    st.appendChild(el("div","hint","Plug in earphones first, or you will hear an echo."));
+    ov.replaceChild(st,sh);
+  };
   var tl=el("div","tl");
   [["gMicBtn","\uD83C\uDF99\uFE0F","Microphone"],["gCamBtn","\uD83D\uDCF7","Camera"]].forEach(function(t){
     var real=document.getElementById(t[0]);if(!real)return;
@@ -22447,6 +22476,7 @@ html body .room .room-bottom.onstage:not(.typing) > #msg{padding-left:10px !impo
   var MIC='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>';
   var SLASH='<path d="M3 3l18 18"/>';
   LS.guestBar=function(bar,room,stream){
+    LS.guestStream=stream||null;if(!stream&&LS.hearStop)LS.hearStop();
     if(!bar)return;
     bar.querySelectorAll(":scope > .gctl").forEach(function(x){x.remove();});
     bar.classList.toggle("onstage",!!stream);
