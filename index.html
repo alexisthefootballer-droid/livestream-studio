@@ -10119,6 +10119,81 @@ async function openList(pl,uid){
 }
 })();
 </script>
+<style id="tt-lsticker">
+.lv-stk{position:absolute;left:50%;transform:translateX(-50%) rotate(-2deg);z-index:7;display:flex;align-items:center;gap:8px;width:max-content;max-width:86%;box-sizing:border-box;background:linear-gradient(180deg,#ffe45c,#ffca1f);color:#17130a;border:2px solid #fff6c2;border-radius:16px 8px 16px 8px;padding:8px 14px 8px 8px;font:800 15px/1.25 system-ui,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.4);pointer-events:auto;text-align:left}
+.lv-stk b{flex:0 0 24px;height:24px;border-radius:50%;background:#0b1440;color:#ffd447;display:flex;align-items:center;justify-content:center;font-size:13px}
+.lv-stk span{overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lv-stk.mine{cursor:grab;touch-action:none}
+</style>
+<script id="tt-lstickerjs">
+(function(){
+  var L=window.LS=window.LS||{},pending=null,state={sid:null,text:null,y:38},el=null,drag=null,busy=false;
+  function say(m){if(L.toast)L.toast(m);else alert(m)}
+  function hostBox(){return document.querySelector(".preview.pin")}
+  function viewRoom(){var c=L.curLive;return c&&c.room&&c.room.isConnected?c.room:null}
+  function paint(){
+    var h=hostBox(),r=viewRoom(),box=h||r,text=h&&!L.hostStreamId&&pending?pending.text:state.text;
+    if(!box||!text){if(el){el.remove();el=null}return}
+    if(!el||el.parentNode!==box){
+      if(el)el.remove();
+      el=document.createElement("div");el.className="lv-stk";el.innerHTML="<b>M</b><span></span>";
+      box.appendChild(el);
+      el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+      el.addEventListener("click",function(e){e.stopPropagation()});
+    }
+    el.classList.toggle("mine",!!h);
+    var s=el.querySelector("span");if(s.textContent!==text)s.textContent=text;
+    if(!drag)el.style.top=state.y+"%";
+  }
+  function down(e){if(!hostBox())return;e.preventDefault();e.stopPropagation();drag={y0:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}}
+  function move(e){if(!drag)return;e.stopPropagation();if(Math.abs(e.clientY-drag.y0)>6)drag.moved=true;if(!drag.moved)return;
+    var b=el.parentNode.getBoundingClientRect(),y=(e.clientY-b.top-el.offsetHeight/2)/b.height*100;state.y=Math.max(10,Math.min(70,Math.round(y)));el.style.top=state.y+"%"}
+  function up(e){if(!drag)return;e.stopPropagation();var m=drag.moved;drag=null;
+    if(!m){edit();return}
+    if(pending)pending.y=state.y;
+    if(L.hostStreamId&&L.sb)L.sb.from("streams").update({sticker_y:state.y}).eq("id",L.hostStreamId).then(function(){},function(){})}
+  async function save(text){
+    var id=L.hostStreamId;
+    if(!id){pending=text?{text:text,y:state.y}:null;state.text=null;paint();return true}
+    var r=await L.sb.from("streams").update({sticker:text,sticker_y:state.y}).eq("id",id);
+    if(r.error)return false;
+    pending=null;state.sid=id;state.text=text;paint();return true;
+  }
+  function edit(){
+    var cur=(L.hostStreamId?state.text:pending&&pending.text)||"";
+    var o=document.createElement("div");o.className="lvs-ov";
+    o.style.cssText="position:fixed;inset:0;z-index:330;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center";
+    o.innerHTML='<div style="width:100%;max-width:520px;background:#161823;color:#fff;border-radius:16px 16px 0 0;padding:16px;box-sizing:border-box;font-family:system-ui,sans-serif">'
+      +'<h3 style="margin:0 0 4px">🏷️ Live sticker</h3><p style="margin:0 0 10px;opacity:.75;font-size:14px">Tell viewers what your LIVE is about. Drag the sticker up or down to move it.</p>'
+      +'<textarea maxlength="60" rows="2" placeholder="Example: Matchmaking tonight, join a box" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #444;background:#0f1017;color:#fff;padding:10px;font:16px system-ui;resize:none"></textarea>'
+      +'<div class="er" style="color:#ff8a8a;font-size:13px;min-height:18px"></div>'
+      +'<button type="button" class="ok" style="width:100%;padding:12px;border:0;border-radius:10px;background:#ffca1f;color:#17130a;font-weight:800;font-size:16px">Show sticker</button>'
+      +(cur?'<button type="button" class="rm" style="width:100%;margin-top:8px;padding:11px;border:0;border-radius:10px;background:#2a2c38;color:#fff;font-size:15px">Remove sticker</button>':'')
+      +'<button type="button" class="no" style="width:100%;margin-top:8px;padding:11px;border:0;border-radius:10px;background:transparent;color:#bbb;font-size:15px">Close</button></div>';
+    document.body.appendChild(o);
+    var t=o.querySelector("textarea"),er=o.querySelector(".er");t.value=cur;
+    o.addEventListener("click",function(e){e.stopPropagation();if(e.target===o||e.target.closest(".no"))o.remove()});
+    async function put(v){
+      if(busy)return;busy=true;er.textContent="";
+      try{
+        if(v&&L.moderate){var m=await L.moderate(v,"dm");if(m&&m.allowed===false){er.textContent=m.message||"It breaks the chat rules.";return}}
+        if(await save(v)){o.remove();if(v&&!L.hostStreamId)say("Sticker ready. Viewers see it when you Go LIVE.")}else er.textContent="Could not save. Try again."
+      }catch(x){er.textContent="Could not save. Try again."}finally{busy=false}
+    }
+    o.querySelector(".ok").onclick=function(){var v=t.value.replace(/\s+/g," ").trim();if(!v){er.textContent="Type something first.";return}put(v)};
+    var rm=o.querySelector(".rm");if(rm)rm.onclick=function(){put(null)};
+  }
+  L.stickerSheet=edit;
+  var last=0,saving=false;
+  setInterval(async function(){
+    var h=hostBox(),c=L.curLive,id=h?L.hostStreamId:(c&&viewRoom()?c.streamId:null);
+    if(id!==state.sid){state.sid=id||null;state.text=null;state.y=pending?pending.y:38;last=0}
+    if(h&&id&&pending&&!saving){saving=true;try{state.y=pending.y;await save(pending.text)}catch(e){}saving=false}
+    else if(id&&L.sb&&!drag&&Date.now()-last>4000){last=Date.now();try{var r=await L.sb.from("streams").select("sticker,sticker_y").eq("id",id).maybeSingle();if(!r.error&&r.data&&state.sid===id&&!drag){state.text=r.data.sticker||null;state.y=r.data.sticker_y==null?38:r.data.sticker_y}}catch(e){}}
+    paint();
+  },800);
+})();
+</script>
 <script>
 /* LIVE recordings: save my live to my account, then replay, download or post it. */
 (function () {
@@ -17142,6 +17217,7 @@ function menu(){
   var micOn=(document.getElementById("mic")||{}).textContent||"";
   ov.innerHTML='<div class="hmn-sh">'
    +'<button data-a="boxes"><span class="i">🔳</span>Multi-guest boxes</button>'
+   +'<button data-a="stk"><span class="i">🏷️</span>Live sticker</button>'
    +'<button data-a="svc"><span class="i">💼</span>Service+</button>'
    +'<button data-a="flip"><span class="i">🔄</span>Flip camera</button>'
    +'<button data-a="mic"><span class="i">🎤</span>Microphone on / off</button>'
@@ -17153,7 +17229,7 @@ function menu(){
     var b=e.target.closest("button[data-a]");
     if(!b){if(e.target===ov)ov.remove();return}
     var a=b.dataset.a;ov.remove();
-    if(a==="boxes"){if(window.LS&&LS.boxesSheet)LS.boxesSheet()}else if(a==="svc"){if(window.LS&&LS.serviceSheet)LS.serviceSheet()}else if(a==="flip")click("flip");else if(a==="mic")click("mic");else if(a==="view")click("pv");
+    if(a==="boxes"){if(window.LS&&LS.boxesSheet)LS.boxesSheet()}else if(a==="stk"){if(window.LS&&LS.stickerSheet)LS.stickerSheet()}else if(a==="svc"){if(window.LS&&LS.serviceSheet)LS.serviceSheet()}else if(a==="flip")click("flip");else if(a==="mic")click("mic");else if(a==="view")click("pv");
     else if(a==="rank")click("hostRank");else if(a==="set")click("toolsfab");
   });
 }
@@ -22917,10 +22993,11 @@ async function service(){
 L.serviceSheet=service;
 function interact(){
   var live=!!document.querySelector(".preview.pin"),items=[],card=document.getElementById("plCard");
-  if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll & Gift vote"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
+  if(L.stickerSheet)items.push(["stk","🏷️ Live sticker"]);if(!live){if(document.getElementById("plBtn"))items.push(["poll","📊 Poll & Gift vote"]);if(document.getElementById("glBtn"))items.push(["goal","🎯 LIVE goal: choose up to 2 goals"])}
   else{if(window.LSgoalsLive)items.push(["wish","🎯 LIVE goal"]);if(L.wishSheet)items.push(["vw","⭐ Viewer Wishes"]);if(L.karaokeSheet)items.push(["kar","🎤 Karaoke"]);if(L.sfxSheet)items.push(["sfx","🔊 Sound effects"]);if(L.voiceSheet)items.push(["voice","🎙️ Voice effects"]);if(L.playbookSheet)items.push(["pb","📒 Playbooks"]);if(L.songSheet)items.push(["song","🎶 Songs of LIVE"]);if(card&&card.dataset.new)items.push(["new","📊 Poll & Gift vote"]);if(L.tbOpen)items.push(["box","📦 Treasure Box"]);if(L.tbOpen)items.push(["fan","🧡 Super Fan Box"]);if(L.goodySheet)items.push(["goody","🛍️ Goody Bag"]);if(L.wallSheet)items.push(["wall","🖼️ Wallpaper"]);if(L.drawSheet)items.push(["draw","🎨 Draw & Guess"]);if(L.battleSheet)items.push(["battle","⚔️ Battle another streamer"])}
   var o=sheet('<h3>Interact</h3><p>'+(items.length?"Ways to play with your viewers.":"A poll is already running. End it to start a new one.")+'</p>'+items.map(function(x){return'<button type="button" class="s4-row" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'<button type="button" class="s4-alt" data-x="1">Close</button>');
   o.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();var k=b.dataset.k;o.remove();
+    if(k==="stk"){L.stickerSheet();return}
     if(k==="battle"){L.battleSheet();return}
     if(k==="wish"){window.LSgoalsLive();return}
     if(k==="draw"){L.drawSheet();return}
