@@ -22956,7 +22956,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     else el.removeAttribute("data-quad");
     if(rows>1)el.setAttribute("data-six","1");else el.removeAttribute("data-six");
     [0,1].forEach(function(i){
-      var sd=i?he:me,list=both[i],others=0;
+      var sd=i?he:me,list=both[i],others=0;ui.querySelector(".bt-p.p"+i).setAttribute("data-u",sd.uid||"");
       [0,1].forEach(function(k){
         var g=list[k]||null,n=2+k*2+i,pts=g?Number((sd.people||{})[g.id])||0:0;others+=pts;
         plate(ui.querySelector(".bt-p.p"+n+" span"),g?label(g)+(!i&&b.host?" ⇄":""):"",g&&pic[g.id]);
@@ -24406,6 +24406,63 @@ document.head.appendChild(css);
     });
     return true;
   };
+})();
+</script>
+<style id="tt-boxf">
+.bx-f{position:absolute;z-index:8;width:26px;height:26px;padding:0;border:2px solid #fff;border-radius:50%;background:#fe2c55;color:#fff;font:800 18px/20px system-ui;text-align:center;box-shadow:0 2px 6px #0008;pointer-events:auto}
+.bx-f.done{background:#fff;color:#fe2c55;font-size:14px}
+</style>
+<script id="tt-boxfjs">
+(function(){
+  var L=window.LS;if(!L)return;
+  var known={},asked={},owner=null;
+  /* know who I already follow, so the + only shows for new people */
+  function check(ids){
+    var need=ids.filter(function(i){return !asked[i]||Date.now()-asked[i]>20000;});
+    if(!need.length||!L.sb)return;
+    need.forEach(function(i){asked[i]=Date.now();});
+    try{L.sb.from("follows").select("followee_id").eq("follower_id",L.user.id).in("followee_id",need).then(function(r){
+      if(!r||r.error)return;var on={};(r.data||[]).forEach(function(x){on[x.followee_id]=1;});
+      need.forEach(function(i){known[i]=on[i]?"yes":(known[i]==="req"?"req":"no");});draw();
+    });}catch(e){}
+  }
+  function uuid(x){return x&&/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(x);}
+  function targets(root){
+    var out=[];
+    [].forEach.call(root.querySelectorAll(".guests .gslot.gtile[data-id], .bt-co[data-id]"),function(el){out.push({id:el.getAttribute("data-id"),el:el,at:"corner"});});
+    [].forEach.call(root.querySelectorAll(".bt-p[data-u]"),function(el){out.push({id:el.getAttribute("data-u"),el:el,at:"above"});});
+    if(root.hasAttribute("data-box6")&&root.classList.contains("room")&&L.curLive){var s=root.querySelector(":scope > .stagebox");if(s)out.push({id:L.curLive.hostId,el:s,at:"corner"});}
+    return out;
+  }
+  function draw(){
+    var me=L.user&&L.user.id;if(owner!==me){owner=me;known={};asked={};}
+    [].forEach.call(document.querySelectorAll(".preview.pin, .room"),function(root){
+      var base=root.getBoundingClientRect(),keep={},ask=[];
+      if(me)targets(root).forEach(function(t){
+        if(!uuid(t.id)||t.id===me||keep[t.id])return;
+        var r=t.el.getBoundingClientRect();if(r.width<20||r.height<12||getComputedStyle(t.el).visibility==="hidden")return;
+        if(!known[t.id]){ask.push(t.id);return;}
+        var b=root.querySelector(':scope > .bx-f[data-f="'+t.id+'"]');
+        if(known[t.id]!=="no"&&!(b&&b.classList.contains("done")))return;
+        keep[t.id]=1;
+        if(!b){b=document.createElement("button");b.type="button";b.className="bx-f";b.setAttribute("data-f",t.id);b.setAttribute("aria-label","Follow");b.textContent="+";b.onclick=tap;root.appendChild(b);}
+        var x=r.right-base.left-31,y=t.at==="above"?r.top-base.top-30:r.top-base.top+5;
+        if(b.style.left!==x+"px")b.style.left=x+"px";if(b.style.top!==y+"px")b.style.top=y+"px";
+      });
+      [].forEach.call(root.querySelectorAll(":scope > .bx-f"),function(b){if(!keep[b.getAttribute("data-f")])b.remove();});
+      if(ask.length)check(ask);
+    });
+  }
+  async function tap(e){
+    e.preventDefault();e.stopPropagation();
+    var b=e.currentTarget,id=b.getAttribute("data-f");if(b.disabled)return;b.disabled=true;
+    var r=L.setFollow?await L.setFollow(id,true):false;
+    if(!r){b.disabled=false;if(L.toast)L.toast("Could not follow. Try again.");return;}
+    b.classList.add("done");b.textContent="\u2713";known[id]=r==="requested"?"req":"yes";asked[id]=Date.now();
+    if(r==="requested"&&L.toast)L.toast("Follow request sent.");
+    setTimeout(function(){b.remove();},1200);
+  }
+  setInterval(function(){try{draw();}catch(e){}},500);
 })();
 </script>
 </body>
