@@ -22835,10 +22835,14 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   document.addEventListener("click",function(){if(opp){try{opp.room.startAudio();}catch(e){}opp.audio.forEach(function(a){var p=a.play&&a.play();if(p&&p.catch)p.catch(function(){});});}},true);
   /* 2 vs 2: each side can add one partner (a guest in that LIVE) under the streamer */
   var who={};
-  function partner(room,uid,pref){
-    var all=guests(room,uid);
-    for(var i=0;i<all.length;i++)if(all[i].id===pref)return all[i];
-    return all[0]||null;
+  /* a side's partner: the chosen person (a guest in either LIVE), else the first own guest not playing on the other side */
+  function partner(room,uid,pref,other,taken,hostId){
+    var all=guests(room,uid),i;
+    for(i=0;i<all.length;i++)if(all[i].id===pref)return all[i];
+    var far=guests(other,hostId);
+    for(i=0;i<far.length;i++)if(far[i].id===pref)return far[i];
+    for(i=0;i<all.length;i++)if(all[i].id!==taken)return all[i];
+    return null;
   }
   function guests(room,uid){
     var out=[];if(!room||!room.remoteParticipants)return out;
@@ -22855,13 +22859,15 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   function choose(e){
     if(e)e.stopPropagation();
     var me=board&&board.sides&&board.sides[0];if(!me)return;
-    var all=guests(LS.hostRoom,me.uid),cur=partner(LS.hostRoom,me.uid,me.partner);
+    var him=board.sides[1],all=guests(LS.hostRoom,me.uid),cur=partner(LS.hostRoom,me.uid,me.partner,opp&&opp.room,him.partner,him.uid);
     if(!all.length){if(LS.inviteSheet)LS.inviteSheet();return;}
-    var ov=sheet('<h4>Choose your partner</h4>'+all.map(function(g){var on=cur&&cur.id===g.id;return row(label(g),"",'<button type="button" class="bt-btn'+(on?' g':'')+'" data-p="'+esc(g.id)+'">'+(on?"Playing ✓":"Choose")+'</button>')}).join("")+'<button type="button" class="bt-btn g" data-new="1" style="width:100%;margin-top:10px;padding:13px">＋ Invite someone else</button>');
+    var ov=sheet('<h4>Choose your partner</h4>'+all.map(function(g){var on=cur&&cur.id===g.id;return row(label(g),"",'<button type="button" class="bt-btn'+(on?' g':'')+'" data-p="'+esc(g.id)+'">'+(on?"Playing ✓":"Choose")+'</button><button type="button" class="bt-btn g" data-m="'+esc(g.id)+'" style="padding:10px 12px">Send ⇄</button>')}).join("")+'<button type="button" class="bt-btn g" data-new="1" style="width:100%;margin-top:10px;padding:13px">＋ Invite someone else</button>');
     ov.addEventListener("click",async function(ev){
       ev.stopPropagation();
       if(ev.target===ov){ov.remove();return;}
       if(ev.target.closest("[data-new]")){ov.remove();if(LS.inviteSheet)LS.inviteSheet();return;}
+      var mv=ev.target.closest("[data-m]");
+      if(mv){ov.remove();var q=await LS.sb.rpc("battle_move_offer",{p_stream:LS.hostStreamId,p_user:mv.dataset.m});say(q.error?"Could not send. Try again.":"Sent. Waiting for the other streamer to accept…");return;}
       var x=ev.target.closest("[data-p]");if(!x)return;ov.remove();
       var r=await LS.sb.from("streams").update({battle_partner:x.dataset.p}).eq("id",LS.hostStreamId);
       if(r.error){say("Could not save. Try again.");return;}
@@ -22876,7 +22882,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   }
   function unhook(v){if(v&&v.__t){try{v.__t.detach(v);}catch(e){}v.__t=null;}}
   function quad(b,el,me,he,running,co){
-    var mine=co?null:partner(b.host?LS.hostRoom:LS.viewRoom,me.uid,me.partner),theirs=co?null:partner(opp&&opp.room,he.uid,he.partner),on=!!(mine||theirs);
+    var room=b.host?LS.hostRoom:LS.viewRoom,far=opp&&opp.room,mine=co?null:partner(room,me.uid,me.partner,far,he.partner,he.uid),theirs=co?null:partner(far,he.uid,he.partner,room,me.partner,me.uid),on=!!(mine||theirs);
     if(on){el.setAttribute("data-quad","1");el.style.setProperty("--ph",Math.round(Math.min(el.clientWidth*1.12,el.clientHeight-parseInt(el.style.getPropertyValue("--pt"),10)-190))+"px");}
     else el.removeAttribute("data-quad");
     [mine,theirs].forEach(function(g,i){
@@ -23018,6 +23024,17 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       if(r.error||r.data==="expired")say("That invite is no longer open.");else tick();
     });
   }
+  var offered=0;
+  function offer(o){
+    offered=o.id;
+    var ov=sheet('<h4>⇄ New player for your team</h4><p style="margin:0 0 14px;color:#bbb;text-align:center">The other streamer wants to send <b>'+esc(o.name)+'</b> to your team.</p><div style="display:flex;gap:10px"><button type="button" class="bt-btn g" data-a="0" style="flex:1;padding:14px">No thanks</button><button type="button" class="bt-btn" data-a="1" style="flex:1;padding:14px">Accept</button></div>');
+    var timer=setTimeout(function(){ov.remove();},38000);
+    ov.addEventListener("click",async function(e){
+      var x=e.target.closest("[data-a]");if(!x)return;clearTimeout(timer);ov.remove();
+      var r=await LS.sb.rpc("battle_move_answer",{p_id:o.id,p_accept:x.dataset.a==="1"});
+      if(r.error)say("That offer is no longer open.");else tick();
+    });
+  }
   async function tick(){
     var b=box(),id=streamId(b);
     if(id!==sid){sid=id;board=null;asked=null;clear();}
@@ -23027,6 +23044,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       var r=await LS.sb.rpc("battle_board",{p_stream:id});
       if(!r.error&&id===sid){board=r.data||null;if(board){off=new Date(board.now).getTime()-Date.now();boostEnd=(board.sides||[]).map(function(x){return x.boost?Date.now()+x.boost*1000:0;});glove=board.glove||null;bonus=board.bonus||null;openEnd=bonus&&bonus.open?Date.now()+bonus.open*1000:0;bonusEnd=(board.sides||[]).map(function(x){return x.bonus_left?Date.now()+x.bonus_left*1000:0;});mine=glove&&glove.left?Date.now()+glove.left*1000:0;}}
       var running=board&&board.status==="running";
+      if(b.host&&running&&board.offer&&board.offer.id!==offered)offer(board.offer);
       if(b.host&&!running){
         if(asked){
           var s=await LS.sb.rpc("battle_status",{p_id:asked});
