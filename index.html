@@ -22765,6 +22765,23 @@ body:has(.bt-ui) #moFab{top:calc(100px + env(safe-area-inset-top)) !important;bo
 [data-quad] .bt-ui .bt-res2{display:block}
 .bt-ui .bt-res2{display:none}
 [data-quad] .bt-ui .bt-res.bt-res2{top:calc(var(--pt) + var(--ph) * .72)}
+/* 3 against 3: a third row of boxes */
+.bt-co.a2,.bt-co.b2,.bt-ui .bt-res3,.bt-p.p4,.bt-p.p5{display:none}
+[data-six] .bt-co.a2,[data-six] .bt-co.b2{display:block}
+.bt-co.a2{left:0}.bt-co.b2{right:0;border-left:2px solid #fff}
+.preview.pin[data-battle] .bt-co.a2{pointer-events:auto}
+html .preview.pin[data-battle][data-six] #stage,html .room[data-battle][data-six] > .stagebox{height:calc(var(--ph) / 3) !important}
+[data-six] .bt-opp{height:calc(var(--ph) / 3)}
+[data-six] .bt-co{top:calc(var(--pt) + var(--ph) / 3);height:calc(var(--ph) / 3)}
+[data-six] .bt-co.a2,[data-six] .bt-co.b2{top:calc(var(--pt) + var(--ph) * 2 / 3)}
+[data-six] .bt-p.p0,[data-six] .bt-p.p1{top:calc(var(--pt) + var(--ph) / 3 - 27px)}
+[data-six] .bt-p.p2,[data-six] .bt-p.p3{top:calc(var(--pt) + var(--ph) * 2 / 3 - 27px)}
+[data-six] .bt-p.p4,[data-six] .bt-p.p5{display:flex}
+.bt-p.p4{left:0}.bt-p.p5{left:50%}.bt-p.p4 s{border-color:#ff3d71}.bt-p.p5 s{border-color:#2aa8ff}
+[data-six] .bt-res{top:calc(var(--pt) + var(--ph) * .09)}
+[data-six] .bt-ui .bt-res.bt-res2{top:calc(var(--pt) + var(--ph) * .42)}
+[data-six] .bt-ui .bt-res.bt-res3{display:block;top:calc(var(--pt) + var(--ph) * .75)}
+.bt-ui.co .bt-res3{display:none !important}
 .bt-top{position:absolute;top:calc(var(--pt) + var(--ph) - 66px);display:flex;gap:6px}
 .bt-top.a{left:8px}.bt-top.b{right:8px;flex-direction:row-reverse}
 .bt-top span{position:relative;width:30px;height:30px;border-radius:50%;background:#3a3550 center/cover;border:2px solid #ffd54a;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:800 13px system-ui}
@@ -22867,15 +22884,16 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   document.addEventListener("click",function(){if(opp){try{opp.room.startAudio();}catch(e){}opp.audio.forEach(function(a){var p=a.play&&a.play();if(p&&p.catch)p.catch(function(){});});}},true);
   /* 2 vs 2: each side can add one partner (a guest in that LIVE) under the streamer */
   var who={};
-  /* a side's partner: the chosen person (a guest in either LIVE), else the first own guest not playing on the other side */
-  function partner(room,uid,pref,other,taken,hostId){
-    var all=guests(room,uid),i;
-    for(i=0;i<all.length;i++)if(all[i].id===pref)return all[i];
-    var far=guests(other,hostId);
-    for(i=0;i<far.length;i++)if(far[i].id===pref)return far[i];
-    for(i=0;i<all.length;i++)if(all[i].id!==taken)return all[i];
-    return null;
+  /* a side's partners (up to two): the chosen people (guests in either LIVE), else own guests not playing on the other side */
+  function team(room,uid,prefs,other,taken,hostId){
+    var all=guests(room,uid),far=guests(other,hostId),out=[],i;
+    function has(id){return out.some(function(g){return g.id===id;});}
+    prefs.forEach(function(p){if(!p||has(p))return;var g=all.concat(far).filter(function(x){return x.id===p;})[0];if(g&&out.length<2)out.push(g);});
+    for(i=0;i<all.length&&out.length<2;i++)if(!has(all[i].id)&&taken.indexOf(all[i].id)<0)out.push(all[i]);
+    return out;
   }
+  function prefs(sd){return [sd.partner,sd.partner2].filter(Boolean);}
+  function lineups(room,far,me,he){return [team(room,me.uid,prefs(me),far,prefs(he),he.uid),team(far,he.uid,prefs(he),room,prefs(me),me.uid)];}
   function guests(room,uid){
     var out=[];if(!room||!room.remoteParticipants)return out;
     var list=Array.from(room.remoteParticipants.values());if(room.localParticipant)list.push(room.localParticipant);
@@ -22888,24 +22906,33 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     return out;
   }
   /* the streamer chooses who plays on their side */
-  function choose(e){
+  function choose(e,slot){
     if(e)e.stopPropagation();
     var me=board&&board.sides&&board.sides[0];if(!me)return;
-    var him=board.sides[1],all=guests(LS.hostRoom,me.uid),cur=partner(LS.hostRoom,me.uid,me.partner,opp&&opp.room,him.partner,him.uid);
-    if(!all.length){if(LS.inviteSheet)LS.inviteSheet();return;}
-    var theirs=partner(opp&&opp.room,him.uid,him.partner,LS.hostRoom,me.partner,me.uid);
-    var ov=sheet('<h4>Choose your partner</h4>'+all.map(function(g){var on=cur&&cur.id===g.id;return row(label(g),"",'<button type="button" class="bt-btn'+(on?' g':'')+'" data-p="'+esc(g.id)+'">'+(on?"Playing ✓":"Choose")+'</button><button type="button" class="bt-btn g" data-m="'+esc(g.id)+'" style="padding:10px 12px">'+(theirs?"Swap":"Send")+' ⇄</button>')}).join("")+'<button type="button" class="bt-btn g" data-new="1" style="width:100%;margin-top:10px;padding:13px">＋ Invite someone else</button>');
+    var him=board.sides[1],all=guests(LS.hostRoom,me.uid),both=lineups(LS.hostRoom,opp&&opp.room,me,him),mine=both[0],theirs=both[1],ids=mine.map(function(g){return g.id;});
+    if(slot==null)slot=0;
+    if(!all.length||(slot>=ids.length&&all.every(function(g){return ids.indexOf(g.id)>-1;}))){if(LS.inviteSheet)LS.inviteSheet();return;}
+    var ov=sheet('<h4>Choose your partner</h4>'+all.map(function(g){var on=ids.indexOf(g.id)>-1;return row(label(g),"",'<button type="button" class="bt-btn'+(on?' g':'')+'" data-p="'+esc(g.id)+'">'+(on?"Playing ✓":"Choose")+'</button><button type="button" class="bt-btn g" data-m="'+esc(g.id)+'" style="padding:10px 12px">'+(theirs.length?"Swap":"Send")+' ⇄</button>')}).join("")+'<button type="button" class="bt-btn g" data-new="1" style="width:100%;margin-top:10px;padding:13px">＋ Invite someone else</button>');
     ov.addEventListener("click",async function(ev){
       ev.stopPropagation();
       if(ev.target===ov){ov.remove();return;}
       if(ev.target.closest("[data-new]")){ov.remove();if(LS.inviteSheet)LS.inviteSheet();return;}
       var mv=ev.target.closest("[data-m]");
-      if(mv){ov.remove();var q=await LS.sb.rpc("battle_move_offer",{p_stream:LS.hostStreamId,p_user:mv.dataset.m,p_back:theirs?theirs.id:null});say(q.error?"Could not send. Try again.":"Sent. Waiting for the other streamer to accept…");return;}
+      if(mv){ov.remove();offerMove(mv.dataset.m,theirs);return;}
       var x=ev.target.closest("[data-p]");if(!x)return;ov.remove();
-      var r=await LS.sb.from("streams").update({battle_partner:x.dataset.p}).eq("id",LS.hostStreamId);
+      var next=ids.slice(),pick=x.dataset.p;if(next.indexOf(pick)>-1)return;
+      if(slot<next.length)next[slot]=pick;else next.push(pick);
+      var r=await LS.sb.from("streams").update({battle_partner:next[0]||null,battle_partner2:next[1]||null}).eq("id",LS.hostStreamId);
       if(r.error){say("Could not save. Try again.");return;}
-      me.partner=x.dataset.p;draw();
+      me.partner=next[0]||null;me.partner2=next[1]||null;draw();
     });
+  }
+  /* send a partner across: pick who comes back, or just send if they have a free place */
+  function offerMove(id,theirs){
+    async function go(back){var q=await LS.sb.rpc("battle_move_offer",{p_stream:LS.hostStreamId,p_user:id,p_back:back});say(q.error?"Could not send. Try again.":"Sent. Waiting for the other streamer to accept…");}
+    if(!theirs.length){go(null);return;}
+    var ov=sheet('<h4>Swap with who?</h4>'+theirs.map(function(g){return row(label(g),"",'<button type="button" class="bt-btn" data-b="'+esc(g.id)+'">Swap ⇄</button>')}).join("")+(theirs.length<2?'<button type="button" class="bt-btn g" data-b="" style="width:100%;margin-top:10px;padding:13px">Just send, no swap</button>':""));
+    ov.addEventListener("click",function(e){e.stopPropagation();if(e.target===ov){ov.remove();return;}var x=e.target.closest("[data-b]");if(!x)return;ov.remove();go(x.dataset.b||null);});
   }
   var pic={};
   /* name plate: profile picture (or first letter) and name */
@@ -22923,30 +22950,34 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   }
   function unhook(v){if(v&&v.__t){try{v.__t.detach(v);}catch(e){}v.__t=null;}}
   function quad(b,el,me,he,running,co){
-    var room=b.host?LS.hostRoom:LS.viewRoom,far=opp&&opp.room,mine=co?null:partner(room,me.uid,me.partner,far,he.partner,he.uid),theirs=co?null:partner(far,he.uid,he.partner,room,me.partner,me.uid),on=!!(mine||theirs);
-    if(on){el.setAttribute("data-quad","1");el.style.setProperty("--ph",Math.round(Math.min(el.clientWidth*1.12,el.clientHeight-parseInt(el.style.getPropertyValue("--pt"),10)-190))+"px");}
+    var room=b.host?LS.hostRoom:LS.viewRoom,far=opp&&opp.room,both=co?[[],[]]:lineups(room,far,me,he),rows=Math.max(both[0].length,both[1].length),on=rows>0;
+    if(on){el.setAttribute("data-quad","1");el.style.setProperty("--ph",Math.round(Math.min(el.clientWidth*(rows>1?1.25:1.12),el.clientHeight-parseInt(el.style.getPropertyValue("--pt"),10)-190))+"px");}
     else el.removeAttribute("data-quad");
-    [mine,theirs].forEach(function(g,i){
-      var sd=i?he:me,theirPts=on&&g?Number((sd.people||{})[g.id])||0:0,nm=on&&g?label(g)+(!i&&b.host?" ⇄":""):"";
-      plate(ui.querySelector(".bt-p.p"+(i+2)+" span"),nm,g&&pic[g.id]);
-      ui.querySelector(".bt-p.p"+(i+2)+" s").textContent=on&&g&&!co?fmt(theirPts):"";
-      ui.querySelector(".bt-p.p"+i+" s").textContent=on&&!co?fmt(Math.max(0,sd.score-theirPts)):"";
-      var box=ui.querySelector(".bt-co"+(i?".b":".a"));
-      if(!on){unhook(box.querySelector("video"));if(box.__k){box.textContent="";box.__k="";}return;}
-      var key=g?g.id:"empty";
-      if(box.__k!==key){
-        unhook(box.querySelector("video"));box.textContent="";box.__k=key;
-        if(g){var v=document.createElement("video");v.autoplay=true;v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");box.appendChild(v);box.appendChild(document.createElement("em"));}
-        else{var p=document.createElement("p");p.textContent=!i&&b.host?"＋ Add partner":"Waiting for partner";box.appendChild(p);}
-      }
-      if(g){var vid=box.querySelector("video");if(vid.__t!==g.track){unhook(vid);g.track.attach(vid);vid.__t=g.track;var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}
-        var em=box.querySelector("em"),t=label(g)+(!i&&b.host?" · change":"");if(em.textContent!==t)em.textContent=t;}
+    if(rows>1)el.setAttribute("data-six","1");else el.removeAttribute("data-six");
+    [0,1].forEach(function(i){
+      var sd=i?he:me,list=both[i],others=0;
+      [0,1].forEach(function(k){
+        var g=list[k]||null,n=2+k*2+i,pts=g?Number((sd.people||{})[g.id])||0:0;others+=pts;
+        plate(ui.querySelector(".bt-p.p"+n+" span"),g?label(g)+(!i&&b.host?" ⇄":""):"",g&&pic[g.id]);
+        ui.querySelector(".bt-p.p"+n+" s").textContent=g&&!co?fmt(pts):"";
+        var box=ui.querySelector(".bt-co"+(i?".b":".a")+(k?"2":""));
+        if(!(k<rows)){unhook(box.querySelector("video"));if(box.__k){box.textContent="";box.__k="";}return;}
+        var key=g?g.id:"empty";
+        if(box.__k!==key){
+          unhook(box.querySelector("video"));box.textContent="";box.__k=key;
+          if(g){var v=document.createElement("video");v.autoplay=true;v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");box.appendChild(v);}
+          else{var p=document.createElement("p");p.textContent=!i&&b.host?"＋ Add partner":"Waiting for partner";box.appendChild(p);}
+        }
+        if(g){var vid=box.querySelector("video");if(vid.__t!==g.track){unhook(vid);g.track.attach(vid);vid.__t=g.track;var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}}
+      });
+      ui.querySelector(".bt-p.p"+i+" s").textContent=on&&!co?fmt(Math.max(0,sd.score-others)):"";
     });
-    var add=ui.querySelector(".bt-add");if(add)add.style.display=running&&!co&&!mine&&!on?"":"none";
+    var add=ui.querySelector(".bt-add");
+    if(add){var mine=both[0].length,show=running&&!co&&b.host&&(rows===0||(rows===1&&mine===1));add.style.display=show?"":"none";var t=mine?"＋ Add 2nd partner":"＋ Add partner";if(add.textContent!==t)add.textContent=t;add.style.marginTop=mine?"30px":"";}
   }
   function clear(){
     if(ui){[].forEach.call(ui.querySelectorAll(".bt-co video"),unhook);ui.remove();ui=null;}
-    [].forEach.call(document.querySelectorAll("[data-battle]"),function(e){e.removeAttribute("data-battle");e.removeAttribute("data-quad");});
+    [].forEach.call(document.querySelectorAll("[data-battle]"),function(e){e.removeAttribute("data-battle");e.removeAttribute("data-quad");e.removeAttribute("data-six");});
     leaveOpp();
   }
   function draw(){
@@ -22961,7 +22992,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     if(!ui||ui.parentNode!==el){
       if(ui)ui.remove();
       ui=document.createElement("div");ui.className="bt-ui";
-      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div><div class="bt-win a"></div><div class="bt-win b"></div><div class="bt-co a"></div><div class="bt-co b"></div><div class="bt-top a"></div><div class="bt-top b"></div><div class="bt-x2 a"></div><div class="bt-x2 b"></div><div class="bt-mx a"></div><div class="bt-mx b"></div><div class="bt-task"></div>'+(b.host?'<button type="button" class="bt-add">＋ Add partner</button><button type="button" class="bt-end">End battle</button>':'<button type="button" class="bt-glove">'+GLOVE+'<span></span></button>');
+      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div><div class="bt-win a"></div><div class="bt-win b"></div><div class="bt-co a"></div><div class="bt-co b"></div><div class="bt-co a2"></div><div class="bt-co b2"></div><div class="bt-top a"></div><div class="bt-top b"></div><div class="bt-x2 a"></div><div class="bt-x2 b"></div><div class="bt-mx a"></div><div class="bt-mx b"></div><div class="bt-task"></div>'+(b.host?'<button type="button" class="bt-add">＋ Add partner</button><button type="button" class="bt-end">End battle</button>':'<button type="button" class="bt-glove">'+GLOVE+'<span></span></button>');
       el.appendChild(ui);
       var task=ui.querySelector(".bt-task");
       task.onclick=function(e){e.stopPropagation();var gb=document.getElementById("giftBtn");if(!b.host&&gb)gb.click();};
@@ -22979,14 +23010,14 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
         else{glove.used=true;mine=Date.now()+30000;boostEnd[0]=mine;say("Glove on! Your gifts count 5 times for 30 seconds.");}
         draw();
       };
-      var add=ui.querySelector(".bt-add");if(add)add.onclick=choose;
-      if(b.host)ui.querySelector(".bt-co.a").onclick=choose;
+      var add=ui.querySelector(".bt-add");if(add)add.onclick=function(e){var s=board&&board.sides;choose(e,s?lineups(LS.hostRoom,opp&&opp.room,s[0],s[1])[0].length:0);};
+      if(b.host){ui.querySelector(".bt-co.a").onclick=function(e){choose(e,0);};ui.querySelector(".bt-co.a2").onclick=function(e){choose(e,1);};}
       var end=ui.querySelector(".bt-end");
       if(end)end.onclick=async function(e){e.stopPropagation();end.disabled=true;var r=await LS.sb.rpc("battle_end",{p_stream:sid});if(r.error){say("Could not end it. Try again.");end.disabled=false;}else tick();};
     }
     var me=board.sides[0],he=board.sides[1],co=board.kind==="cohost";
     ui.classList.toggle("co",co);
-    if(!ui.querySelector(".bt-p"))[0,1,2,3].forEach(function(n){var d=document.createElement("div");d.className="bt-p p"+n;d.innerHTML="<s></s><span></span>";ui.appendChild(d);});
+    if(!ui.querySelector(".bt-p"))[0,1,2,3,4,5].forEach(function(n){var d=document.createElement("div");d.className="bt-p p"+n;d.innerHTML="<s></s><span></span>";ui.appendChild(d);});
     [me,he].forEach(function(sd,i){plate(ui.querySelector(".bt-p.p"+i+" span"),sd.name||"Streamer",sd.avatar);});
     var bar=ui.querySelectorAll(".bt-bar i");
     bar[0].textContent=fmt(me.score);bar[1].textContent=fmt(he.score);
@@ -22997,8 +23028,8 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     var ra=ui.querySelector(".bt-res.a"),rb=ui.querySelector(".bt-res.b");
     ra.textContent=running?"":me.score>he.score?"🏆 WIN":me.score<he.score?"LOSE":"DRAW";
     rb.textContent=running?"":he.score>me.score?"🏆 WIN":he.score<me.score?"LOSE":"DRAW";
-    if(!ui.querySelector(".bt-res2"))["a","b"].forEach(function(c){var r=document.createElement("div");r.className="bt-res bt-res2 "+c;ui.appendChild(r);var f=document.createElement("div");f.className="bt-feed "+c;ui.appendChild(f);});
-    ui.querySelector(".bt-res2.a").textContent=ra.textContent;ui.querySelector(".bt-res2.b").textContent=rb.textContent;
+    if(!ui.querySelector(".bt-res2"))["a","b"].forEach(function(c){var r=document.createElement("div");r.className="bt-res bt-res2 "+c;ui.appendChild(r);var f=document.createElement("div");f.className="bt-feed "+c;ui.appendChild(f);var r3=document.createElement("div");r3.className="bt-res bt-res3 "+c;ui.appendChild(r3);});
+    ui.querySelector(".bt-res3.a").textContent=ra.textContent;ui.querySelector(".bt-res3.b").textContent=rb.textContent;ui.querySelector(".bt-res2.a").textContent=ra.textContent;ui.querySelector(".bt-res2.b").textContent=rb.textContent;
     [me,he].forEach(function(sd,i){
       var f=ui.querySelector(".bt-feed"+(i?".b":".a")),g=running&&sd.feed,ft=g?"\ud83c\udf81 "+g.name+" \u00b7 "+g.gift+(g.qty>1?" \u00d7"+g.qty:""):"";
       if(f.__k!==ft){f.__k=ft;f.textContent="";if(ft){var chip=document.createElement("span");chip.textContent=ft;f.appendChild(chip);}}
