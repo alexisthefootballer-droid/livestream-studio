@@ -20458,6 +20458,7 @@ function blackStream(wantAudio){
  if(wantAudio){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();var d=ctx.createMediaStreamDestination();d.stream.getAudioTracks().forEach(function(t){out.addTrack(t)})}catch(e){}}
  return out}
 md.getUserMedia=async function(c){
+ if(c&&c.video&&window.LSvoice)window.LSvoice.on=(mode==="voice");
  if(window.LSdesk&&window.LSdesk.on&&c&&c.video)return window.LSdesk.stream(c.audio,orig);
  if((mode==="studio"||(mode==="game"&&window.LSgame&&window.LSgame.pick==="other"))&&c&&c.video)return blackStream(!!c.audio);
  if(mode==="game"&&c&&c.video&&window.LSgame)return window.LSgame.stream(c.audio,orig);
@@ -22590,7 +22591,7 @@ html.voice-setup #gsTools [data-k="flip"],html.voice-setup #gsTools [data-k="fx"
 <script id="tt-voice1js">
 /* Voice chat: a LIVE with microphones only. The picture is a circle for the host and up to 8 guests. */
 (function(){
-var W=360,H=720,people=[],imgs={},names={},host=false,seen={},last=0,busy=false;
+var W=360,H=720,people=[],imgs={},names={},seen={},last=0,busy=false;
 function L(){return window.LS}
 function img(u){if(!u)return null;var i=imgs[u];if(!i){i=imgs[u]=new Image();i.crossOrigin="anonymous";i.src=u}return i.complete&&i.naturalWidth?i:null}
 async function profiles(ids){var need=ids.filter(function(id){return id&&!names[id]});if(!need.length)return;
@@ -22624,10 +22625,9 @@ window.LSvoice={on:false,people:function(){return people},stream:async function(
 /* when the host goes live in Voice chat: 8 microphone-only seats */
 function wrap(){var l=L();if(!l||!l.startBroadcast||l.__voiceWrap)return;l.__voiceWrap=1;var prev=l.startBroadcast;
   l.startBroadcast=async function(o){
-    var t=o&&o.stream&&o.stream.getVideoTracks()[0],voice=!!(document.querySelector('#srcBox [data-src="voice"].on'));
+    var t=o&&o.stream&&o.stream.getVideoTracks()[0],voice=!!window.LSvoice.on;
     if(voice)o.fx=Object.assign({},o.fx,{voice:1});
     var bc=await prev.apply(this,arguments);
-    host=voice;
     if(voice){var id=l.hostStreamId;
       var apply=async function(){try{await l.sb.rpc("host_seat_settings",{p_stream:id,p_layout:"panel",p_allow:"everyone",p_auto:"off",p_cam:false,p_min:2000});await l.sb.rpc("host_set_seats",{p_stream:id,p_count:8})}catch(e){}};
       await apply();setTimeout(apply,2500);setTimeout(refresh,500)}
@@ -22636,8 +22636,8 @@ function wrap(){var l=L();if(!l||!l.startBroadcast||l.__voiceWrap)return;l.__voi
 setInterval(async function(){
   wrap();
   var l=L(),on=false;
-  if(document.querySelector(".preview.pin"))on=host;
-  else{if(!(l&&l.hostStreamId))host=false;var m=location.hash.match(/#\/live\/([0-9a-f-]{36})/i),c=l&&l.curLive;
+  if(document.querySelector(".preview.pin")||(l&&l.hostStreamId))on=!!window.LSvoice.on;
+  else{var m=location.hash.match(/#\/live\/([0-9a-f-]{36})/i),c=l&&l.curLive;
     if(m&&c&&c.streamId&&l.sb){var k=c.streamId;
       if(seen[k]===undefined){seen[k]=false;try{var r=await l.sb.from("streams").select("effect").eq("id",k).maybeSingle();seen[k]=!!JSON.parse((r.data&&r.data.effect)||"{}").voice}catch(e){delete seen[k]}}
       on=!!seen[k]}}
