@@ -12839,6 +12839,7 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   function askJoin(jb){
     var rm=document.querySelector(".room");if(!rm||rm.querySelector(".gr-ov"))return;
     var a=jb.dataset.a;
+    if(a==="leave"&&window.LS&&LS.guestPanel){LS.guestPanel(jb);return;}
     var ov=document.createElement("div");ov.className="gr-ov";
     ov.style.cssText="position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end";
     if(a==="request"){
@@ -19690,6 +19691,77 @@ async function poll(){
   busy=false;
 }
 setInterval(poll,4000);
+})();
+</script>
+<style id="tt-gp1">
+#gpOv,#gpAsk{position:fixed;inset:0;z-index:2147482500;display:flex;justify-content:center;font-family:system-ui,sans-serif}
+#gpOv{align-items:flex-end}
+#gpAsk{align-items:center;background:rgba(0,0,0,.6);padding:24px}
+#gpOv .sh{width:100%;max-width:520px;box-sizing:border-box;background:#1a1b22;color:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.5)}
+#gpOv .me{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;margin-bottom:16px}
+#gpOv .me span{width:46px;height:46px;border-radius:50%;overflow:hidden;background:#3a3a4a;display:grid;place-items:center;flex:none}
+#gpOv .me img{width:100%;height:100%;object-fit:cover}
+#gpOv .tl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+#gpOv .tl button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;border-radius:16px;background:#2b2c36;color:#fff;padding:18px 4px 12px;font:600 13px system-ui,sans-serif}
+#gpOv .tl i{font-style:normal;font-size:28px;line-height:1}
+#gpOv .tl button.off{background:#fff;color:#111}
+#gpOv .dc{display:block;width:100%;margin-top:10px;border:0;background:none;color:#fff;font:700 16px system-ui,sans-serif;padding:16px}
+#gpAsk .bx{width:100%;max-width:340px;background:#fff;color:#111;border-radius:16px;overflow:hidden;text-align:center}
+#gpAsk h3{margin:0;padding:24px 18px 8px;font-size:19px;overflow-wrap:anywhere}
+#gpAsk p{margin:0;padding:0 22px 22px;color:#555;font-size:14px}
+#gpAsk .bt{display:flex;border-top:1px solid #e5e5ea}
+#gpAsk button{flex:1;border:0;background:none;padding:16px;font:600 16px system-ui,sans-serif;color:#555}
+#gpAsk button+button{border-left:1px solid #e5e5ea;color:#111;font-weight:800}
+.room .join-btn[data-a="leave"]{z-index:35 !important}
+</style>
+<script id="tt-gp1js">
+/* Guest on stage: panel with microphone, camera and Disconnect, then an "are you sure" box */
+(function(){
+var LS=window.LS;if(!LS)return;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function shut(){["gpOv","gpAsk"].forEach(function(id){var o=document.getElementById(id);if(o)o.remove()})}
+window.addEventListener("hashchange",shut);
+function ask(jb,host){
+  var a=el("div");a.id="gpAsk";var bx=el("div","bx");
+  bx.appendChild(el("h3",null,"Disconnect from "+host+"?"));
+  bx.appendChild(el("p",null,"You will still be a viewer and can ask to join again later."));
+  var bt=el("div","bt"),no=el("button",null,"Go back"),yes=el("button",null,"Disconnect");no.type=yes.type="button";
+  no.onclick=function(){a.remove()};
+  yes.onclick=function(){shut();if(jb.isConnected&&jb.dataset.a==="leave"){jb.__ok=1;jb.click()}};
+  bt.appendChild(no);bt.appendChild(yes);bx.appendChild(bt);a.appendChild(bx);
+  a.onclick=function(e){if(e.target===a)a.remove()};
+  document.body.appendChild(a);
+}
+LS.guestPanel=function(jb){
+  shut();
+  var room=jb.closest(".room")||document.querySelector(".room");
+  var host=((room&&room.querySelector(".host b"))||{}).textContent||"the host";
+  var me=LS.myProfile||{},name=me.display_name||me.username||"You";
+  var ov=el("div");ov.id="gpOv";var sh=el("div","sh"),top=el("div","me"),av=el("span");
+  if(me.avatar_url){var im=el("img");im.src=me.avatar_url;im.alt="";av.appendChild(im)}else av.textContent=name.charAt(0).toUpperCase();
+  top.appendChild(av);top.appendChild(el("div",null,name));sh.appendChild(top);
+  var tl=el("div","tl");
+  [["gMicBtn","\uD83C\uDF99\uFE0F","Microphone"],["gCamBtn","\uD83D\uDCF7","Camera"]].forEach(function(t){
+    var real=document.getElementById(t[0]);if(!real)return;
+    var b=el("button"),l=el("span");b.type="button";b.appendChild(el("i",null,t[1]));b.appendChild(l);
+    function draw(){var off=real.classList.contains("off");b.className=off?"off":"";l.textContent=t[2]+(off?" off":" on")}
+    b.onclick=function(){real.click();draw()};draw();tl.appendChild(b);
+  });
+  sh.appendChild(tl);
+  var dc=el("button","dc","Disconnect");dc.type="button";dc.onclick=function(){ask(jb,host)};sh.appendChild(dc);
+  ov.appendChild(sh);ov.onclick=function(e){if(e.target===ov)shut()};
+  document.body.appendChild(ov);
+};
+setInterval(function(){
+  if(!document.getElementById("gpOv")&&!document.getElementById("gpAsk"))return;
+  var jb=document.querySelector(".room .join-btn");if(!jb||jb.dataset.a!=="leave")shut();
+},600);
+/* one tap on "Leave seat" (or the guest seats button) opens the panel */
+document.addEventListener("click",function(e){
+  var jb=e.target.closest&&e.target.closest(".room .join-btn");
+  if(!jb||jb.dataset.a!=="leave"||jb.__ok)return;
+  e.preventDefault();e.stopImmediatePropagation();LS.guestPanel(jb);
+},true);
 })();
 </script>
 <style id="tt-draw1">
