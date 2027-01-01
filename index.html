@@ -5044,7 +5044,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
   /* ---- data ---- */
   async function listVideos(uid) {
     if (!sb) return [];
-    const { data } = await sb.from("videos").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(60);
+    const { data } = await sb.from("videos").select("*").eq("user_id", uid).order("pinned_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(60);
     return data || [];
   }
   async function totalLikes(uid) {
@@ -5072,6 +5072,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       <div class="vp-info"><small>👁 ${fmtN(v.views)} views</small><p>${esc(v.caption || "")}</p>${LS.postBadge?LS.postBadge(v):""}</div>`;
     document.body.appendChild(box);
     const close = () => { const vd = $("video", box); if (vd) vd.pause(); box.remove(); };
+    LS.__pv = { v: v, mine: !!mine };
     $(".vp-close", box).addEventListener("click", close);
     if (sb) sb.rpc("add_view", { p_video: v.id }).then(() => {}, () => {});
     const likeBtn = $(".vp-like", box), lc = $(".vp-lc", box);
@@ -5140,8 +5141,10 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
   }
 
   /* ---- grid ---- */
+  LS.vsPlayer = function (v, mine, onChange) { return openPlayer(v, mine, onChange); };
   LS.mountVideoGrid = function (box, uid, mine, onCount) {
     let dead = false;
+    LS.__grid = { box: box, load: function () { return load(); } };
     async function load() {
       box.innerHTML = `<div class="pf-empty">Loading…</div>`;
       const vids = await listVideos(uid);
@@ -5151,7 +5154,8 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         box.innerHTML = `<div class="pf-empty">${mine ? `No videos yet.<br><a class="pf-btn" href="#/upload-video" style="margin-top:14px">⬆️ Upload your first video</a>` : "No videos yet."}</div>`;
         return;
       }
-      box.innerHTML = `<div class="vgrid">${vids.map((v, i) => `<button class="vcell" data-i="${i}" type="button">${v.thumb_path ? `<img loading="lazy" src="${esc(url(v.thumb_path))}" alt="">` : `<video muted preload="metadata" src="${esc(url(v.video_path))}#t=0.5"></video>`}<span>▶ ${fmtN(v.views)}</span></button>`).join("")}</div>`;
+      box.innerHTML = `<div class="vgrid">${vids.map((v, i) => `<button class="vcell" data-i="${i}" type="button">${v.thumb_path ? `<img loading="lazy" src="${esc(url(v.thumb_path))}" alt="">` : `<video muted preload="metadata" src="${esc(url(v.video_path))}#t=0.5"></video>`}<span>${v.pinned_at ? "📌 " : ""}${v.only_me ? "🔒 " : ""}▶ ${fmtN(v.views)}</span></button>`).join("")}</div>`;
+      if (LS.plBar) LS.plBar(box, uid, mine);
       $$(".vcell", box).forEach((b) => b.addEventListener("click", () => openPlayer(vids[+b.dataset.i], mine, (gone) => { if (gone) load(); else if (onCount) onCount(vids); })));
       if (mine && LS.fixThumbs) LS.fixThumbs(vids, (v, tp) => {
         const i = vids.indexOf(v), cell = box.querySelector(`.vcell[data-i="${i}"]`);
@@ -9961,7 +9965,161 @@ dragon:`<defs><linearGradient id="a12" x1="0" y1="0" x2="1" y2="1"><stop offset=
   };
 })();
 </script>
-  <script>
+  <style id="tt-vshare">
+.vs-ov{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;font-family:system-ui,sans-serif;color:#fff}
+.vs-sh{width:100%;max-height:82vh;overflow-y:auto;background:#17171d;border-radius:20px 20px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}
+.vs-hd{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700;margin-bottom:8px}
+.vs-sh button{font-family:inherit;cursor:pointer}
+.vs-x{border:0;background:none;color:#fff;font-size:22px;padding:4px 8px}
+.vs-r{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#26262f;color:#fff;border-radius:14px;padding:14px;margin-top:8px;font-size:15px;text-align:left}
+.vs-r.on{outline:2px solid #fe2c55}
+.vs-h{margin:14px 0 0;font-size:13px;opacity:.65}
+.vs-in{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#26262f;color:#fff;font-size:16px;padding:12px;margin-top:10px}
+.vs-go{width:100%;border:0;border-radius:99px;background:#fe2c55;color:#fff;font-weight:700;font-size:15px;padding:13px;margin-top:10px}
+.vs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.vs-stats div{background:#26262f;border-radius:14px;padding:12px 4px}
+.vs-stats b{display:block;font-size:20px}.vs-stats small{opacity:.65}
+.vs-msg{min-height:18px;font-size:13px;color:#ff9aa8;margin-top:8px}
+.vs-pls{display:flex;gap:8px;overflow-x:auto;padding:8px 6px}
+.vs-pls button{flex:none;border:1px solid rgba(128,128,128,.4);border-radius:99px;background:transparent;color:inherit;padding:8px 14px;font-size:13px;font-weight:700}
+</style>
+<script id="tt-vsharejs">
+(function(){
+var LS=window.LS,sb=LS&&LS.sb;if(!sb||!LS.shareSheet)return;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(t){var d=document.createElement("div");d.className="sp-toast";d.style.zIndex=400;d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
+function pub(p){return sb.storage.from("videos").getPublicUrl(p).data.publicUrl}
+function sheet(title,html){
+  var o=document.createElement("div");o.className="vs-ov";
+  o.innerHTML='<div class="vs-sh"><div class="vs-hd"><span>'+esc(title)+'</span><button type="button" class="vs-x" aria-label="Close">\u2715</button></div>'+html+'</div>';
+  document.body.appendChild(o);
+  o.addEventListener("click",function(e){if(e.target===o||e.target.closest(".vs-x"))o.remove()});
+  return o;
+}
+function playing(v){var all=[].slice.call(document.querySelectorAll(".vplayer video")).concat([].slice.call(document.querySelectorAll(".fy-item video")));return all.filter(function(x){return (x.currentSrc||x.src||"").indexOf(v.video_path)>=0&&!x.closest(".vgrid")})[0]||null}
+function feedItem(v){var m=[].slice.call(document.querySelectorAll(".fy-item video[src],.fy-item img.fy-photo[src]")).filter(function(x){return x.getAttribute("src").indexOf(v.video_path)>=0})[0];return m?m.closest(".fy-item"):null}
+function boostBtn(v){var p=document.querySelector(".vplayer");if(p){var m=p.querySelector("video[src],img.vp-photo[src]");if(m&&m.getAttribute("src").indexOf(v.video_path)>=0)return p.querySelector(".vp-boost");return null}var it=feedItem(v);return it?it.querySelector(".fy-bs"):null}
+function refreshGrid(){var g=LS.__grid;if(g&&g.box.isConnected)g.load()}
+async function fresh(v){try{var r=await sb.from("videos").select("*").eq("id",v.id).maybeSingle();if(r.data){Object.assign(v,r.data)}}catch(e){}return v}
+async function analytics(v){
+  var o=sheet("Analytics",'<div class="vs-stats"></div><p class="vs-h"></p>');await fresh(v);
+  o.querySelector(".vs-stats").innerHTML=[["Views",v.views],["Likes",v.likes_count],["Comments",v.comments_count],["Saves",v.saves_count],["Shares",v.shares_count]].map(function(a){return '<div><b>'+(+a[1]||0)+'</b><small>'+a[0]+'</small></div>'}).join("");
+  if(v.created_at)o.querySelector(".vs-h").textContent="Posted "+new Date(v.created_at).toLocaleDateString();
+}
+async function privacy(v){
+  await fresh(v);
+  var o=sheet("Privacy settings",'<div></div>'),b=o.querySelector(".vs-sh>div:last-child");
+  function r(k,val,label,on){return '<button type="button" class="vs-r'+(on?" on":"")+'" data-k="'+k+'" data-v="'+val+'">'+label+(on?"<span>\u2713</span>":"")+'</button>'}
+  function draw(){
+    var w=v.comments_who||"";
+    b.innerHTML='<p class="vs-h">Who can watch this post</p>'+r("only","0","Everyone who can see my videos",!v.only_me)+r("only","1","Only me",!!v.only_me)+
+      '<p class="vs-h">Who can comment</p>'+r("com","","My account setting",!w)+r("com","everyone","Everyone",w==="everyone")+r("com","friends","Friends",w==="friends")+r("com","none","Nobody",w==="none")+
+      '<p class="vs-h">Others can reuse this video</p>'+r("re","1","Yes",v.allow_reuse!==false)+r("re","0","No",v.allow_reuse===false)+'<div class="vs-msg"></div>';
+  }
+  b.addEventListener("click",async function(e){
+    var t=e.target.closest("[data-k]");if(!t)return;var k=t.dataset.k,x=t.dataset.v,q;
+    if(k==="com")q=await sb.rpc("set_video_comments_who",{p_video:v.id,p_who:x||null});
+    else q=await sb.rpc("set_video_privacy",{p_video:v.id,p_only_me:k==="only"?x==="1":null,p_allow_reuse:k==="re"?x==="1":null});
+    if(q.error){b.querySelector(".vs-msg").textContent="Could not save. Try again.";return}
+    if(k==="com")v.comments_who=x||null;else if(k==="re")v.allow_reuse=x==="1";else{v.only_me=x==="1";if(v.only_me)v.pinned_at=null;refreshGrid()}
+    draw();toast("Saved");
+  });
+  draw();
+}
+async function pin(v){
+  var on=!v.pinned_at,q=await sb.rpc("pin_video",{p_video:v.id,p_on:on});
+  if(q.error){toast(/pin_limit/.test(q.error.message||"")?"You can pin 3 videos. Unpin one first.":"Could not do that. Try again.");return}
+  v.pinned_at=on?new Date().toISOString():null;toast(on?"Pinned to your profile":"Unpinned");refreshGrid();
+}
+async function playlistAdd(v){
+  var o=sheet("Add to playlist",'<div data-l><p class="vs-h">Loading\u2026</p></div><input class="vs-in" maxlength="40" placeholder="New playlist name"><button type="button" class="vs-go">Create and add</button><div class="vs-msg"></div>');
+  var L=o.querySelector("[data-l]"),msg=o.querySelector(".vs-msg"),pls=[],inn={};
+  function draw(){L.innerHTML=pls.length?pls.map(function(p){return '<button type="button" class="vs-r'+(inn[p.id]?" on":"")+'" data-p="'+p.id+'">'+esc(p.name)+'<span>'+(inn[p.id]?"\u2713 Added":"+ Add")+'</span></button>'}).join(""):'<p class="vs-h">You have no playlist yet. Make one below.</p>'}
+  async function load(){
+    var a=await sb.from("playlists").select("id,name").eq("user_id",LS.user.id).order("created_at",{ascending:true});
+    if(a.error){L.innerHTML='<p class="vs-h">Could not load.</p>';return}pls=a.data||[];
+    var m=await sb.from("playlist_videos").select("playlist_id").eq("video_id",v.id);inn={};(m.data||[]).forEach(function(x){inn[x.playlist_id]=1});draw();
+  }
+  async function add(id){var q=await sb.from("playlist_videos").insert({playlist_id:id,video_id:v.id});if(q.error){msg.textContent="Could not add it.";return}inn[id]=1;draw();refreshGrid();toast("Added to playlist")}
+  L.addEventListener("click",async function(e){var t=e.target.closest("[data-p]");if(!t)return;var id=t.dataset.p;msg.textContent="";
+    if(!inn[id])return add(id);
+    var q=await sb.from("playlist_videos").delete().eq("playlist_id",id).eq("video_id",v.id);if(q.error){msg.textContent="Could not remove it.";return}delete inn[id];draw();toast("Removed from playlist")});
+  o.querySelector(".vs-go").addEventListener("click",async function(){
+    var i=o.querySelector(".vs-in"),n=i.value.trim();if(!n){msg.textContent="Type a name first.";return}
+    this.disabled=true;var q=await sb.from("playlists").insert({name:n}).select("id,name").single();this.disabled=false;
+    if(q.error){msg.textContent="Could not create it.";return}i.value="";pls.push(q.data);add(q.data.id)});
+  load();
+}
+function speed(v){
+  var el=playing(v);if(!el){toast("Play the video first");return}
+  var o=sheet("Playback speed",[0.5,1,1.5,2].map(function(x){return '<button type="button" class="vs-r'+(el.playbackRate===x?" on":"")+'" data-x="'+x+'">'+x+'\u00d7</button>'}).join(""));
+  o.addEventListener("click",function(e){var t=e.target.closest("[data-x]");if(!t)return;el.playbackRate=+t.dataset.x;o.remove();toast("Speed "+t.dataset.x+"\u00d7")});
+}
+async function remove(v){
+  if(!confirm("Delete this video? This cannot be undone."))return;
+  var q=await sb.from("videos").delete().eq("id",v.id);if(q.error){toast("Could not delete. Try again.");return}
+  sb.storage.from("videos").remove([v.video_path].concat(v.thumb_path?[v.thumb_path]:[])).catch(function(){});
+  var p=document.querySelector(".vplayer .vp-close");if(p)p.click();var it=feedItem(v);if(it)it.remove();refreshGrid();toast("Video deleted");
+}
+var TOOLS={an:["\uD83D\uDCC8","Analytics",analytics],up:["\uD83D\uDD25","Increase views",function(v,b){b&&b.click()}],pin:["\uD83D\uDCCC","Pin",pin],pl:["\uD83D\uDDC2\uFE0F","Add to playlist",playlistAdd],
+  sp:["\u23F1\uFE0F","Speed",speed],pv:["\uD83D\uDD12","Privacy",privacy],ca:["\uD83D\uDCFA","Cast",function(v){var el=playing(v);if(el)el.remote.prompt().catch(function(){toast("No TV or cast device found")})}],del:["\uD83D\uDDD1\uFE0F","Delete",remove]};
+var orig=LS.shareSheet;
+LS.shareSheet=function(o){
+  var r=orig.apply(this,arguments);
+  var v=o&&o.video,all=document.querySelectorAll(".sh-ov"),ov=all[all.length-1];
+  if(!v||!v.id||!ov)return r;
+  var row=ov.querySelector(".sh-row.last");if(!row||row.dataset.vs)return r;row.dataset.vs="1";
+  var mine=!!(LS.user&&v.user_id===LS.user.id),el=playing(v),bb=mine?boostBtn(v):null;
+  var keys=[];
+  if(mine){keys.push("an");if(bb)keys.push("up");keys.push("pin","pl","pv")}
+  if(v.kind!=="photo"&&el){keys.push("sp");if(el.remote&&typeof el.remote.prompt==="function"&&!el.disableRemotePlayback)keys.push("ca")}
+  if(mine)keys.push("del");
+  keys.forEach(function(k){
+    var t=TOOLS[k],b=document.createElement("button");b.type="button";b.className="sh-it";b.setAttribute("data-vs",k);
+    b.innerHTML='<span class="c" style="background:#3a3a46">'+t[0]+'</span>'+(k==="pin"&&v.pinned_at?"Unpin":t[1]);
+    b.addEventListener("click",function(e){e.stopPropagation();ov.remove();t[2](v,bb)});
+    row.appendChild(b);
+  });
+  return r;
+};
+/* Share button on the full-screen player (profile) */
+new MutationObserver(function(){
+  var p=document.querySelector(".vplayer:not([data-vsh])");if(!p)return;p.setAttribute("data-vsh","1");
+  setTimeout(function(){
+    var cur=LS.__pv,side=p.querySelector(".vp-side"),m=p.querySelector("video[src],img.vp-photo[src]");
+    if(!side||!m||!cur||!cur.v||m.getAttribute("src").indexOf(cur.v.video_path)<0||side.querySelector(".vp-share"))return;
+    var b=document.createElement("button");b.type="button";b.className="vp-like vp-share";b.setAttribute("aria-label","Share");b.textContent="\u21AA\uFE0F";
+    b.addEventListener("click",async function(e){e.preventDefault();e.stopPropagation();
+      var v=cur.v,un="";try{var q=await sb.from("profiles").select("username").eq("id",v.user_id).maybeSingle();if(q.data)un=q.data.username}catch(x){}
+      LS.shareSheet({url:location.origin+"/#/u/"+un,text:(v.caption||"Watch this video")+" \u2014 @"+(un||"user"),vid:v.id,uid:v.user_id,uname:un,video:v})});
+    side.appendChild(b);
+  },80);
+}).observe(document.body,{childList:true});
+/* Playlists on a profile */
+LS.plBar=async function(box,uid){
+  try{
+    var a=await sb.from("playlists").select("id,name").eq("user_id",uid).order("created_at",{ascending:true});
+    var pls=a.data||[];if(!pls.length||!box.isConnected||box.querySelector(".vs-pls")||!box.querySelector(".vgrid"))return;
+    var bar=document.createElement("div");bar.className="vs-pls";
+    bar.innerHTML=pls.map(function(p){return '<button type="button" data-p="'+p.id+'">\uD83D\uDDC2\uFE0F '+esc(p.name)+'</button>'}).join("");
+    box.insertBefore(bar,box.firstChild);
+    bar.addEventListener("click",function(e){var t=e.target.closest("[data-p]");if(t)openList(pls.filter(function(p){return p.id===t.dataset.p})[0],uid)});
+  }catch(e){}
+};
+async function openList(pl,uid){
+  var mine=!!(LS.user&&LS.user.id===uid);
+  var o=sheet(pl.name,'<div data-l><p class="vs-h">Loading\u2026</p></div>'+(mine?'<button type="button" class="vs-go" data-rm>Delete playlist</button>':''));
+  var L=o.querySelector("[data-l]");
+  if(mine)o.querySelector("[data-rm]").addEventListener("click",async function(){if(!confirm("Delete this playlist? Your videos stay."))return;var q=await sb.from("playlists").delete().eq("id",pl.id);if(q.error){toast("Could not delete it");return}o.remove();refreshGrid()});
+  var m=await sb.from("playlist_videos").select("video_id,added_at").eq("playlist_id",pl.id).order("added_at",{ascending:true});
+  var ids=(m.data||[]).map(function(x){return x.video_id}),vids=[];
+  if(ids.length){var r=await sb.from("videos").select("*").in("id",ids);var by={};(r.data||[]).forEach(function(v){by[v.id]=v});vids=ids.map(function(i){return by[i]}).filter(Boolean)}
+  L.innerHTML=vids.length?'<div class="vgrid">'+vids.map(function(v,i){return '<button type="button" class="vcell" data-i="'+i+'">'+(v.thumb_path?'<img loading="lazy" src="'+esc(pub(v.thumb_path))+'" alt="">':'<video muted preload="metadata" src="'+esc(pub(v.video_path))+'#t=0.5"></video>')+'<span>\u25B6 '+(+v.views||0)+'</span></button>'}).join("")+'</div>':'<p class="vs-h">No videos in this playlist.</p>';
+  L.addEventListener("click",function(e){var t=e.target.closest(".vcell");if(!t||!LS.vsPlayer)return;o.remove();LS.vsPlayer(vids[+t.dataset.i],mine,function(){refreshGrid()})});
+}
+})();
+</script>
+<script>
 /* LIVE recordings: save my live to my account, then replay, download or post it. */
 (function () {
   "use strict";
