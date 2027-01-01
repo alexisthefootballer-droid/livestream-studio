@@ -22721,13 +22721,23 @@ html.gl-live .preview.pin{-webkit-user-select:none;user-select:none;-webkit-tap-
 })();
 </script>
 <style id="tt-battle">
+.bt-co{display:none;position:absolute;width:50%;top:calc(var(--pt) + var(--ph) / 2);height:calc(var(--ph) / 2);background:#15161d;overflow:hidden;box-sizing:border-box;border-top:2px solid #fff}
+.bt-co.a{left:0}.bt-co.b{right:0;border-left:2px solid #fff}
+[data-quad] .bt-co{display:block}
+.bt-co video{width:100%;height:100%;object-fit:cover}
+.bt-co p{position:absolute;left:4px;right:4px;top:38%;margin:0;text-align:center;font:700 13px system-ui;color:#ccc}
+.bt-co em{position:absolute;left:6px;top:4px;max-width:85%;font:700 11px system-ui;font-style:normal;background:#000a;border-radius:999px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview.pin[data-battle] .bt-co.a{pointer-events:auto}
+.bt-add{position:absolute;left:8px;top:calc(var(--pt) + var(--ph) - 100px);pointer-events:auto;background:#000b;color:#fff;border:1px solid #ffd54a;border-radius:999px;padding:6px 12px;font:800 12px system-ui}
+html .preview.pin[data-battle][data-quad] #stage,html .room[data-battle][data-quad] > .stagebox{height:calc(var(--ph) / 2) !important}
+[data-quad] .bt-opp{height:calc(var(--ph) / 2)}
 .bt-win{position:absolute;top:calc(var(--pt) + 4px);background:linear-gradient(90deg,#b7791f,#ecc94b);color:#1a1200;border-radius:999px;padding:3px 10px;font:900 12px system-ui;white-space:nowrap}
 .bt-win.a{left:6px}.bt-win.b{right:6px}
 .bt-top{position:absolute;top:calc(var(--pt) + var(--ph) - 66px);display:flex;gap:6px}
 .bt-top.a{left:8px}.bt-top.b{right:8px;flex-direction:row-reverse}
 .bt-top span{position:relative;width:30px;height:30px;border-radius:50%;background:#3a3550 center/cover;border:2px solid #ffd54a;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:800 13px system-ui}
 .bt-top b{position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);background:#ffd54a;color:#1a1200;border-radius:8px;padding:0 4px;font:900 9px system-ui}
-.bt-ui.co :is(.bt-win,.bt-top,.bt-bar,.bt-time,.bt-res,.bt-x2,.bt-mx,.bt-task,.bt-glove){display:none !important}
+.bt-ui.co :is(.bt-add,.bt-co,.bt-win,.bt-top,.bt-bar,.bt-time,.bt-res,.bt-x2,.bt-mx,.bt-task,.bt-glove){display:none !important}
 .bt-ui.co .bt-end{top:calc(var(--pt) + var(--ph) + 8px)}
 #coOne{position:fixed;right:10px;top:calc(62px + env(safe-area-inset-top));z-index:60;background:#0008;color:#fff;border:1px solid #fff5;border-radius:999px;padding:8px 13px;font:700 13px system-ui}
 #coOne.on{background:#fe2c55;border-color:#fe2c55}
@@ -22807,7 +22817,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     o.video.autoplay=true;o.video.muted=true;o.video.playsInline=true;o.video.setAttribute("playsinline","");
     opp=o;
     function on(track,pub,p){
-      var id=p&&p.identity;if(id!==side.uid&&id!==side.uid+":studio")return;
+      var id=p&&p.identity;if(id!==side.uid&&id!==side.uid+":studio"&&track.kind!=="audio")return;
       if(track.kind==="video"){
         if(id===side.uid&&o.studio)return;if(id!==side.uid)o.studio=true;
         track.attach(o.video);var pr=o.video.play();if(pr&&pr.catch)pr.catch(function(){});
@@ -22823,9 +22833,47 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     }catch(e){if(opp===o){o.failed=true;}}
   }
   document.addEventListener("click",function(){if(opp){try{opp.room.startAudio();}catch(e){}opp.audio.forEach(function(a){var p=a.play&&a.play();if(p&&p.catch)p.catch(function(){});});}},true);
+  /* 2 vs 2: each side can add one partner (a guest in that LIVE) under the streamer */
+  var who={};
+  function partner(room,uid){
+    if(!room||!room.remoteParticipants)return null;
+    var list=Array.from(room.remoteParticipants.values());if(room.localParticipant)list.push(room.localParticipant);
+    for(var i=0;i<list.length;i++){
+      var id=list[i].identity,tp=list[i].trackPublications;
+      if(!id||id===uid||id.indexOf(uid+":")===0||!tp)continue;
+      var pubs=Array.from(tp.values());
+      for(var j=0;j<pubs.length;j++)if(pubs[j].kind==="video"&&pubs[j].track&&!pubs[j].isMuted)return{id:id,track:pubs[j].track,name:list[i].name};
+    }
+    return null;
+  }
+  function label(g){
+    if(who[g.id])return who[g.id];
+    who[g.id]=g.name||"Partner";
+    if(LS.sb)LS.sb.from("profiles").select("display_name,username").eq("id",g.id).maybeSingle().then(function(r){if(r.data)who[g.id]=r.data.display_name||r.data.username||"Partner";},function(){});
+    return who[g.id];
+  }
+  function unhook(v){if(v&&v.__t){try{v.__t.detach(v);}catch(e){}v.__t=null;}}
+  function quad(b,el,me,he,running,co){
+    var mine=co?null:partner(b.host?LS.hostRoom:LS.viewRoom,me.uid),theirs=co?null:partner(opp&&opp.room,he.uid),on=!!(mine||theirs);
+    if(on){el.setAttribute("data-quad","1");el.style.setProperty("--ph",Math.round(Math.min(el.clientWidth*1.12,el.clientHeight-parseInt(el.style.getPropertyValue("--pt"),10)-190))+"px");}
+    else el.removeAttribute("data-quad");
+    [mine,theirs].forEach(function(g,i){
+      var box=ui.querySelector(".bt-co"+(i?".b":".a"));
+      if(!on){unhook(box.querySelector("video"));if(box.__k){box.textContent="";box.__k="";}return;}
+      var key=g?g.id:"empty";
+      if(box.__k!==key){
+        unhook(box.querySelector("video"));box.textContent="";box.__k=key;
+        if(g){var v=document.createElement("video");v.autoplay=true;v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");box.appendChild(v);box.appendChild(document.createElement("em"));}
+        else{var p=document.createElement("p");p.textContent=!i&&b.host?"＋ Add partner":"Waiting for partner";box.appendChild(p);}
+      }
+      if(g){var vid=box.querySelector("video");if(vid.__t!==g.track){unhook(vid);g.track.attach(vid);vid.__t=g.track;var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}
+        var em=box.querySelector("em"),t=label(g);if(em.textContent!==t)em.textContent=t;}
+    });
+    var add=ui.querySelector(".bt-add");if(add)add.style.display=running&&!co&&!mine&&!on?"":"none";
+  }
   function clear(){
-    if(ui){ui.remove();ui=null;}
-    [].forEach.call(document.querySelectorAll("[data-battle]"),function(e){e.removeAttribute("data-battle");});
+    if(ui){[].forEach.call(ui.querySelectorAll(".bt-co video"),unhook);ui.remove();ui=null;}
+    [].forEach.call(document.querySelectorAll("[data-battle]"),function(e){e.removeAttribute("data-battle");e.removeAttribute("data-quad");});
     leaveOpp();
   }
   function draw(){
@@ -22840,7 +22888,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     if(!ui||ui.parentNode!==el){
       if(ui)ui.remove();
       ui=document.createElement("div");ui.className="bt-ui";
-      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div><div class="bt-win a"></div><div class="bt-win b"></div><div class="bt-top a"></div><div class="bt-top b"></div><div class="bt-x2 a"></div><div class="bt-x2 b"></div><div class="bt-mx a"></div><div class="bt-mx b"></div><div class="bt-task"></div>'+(b.host?'<button type="button" class="bt-end">End battle</button>':'<button type="button" class="bt-glove">'+GLOVE+'<span></span></button>');
+      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div><div class="bt-win a"></div><div class="bt-win b"></div><div class="bt-co a"></div><div class="bt-co b"></div><div class="bt-top a"></div><div class="bt-top b"></div><div class="bt-x2 a"></div><div class="bt-x2 b"></div><div class="bt-mx a"></div><div class="bt-mx b"></div><div class="bt-task"></div>'+(b.host?'<button type="button" class="bt-add">＋ Add partner</button><button type="button" class="bt-end">End battle</button>':'<button type="button" class="bt-glove">'+GLOVE+'<span></span></button>');
       el.appendChild(ui);
       var task=ui.querySelector(".bt-task");
       task.onclick=function(e){e.stopPropagation();var gb=document.getElementById("giftBtn");if(!b.host&&gb)gb.click();};
@@ -22858,6 +22906,9 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
         else{glove.used=true;mine=Date.now()+30000;boostEnd[0]=mine;say("Glove on! Your gifts count 5 times for 30 seconds.");}
         draw();
       };
+      var invitePartner=function(e){e.stopPropagation();if(LS.inviteSheet)LS.inviteSheet();};
+      var add=ui.querySelector(".bt-add");if(add)add.onclick=invitePartner;
+      if(b.host)ui.querySelector(".bt-co.a").onclick=invitePartner;
       var end=ui.querySelector(".bt-end");
       if(end)end.onclick=async function(e){e.stopPropagation();end.disabled=true;var r=await LS.sb.rpc("battle_end",{p_stream:sid});if(r.error){say("Could not end it. Try again.");end.disabled=false;}else tick();};
     }
@@ -22901,6 +22952,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
       gb.lastChild.textContent=using?"Please wait…":ml?"Your gifts ×5 · "+ml+"s":!g.owner?"Glove: top 3 gifters or ❤️ "+((g.have||{}).likes||0)+"/5000":g.used?"Glove used":!g.unlocked?"Locked · needs 🍩 Doughnut":"Use your glove ×5";
     }
     if(oppKey!==he.room)joinOpp(he);
+    quad(b,el,me,he,running,co);
     var pane=ui.querySelector(".bt-opp");
     if(opp){
       if(opp.video.parentNode!==pane){pane.appendChild(opp.video);var p=opp.video.play();if(p&&p.catch)p.catch(function(){});}
