@@ -947,6 +947,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     if (!top) document.querySelectorAll(".room-top, .room .chip[data-layout], .room .layout-pip .pane.cam, .guests:not(.lay-side):not([data-gbl=panel]) .gslot, .preview.pin .layout-pip .pane.cam, #hostTop, #hostRank").forEach((e) => {
       const q = e.getBoundingClientRect(); if (q.height && q.width && q.bottom - rt < H * 0.6) top = Math.max(top, q.bottom - rt); });
     if (!top) top = H * 0.2;
+    if (document.documentElement.classList.contains("voice-room")) top = Math.round(H * 0.64); /* Voice chat: gifts play under the seats */
     const ZH = Math.max(150, Math.round(H - B - top - 6));
     const zone = document.createElement("div");
     zone.className = "gfx-zone";
@@ -19610,6 +19611,7 @@ window.addEventListener("hashchange",function(){shut();card(null)});
 html.voice-room #hostslots.guests,html.voice-room #hostslots.guests.host[data-gbl],html.voice-room .room>.guests,html.voice-room .room>.guests.lay-side{display:none !important}
 </style>
 <style id="tt-vfull1">
+html.voice-room .sx .camvid{transform:none !important}
 /* Voice chat: the round seats always fill the screen, whatever guest layout was chosen (never a small bordered box) */
 html.voice-room.voice-room .preview.pin.pin.pin:not([data-battle]) #stage#stage,html.voice-room.voice-room.voice-room.voice-room.voice-room .room:not([data-battle])>.stagebox.stagebox{position:absolute !important;left:0 !important;right:0 !important;top:0 !important;bottom:0 !important;width:100% !important;height:100% !important;border:0 !important;border-radius:0 !important}
 @media (max-aspect-ratio:3/4){html.voice-room.voice-room .preview.pin.pin.pin:not([data-battle]) #stage#stage video,html.voice-room.voice-room.voice-room.voice-room.voice-room .room:not([data-battle])>.stagebox.stagebox video{object-fit:cover !important}}
