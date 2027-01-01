@@ -22732,18 +22732,39 @@ html.gl-live .preview.pin{-webkit-user-select:none;user-select:none;-webkit-tap-
 html .preview.pin[data-battle][data-quad] #stage,html .room[data-battle][data-quad] > .stagebox{height:calc(var(--ph) / 2) !important}
 [data-quad] .bt-opp{height:calc(var(--ph) / 2)}
 .bt-win{position:absolute;top:calc(var(--pt) + 4px);background:linear-gradient(90deg,#b7791f,#ecc94b);color:#1a1200;border-radius:999px;padding:3px 10px;font:900 12px system-ui;white-space:nowrap}
-.bt-win{margin-top:38px}.bt-win.a{left:6px}.bt-win.b{right:6px}
-/* MingleDeck VS: one name plate for each player, around a gold VS in the middle */
-.bt-vs{position:absolute;left:4px;right:4px;top:calc(var(--pt) + var(--ph) / 2);height:0}
-.bt-vs span{position:absolute;width:calc(50% - 16px);height:27px;line-height:24px;font:800 13px/24px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000a;border:1.5px solid #ffd54a;box-sizing:border-box;border-radius:14px;padding:0 10px}
-.bt-vs span:nth-of-type(odd){left:0;background:linear-gradient(90deg,#e11d48,#7f1d4e)}
-.bt-vs span:nth-of-type(even){right:0;text-align:right;background:linear-gradient(270deg,#2563eb,#1e2a6b)}
-.bt-vs span:nth-of-type(-n+2){bottom:4px}
-.bt-vs span:nth-of-type(n+3){top:4px}
-.bt-vs span:empty{display:none}
-.bt-vs i{position:absolute;left:50%;top:-23px;margin-left:-20px;width:40px;height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff3b0,#f5b829 55%,#a86a08);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font:italic 900 19px system-ui;color:#0b1236}
-.bt-vs em{position:absolute;left:50%;top:-52px;transform:translateX(-50%);background:#0b1236e6;color:#ffd54a;border-radius:999px;padding:2px 10px;font:900 9px system-ui;font-style:normal;letter-spacing:1px;white-space:nowrap}
+.bt-win.a{left:6px}.bt-win.b{right:6px}
+/* MingleDeck battle: VS beside the timer, each player's points and name at the bottom of their box */
+.bt-n{display:none !important}
+body:has(.bt-ui) #moFab{top:calc(100px + env(safe-area-inset-top)) !important;bottom:auto !important}
+.bt-time{display:flex;align-items:center;gap:6px}
+.bt-time::before{content:"VS";width:22px;height:24px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff3b0,#f5b829 55%,#a86a08);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font:italic 900 10px system-ui;color:#0b1236}
+.bt-ui.co .bt-time{display:flex !important}
+.bt-p{position:absolute;width:50%;box-sizing:border-box;padding:0 4px;height:24px;top:calc(var(--pt) + var(--ph) - 27px);display:flex;align-items:center;justify-content:space-between;gap:4px}
+.bt-p.p0,.bt-p.p2{left:0}.bt-p.p1,.bt-p.p3{left:50%}
+[data-quad] .bt-p.p0,[data-quad] .bt-p.p1{top:calc(var(--pt) + var(--ph) / 2 - 27px)}
+.bt-p s{flex:none;text-decoration:none;height:22px;border-radius:999px;padding:0 8px 0 3px;display:flex;align-items:center;gap:4px;background:#000a;border:1px solid #ff3d71;font:800 12px system-ui}
+.bt-p.p1 s,.bt-p.p3 s{border-color:#2aa8ff}
+.bt-p s::before{content:"";width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#f5b829 60%,#a86a08)}
+.bt-p s:empty{display:none}
+.bt-p span{margin-left:auto;min-width:0;height:22px;display:flex;align-items:center;gap:5px;background:#000a;border-radius:999px;padding:0 9px 0 2px;font:700 12px system-ui}
+.bt-p span:empty{display:none}
+.bt-p span b{flex:none;width:18px;height:18px;border-radius:50%;background:#3a3550 center/cover;font:800 10px/18px system-ui;text-align:center}
+.bt-p span u{text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-quad] .bt-co em{display:none}
+[data-quad] .bt-top{top:calc(var(--pt) + var(--ph) + 6px)}
+[data-quad] .bt-task{top:calc(var(--pt) + var(--ph) + 42px)}
+[data-quad] .bt-end,[data-quad] .bt-glove{top:calc(var(--pt) + var(--ph) + 114px)}
+.bt-ui .bt-top{top:calc(var(--pt) + var(--ph) + 4px)}
+.bt-ui .bt-task{top:calc(var(--pt) + var(--ph) + 60px)}
+.bt-ui .bt-end,.bt-ui .bt-glove{top:calc(var(--pt) + var(--ph) + 104px)}
+.bt-feed{position:absolute;top:calc(var(--pt) + var(--ph) + 37px);width:50%;box-sizing:border-box;padding:0 6px;display:flex}
+.bt-feed.a{left:0}.bt-feed.b{right:0;justify-content:flex-end}
+.bt-feed span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,#000c,#0b1f4dcc);border:1px solid #ffd54a;border-radius:999px;padding:3px 10px;font:700 11px system-ui}
+.bt-ui.co :is(.bt-feed,.bt-res2){display:none !important}
+[data-quad] .bt-res{top:calc(var(--pt) + var(--ph) * .22)}
+[data-quad] .bt-ui .bt-res2{display:block}
+.bt-ui .bt-res2{display:none}
+[data-quad] .bt-ui .bt-res.bt-res2{top:calc(var(--pt) + var(--ph) * .72)}
 .bt-top{position:absolute;top:calc(var(--pt) + var(--ph) - 66px);display:flex;gap:6px}
 .bt-top.a{left:8px}.bt-top.b{right:8px;flex-direction:row-reverse}
 .bt-top span{position:relative;width:30px;height:30px;border-radius:50%;background:#3a3550 center/cover;border:2px solid #ffd54a;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:800 13px system-ui}
@@ -22872,23 +22893,32 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     var me=board&&board.sides&&board.sides[0];if(!me)return;
     var him=board.sides[1],all=guests(LS.hostRoom,me.uid),cur=partner(LS.hostRoom,me.uid,me.partner,opp&&opp.room,him.partner,him.uid);
     if(!all.length){if(LS.inviteSheet)LS.inviteSheet();return;}
-    var ov=sheet('<h4>Choose your partner</h4>'+all.map(function(g){var on=cur&&cur.id===g.id;return row(label(g),"",'<button type="button" class="bt-btn'+(on?' g':'')+'" data-p="'+esc(g.id)+'">'+(on?"Playing ✓":"Choose")+'</button><button type="button" class="bt-btn g" data-m="'+esc(g.id)+'" style="padding:10px 12px">Send ⇄</button>')}).join("")+'<button type="button" class="bt-btn g" data-new="1" style="width:100%;margin-top:10px;padding:13px">＋ Invite someone else</button>');
+    var theirs=partner(opp&&opp.room,him.uid,him.partner,LS.hostRoom,me.partner,me.uid);
+    var ov=sheet('<h4>Choose your partner</h4>'+all.map(function(g){var on=cur&&cur.id===g.id;return row(label(g),"",'<button type="button" class="bt-btn'+(on?' g':'')+'" data-p="'+esc(g.id)+'">'+(on?"Playing ✓":"Choose")+'</button><button type="button" class="bt-btn g" data-m="'+esc(g.id)+'" style="padding:10px 12px">'+(theirs?"Swap":"Send")+' ⇄</button>')}).join("")+'<button type="button" class="bt-btn g" data-new="1" style="width:100%;margin-top:10px;padding:13px">＋ Invite someone else</button>');
     ov.addEventListener("click",async function(ev){
       ev.stopPropagation();
       if(ev.target===ov){ov.remove();return;}
       if(ev.target.closest("[data-new]")){ov.remove();if(LS.inviteSheet)LS.inviteSheet();return;}
       var mv=ev.target.closest("[data-m]");
-      if(mv){ov.remove();var q=await LS.sb.rpc("battle_move_offer",{p_stream:LS.hostStreamId,p_user:mv.dataset.m});say(q.error?"Could not send. Try again.":"Sent. Waiting for the other streamer to accept…");return;}
+      if(mv){ov.remove();var q=await LS.sb.rpc("battle_move_offer",{p_stream:LS.hostStreamId,p_user:mv.dataset.m,p_back:theirs?theirs.id:null});say(q.error?"Could not send. Try again.":"Sent. Waiting for the other streamer to accept…");return;}
       var x=ev.target.closest("[data-p]");if(!x)return;ov.remove();
       var r=await LS.sb.from("streams").update({battle_partner:x.dataset.p}).eq("id",LS.hostStreamId);
       if(r.error){say("Could not save. Try again.");return;}
       me.partner=x.dataset.p;draw();
     });
   }
+  var pic={};
+  /* name plate: profile picture (or first letter) and name */
+  function plate(el,name,url){
+    var key=name?name+"|"+(url||""):"";if(el.__k===key)return;el.__k=key;el.textContent="";if(!name)return;
+    var face=document.createElement("b"),txt=document.createElement("u");
+    if(url)face.style.backgroundImage="url("+JSON.stringify(String(url))+")";else face.textContent=name.charAt(0).toUpperCase();
+    txt.textContent=name;el.appendChild(face);el.appendChild(txt);
+  }
   function label(g){
     if(who[g.id])return who[g.id];
     who[g.id]=g.name||"Partner";
-    if(LS.sb)LS.sb.from("profiles").select("display_name,username").eq("id",g.id).maybeSingle().then(function(r){if(r.data)who[g.id]=r.data.display_name||r.data.username||"Partner";},function(){});
+    if(LS.sb)LS.sb.from("profiles").select("display_name,username,avatar_url").eq("id",g.id).maybeSingle().then(function(r){if(r.data)pic[g.id]=r.data.avatar_url;if(r.data)who[g.id]=r.data.display_name||r.data.username||"Partner";},function(){});
     return who[g.id];
   }
   function unhook(v){if(v&&v.__t){try{v.__t.detach(v);}catch(e){}v.__t=null;}}
@@ -22897,7 +22927,10 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     if(on){el.setAttribute("data-quad","1");el.style.setProperty("--ph",Math.round(Math.min(el.clientWidth*1.12,el.clientHeight-parseInt(el.style.getPropertyValue("--pt"),10)-190))+"px");}
     else el.removeAttribute("data-quad");
     [mine,theirs].forEach(function(g,i){
-      var plate=ui.querySelectorAll(".bt-vs span")[i+2],nm=on&&g?label(g)+(!i&&b.host?" · change":""):"";if(plate&&plate.textContent!==nm)plate.textContent=nm;
+      var sd=i?he:me,theirPts=on&&g?Number((sd.people||{})[g.id])||0:0,nm=on&&g?label(g)+(!i&&b.host?" ⇄":""):"";
+      plate(ui.querySelector(".bt-p.p"+(i+2)+" span"),nm,g&&pic[g.id]);
+      ui.querySelector(".bt-p.p"+(i+2)+" s").textContent=on&&g&&!co?fmt(theirPts):"";
+      ui.querySelector(".bt-p.p"+i+" s").textContent=on&&!co?fmt(Math.max(0,sd.score-theirPts)):"";
       var box=ui.querySelector(".bt-co"+(i?".b":".a"));
       if(!on){unhook(box.querySelector("video"));if(box.__k){box.textContent="";box.__k="";}return;}
       var key=g?g.id:"empty";
@@ -22953,20 +22986,23 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     }
     var me=board.sides[0],he=board.sides[1],co=board.kind==="cohost";
     ui.classList.toggle("co",co);
-    var vs=ui.querySelector(".bt-vs");
-    if(!vs){vs=document.createElement("div");vs.className="bt-vs";vs.innerHTML="<span></span><span></span><span></span><span></span><i>VS</i><em></em>";ui.appendChild(vs);}
-    var names=vs.querySelectorAll("span"),tag=co?"FRIENDLY MATCH":"BATTLE";
-    [me,he].forEach(function(sd,i){var n=sd.name||"Streamer";if(names[i].textContent!==n)names[i].textContent=n;});
-    var em=vs.querySelector("em");if(em.textContent!==tag)em.textContent=tag;
+    if(!ui.querySelector(".bt-p"))[0,1,2,3].forEach(function(n){var d=document.createElement("div");d.className="bt-p p"+n;d.innerHTML="<s></s><span></span>";ui.appendChild(d);});
+    [me,he].forEach(function(sd,i){plate(ui.querySelector(".bt-p.p"+i+" span"),sd.name||"Streamer",sd.avatar);});
     var bar=ui.querySelectorAll(".bt-bar i");
     bar[0].textContent=fmt(me.score);bar[1].textContent=fmt(he.score);
     bar[0].style.flexGrow=me.score||1;bar[1].style.flexGrow=he.score||1;
     if(!me.score&&!he.score){bar[0].style.flexGrow=1;bar[1].style.flexGrow=1;}
     ui.querySelector(".bt-n.a").textContent=me.name;ui.querySelector(".bt-n.b").textContent=he.name;
-    ui.querySelector(".bt-time").textContent=running?"⚔️ "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0"):"⚔️ Finished";
+    ui.querySelector(".bt-time").textContent=co?"FRIENDLY":running?String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0"):"Finished";
     var ra=ui.querySelector(".bt-res.a"),rb=ui.querySelector(".bt-res.b");
     ra.textContent=running?"":me.score>he.score?"🏆 WIN":me.score<he.score?"LOSE":"DRAW";
     rb.textContent=running?"":he.score>me.score?"🏆 WIN":he.score<me.score?"LOSE":"DRAW";
+    if(!ui.querySelector(".bt-res2"))["a","b"].forEach(function(c){var r=document.createElement("div");r.className="bt-res bt-res2 "+c;ui.appendChild(r);var f=document.createElement("div");f.className="bt-feed "+c;ui.appendChild(f);});
+    ui.querySelector(".bt-res2.a").textContent=ra.textContent;ui.querySelector(".bt-res2.b").textContent=rb.textContent;
+    [me,he].forEach(function(sd,i){
+      var f=ui.querySelector(".bt-feed"+(i?".b":".a")),g=running&&sd.feed,ft=g?"\ud83c\udf81 "+g.name+" \u00b7 "+g.gift+(g.qty>1?" \u00d7"+g.qty:""):"";
+      if(f.__k!==ft){f.__k=ft;f.textContent="";if(ft){var chip=document.createElement("span");chip.textContent=ft;f.appendChild(chip);}}
+    });
     [me,he].forEach(function(sd,i){
       var c=i?".b":".a",w=ui.querySelector(".bt-win"+c),t="WIN x "+(sd.wins||0);if(w.textContent!==t)w.textContent=t;
       var box=ui.querySelector(".bt-top"+c),list=sd.top||[],key=JSON.stringify(list);if(box.__k===key)return;box.__k=key;box.textContent="";
@@ -23044,7 +23080,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
   var offered=0;
   function offer(o){
     offered=o.id;
-    var ov=sheet('<h4>⇄ New player for your team</h4><p style="margin:0 0 14px;color:#bbb;text-align:center">The other streamer wants to send <b>'+esc(o.name)+'</b> to your team.</p><div style="display:flex;gap:10px"><button type="button" class="bt-btn g" data-a="0" style="flex:1;padding:14px">No thanks</button><button type="button" class="bt-btn" data-a="1" style="flex:1;padding:14px">Accept</button></div>');
+    var ov=sheet('<h4>⇄ New player for your team</h4><p style="margin:0 0 14px;color:#bbb;text-align:center">The other streamer wants to send <b>'+esc(o.name)+'</b> to your team'+(o.back?' and take <b>'+esc(o.back)+'</b> in exchange':'')+'.</p><div style="display:flex;gap:10px"><button type="button" class="bt-btn g" data-a="0" style="flex:1;padding:14px">No thanks</button><button type="button" class="bt-btn" data-a="1" style="flex:1;padding:14px">Accept</button></div>');
     var timer=setTimeout(function(){ov.remove();},38000);
     ov.addEventListener("click",async function(e){
       var x=e.target.closest("[data-a]");if(!x)return;clearTimeout(timer);ov.remove();
