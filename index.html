@@ -24465,5 +24465,99 @@ document.head.appendChild(css);
   setInterval(function(){try{draw();}catch(e){}},500);
 })();
 </script>
+<style id="tt-accs">
+.pf-info #pname{cursor:pointer}
+.pf-info #pname::after{content:" \25BE";font-size:.75em}
+.acc-bg{position:fixed;inset:0;z-index:2147483600;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.acc-sh{width:100%;max-width:520px;max-height:75vh;overflow-y:auto;background:#1c1c1e;color:#fff;border-radius:20px 20px 0 0;padding:6px 18px calc(18px + env(safe-area-inset-bottom))}
+.acc-tt{position:relative;text-align:center;font-weight:800;font-size:17px;padding:14px 40px 8px}
+.acc-x{position:absolute;right:-6px;top:6px;width:38px;height:38px;border:0;background:none;color:#fff;font-size:20px}
+.acc-row{display:flex;align-items:center;gap:14px;width:100%;padding:10px 0;border:0;background:none;color:#fff;font:700 16px system-ui;text-align:left;cursor:pointer}
+.acc-av{flex:none;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#8b3cf7,#d6249f);display:flex;align-items:center;justify-content:center;font-size:21px;object-fit:cover}
+.acc-av.plus{background:#333;font-weight:400;font-size:28px}
+.acc-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-ck{color:#fe2c55;font-size:26px}
+.acc-card{margin:8px 16px 4px;padding:6px 14px;border-radius:16px;background:#1c1c1e;color:#fff}
+.acc-card b.h{display:block;padding:8px 0 2px;font-size:14px;color:#b5b5be}
+</style>
+<script id="tt-accsjs">
+(function(){
+  var L=window.LS;if(!L)return;
+  var KEY="sb-clxedhgoyjkeovbeioyj-auth-token",LIST="md.accounts",leaving=false,last=null;
+  function json(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+  function list(){var a=json(LIST);return Array.isArray(a)?a:[];}
+  function save(a){try{localStorage.setItem(LIST,JSON.stringify(a));}catch(e){}}
+  function current(){var s=json(KEY);return s&&s.refresh_token&&s.user?s:null;}
+  /* keep the newest sign-in of every account that was used on this phone */
+  function remember(){
+    if(leaving)return;
+    var s=current(),a=list();
+    if(!s){
+      if(last){save(a.filter(function(x){return x.id!==last;}));last=null;}
+      return;
+    }
+    var id=s.user.id,i=a.findIndex(function(x){return x.id===id;}),old=i<0?{}:a[i];
+    var p=L.myProfile&&L.myProfile.id===id?L.myProfile:null,m=s.user.user_metadata||{};
+    var e={id:id,name:(p&&p.username)||old.name||m.username||String(s.user.email||"account").split("@")[0],avatar:p?(p.avatar_url||""):(old.avatar||""),session:s};
+    if(i<0)a.push(e);else a[i]=e;
+    if(JSON.stringify(e)!==JSON.stringify(old))save(a);
+    last=id;
+  }
+  function live(){return document.documentElement.classList.contains("gl-live");}
+  function go(session){
+    leaving=true;
+    try{if(session)localStorage.setItem(KEY,JSON.stringify(session));else localStorage.removeItem(KEY);}catch(e){leaving=false;return;}
+    location.hash=session?"#/profile":"#/auth";location.reload();
+  }
+  function switchTo(id){
+    remember();
+    if(live()){if(L.toast)L.toast("End your live first.");return;}
+    var e=list().find(function(x){return x.id===id;});if(e)go(e.session);
+  }
+  function add(){
+    remember();
+    if(live()){if(L.toast)L.toast("End your live first.");return;}
+    var s=current();
+    /* only leave this account once it is safely in the list */
+    if(s&&!list().some(function(x){return x.id===s.user.id;})){if(L.toast)L.toast("Could not save this account on your phone.");return;}
+    go(null);
+  }
+  function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+  function button(cls){var b=el("button",cls);b.type="button";return b;}
+  function row(e,on){
+    var b=button("acc-row");b.setAttribute("data-acc",e.id);
+    var av;if(e.avatar){av=el("img","acc-av");av.alt="";av.src=e.avatar;}else av=el("span","acc-av",e.name.charAt(0).toUpperCase());
+    b.appendChild(av);b.appendChild(el("span","acc-nm",e.name));
+    if(on)b.appendChild(el("span","acc-ck","\u2713"));
+    return b;
+  }
+  function close(){var o=document.querySelector(".acc-bg");if(o)o.remove();}
+  function open(){
+    remember();close();
+    var me=L.user&&L.user.id,bg=el("div","acc-bg"),sh=el("div","acc-sh"),tt=el("div","acc-tt","Switch account"),x=button("acc-x");
+    x.textContent="\u2715";x.setAttribute("aria-label","Close");x.onclick=close;tt.appendChild(x);sh.appendChild(tt);
+    list().forEach(function(e){var b=row(e,e.id===me);b.onclick=function(){if(e.id===me)close();else switchTo(e.id);};sh.appendChild(b);});
+    var ad=button("acc-row");ad.id="accAdd";ad.appendChild(el("span","acc-av plus","+"));ad.appendChild(el("span","acc-nm","Add account"));ad.onclick=add;sh.appendChild(ad);
+    bg.appendChild(sh);bg.onclick=function(ev){if(ev.target===bg)close();};document.body.appendChild(bg);
+  }
+  document.addEventListener("click",function(ev){
+    if(L.user&&location.hash==="#/profile"&&ev.target.closest&&ev.target.closest(".pf-info #pname"))open();
+  });
+  /* on the log-in page: one tap to go back to a saved account */
+  function onAuth(){
+    var f=document.getElementById("af"),c=document.getElementById("accCard"),a=list();
+    if(!f||current()||!a.length){if(c)c.remove();return;}
+    var sig=a.map(function(e){return e.id;}).join();
+    if(c&&c.getAttribute("data-sig")===sig)return;
+    if(c)c.remove();
+    c=el("div","acc-card");c.id="accCard";c.setAttribute("data-sig",sig);c.appendChild(el("b","h","Your accounts (tap to go back)"));
+    a.forEach(function(e){var b=row(e,false);b.onclick=function(){go(e.session);};c.appendChild(b);});
+    var seg=document.getElementById("mode");(seg||f).parentNode.insertBefore(c,seg||f);
+  }
+  window.addEventListener("hashchange",close);
+  var s=current();last=s?s.user.id:null;
+  setInterval(function(){try{remember();onAuth();}catch(e){}},700);
+})();
+</script>
 </body>
 </html>
