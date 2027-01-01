@@ -10217,6 +10217,67 @@ async function openList(pl,uid){
   },800);
 })();
 </script>
+<style id="tt-lwarn">
+#lwBan{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:500px;box-sizing:border-box;z-index:205;display:flex;align-items:center;gap:12px;background:rgba(28,29,36,.95);color:#fff;border-radius:16px;padding:12px 14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none}
+#lwBan i{font-style:normal;font-size:22px}
+#lwFab{position:fixed;right:10px;top:230px;z-index:90;border:0;border-radius:999px;background:#b3261e;color:#fff;padding:9px 13px;font:700 13px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+</style>
+<script id="tt-lwarnjs">
+(function(){
+  var L=window.LS=window.LS||{};
+  var TEXT={alcohol:["🍺 Drinking or smoking","Drinking alcohol or smoking shown in this LIVE could harm your health. Do not copy it."],
+    nudity:["🔞 Nudity or sexual acts","Nudity and sexual acts are not allowed on MingleDeck LIVE. This LIVE may be ended."],
+    danger:["🔥 Dangerous act","Acts shown in this LIVE could cause serious injury. Do not try this."],
+    abuse:["🤬 Insults or bullying","Insults, bullying and hate are not allowed in this LIVE."],
+    age:["🧒 Child under 18","Children under 18 are not allowed to host or join this LIVE. This LIVE may be ended."],
+    rules:["📜 Rules","Please follow the MingleDeck rules. This LIVE may be ended."]};
+  var sid=null,last=null,can=false,checked=0,busy=false,timer=null;
+  function say(m){if(L.toast)L.toast(m);else alert(m)}
+  function liveId(){if(document.querySelector(".preview.pin"))return L.hostStreamId||null;var c=L.curLive;return c&&c.room&&c.room.isConnected?c.streamId:null}
+  function drop(id){var e=document.getElementById(id);if(e)e.remove()}
+  function show(kind){
+    if(!TEXT[kind])return;drop("lwBan");clearTimeout(timer);
+    var b=document.createElement("div");b.id="lwBan";b.setAttribute("role","alert");b.innerHTML="<i>⚠️</i><span></span>";
+    b.querySelector("span").textContent=TEXT[kind][1];document.body.appendChild(b);
+    timer=setTimeout(function(){drop("lwBan")},12000);
+  }
+  function sheet(){
+    var id=liveId();if(!id){say("Start a LIVE first.");return}
+    var o=document.createElement("div");o.id="lwSheet";
+    o.style.cssText="position:fixed;inset:0;z-index:330;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center";
+    var btn="width:100%;text-align:left;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#2a2c38;color:#fff;font:600 15px system-ui";
+    o.innerHTML='<div style="width:100%;max-width:520px;max-height:85vh;overflow:auto;background:#161823;color:#fff;border-radius:16px 16px 0 0;padding:16px;box-sizing:border-box;font-family:system-ui,sans-serif"><h3 style="margin:0 0 4px">⚠️ Safety warning</h3><p style="margin:0;opacity:.75;font-size:14px">Everyone in this LIVE will see it.</p>'
+      +Object.keys(TEXT).map(function(k){return'<button type="button" data-k="'+k+'" style="'+btn+'">'+TEXT[k][0]+'</button>'}).join("")
+      +'<button type="button" data-x="1" style="width:100%;margin-top:8px;padding:11px;border:0;background:transparent;color:#bbb;font-size:15px">Close</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener("click",async function(e){
+      e.stopPropagation();
+      if(e.target===o||e.target.closest("[data-x]")){o.remove();return}
+      var b=e.target.closest("[data-k]");if(!b||busy)return;busy=true;
+      try{var r=await L.sb.rpc("send_live_warning",{p_stream:id,p_kind:b.dataset.k});
+        if(r.error)say(/too_soon/.test(r.error.message||"")?"Wait a few seconds before the next warning.":"Could not send the warning.");
+        else{o.remove();show(b.dataset.k);if(typeof r.data==="number")last=r.data}
+      }catch(x){say("Could not send the warning.")}finally{busy=false}
+    });
+  }
+  L.warnSheet=sheet;
+  var polling=false;
+  async function tick(){
+    var id=liveId();
+    if(id!==sid){sid=id;last=null;can=false;checked=0;drop("lwBan");drop("lwFab")}
+    if(!id||!L.sb||polling)return;polling=true;
+    try{
+      var r=await L.sb.from("live_warnings").select("id,kind").eq("stream_id",id).order("id",{ascending:false}).limit(1);
+      if(!r.error&&sid===id){var w=r.data&&r.data[0];if(last===null)last=w?w.id:0;else if(w&&w.id>last){last=w.id;show(w.kind)}}
+      if(L.user&&!document.querySelector(".preview.pin")){
+        if(Date.now()-checked>30000){checked=Date.now();var a=await L.sb.rpc("is_admin"),m=await L.sb.rpc("is_stream_mod",{p_stream:id});can=(a&&a.data===true)||(m&&m.data===true)}
+        if(can&&sid===id){if(!document.getElementById("lwFab")){var f=document.createElement("button");f.type="button";f.id="lwFab";f.textContent="⚠️ Warn";f.onclick=sheet;document.body.appendChild(f)}}else drop("lwFab");
+      }else drop("lwFab");
+    }catch(e){}finally{polling=false}
+  }
+  setInterval(tick,3000);
+})();
+</script>
 <script>
 /* LIVE recordings: save my live to my account, then replay, download or post it. */
 (function () {
@@ -17240,6 +17301,7 @@ function menu(){
   var micOn=(document.getElementById("mic")||{}).textContent||"";
   ov.innerHTML='<div class="hmn-sh">'
    +'<button data-a="boxes"><span class="i">🔳</span>Multi-guest boxes</button>'
+   +'<button data-a="warn"><span class="i">⚠️</span>Safety warning</button>'
    +'<button data-a="stk"><span class="i">🏷️</span>Live sticker</button>'
    +'<button data-a="svc"><span class="i">💼</span>Service+</button>'
    +'<button data-a="flip"><span class="i">🔄</span>Flip camera</button>'
@@ -17252,7 +17314,7 @@ function menu(){
     var b=e.target.closest("button[data-a]");
     if(!b){if(e.target===ov)ov.remove();return}
     var a=b.dataset.a;ov.remove();
-    if(a==="boxes"){if(window.LS&&LS.boxesSheet)LS.boxesSheet()}else if(a==="stk"){if(window.LS&&LS.stickerSheet)LS.stickerSheet()}else if(a==="svc"){if(window.LS&&LS.serviceSheet)LS.serviceSheet()}else if(a==="flip")click("flip");else if(a==="mic")click("mic");else if(a==="view")click("pv");
+    if(a==="boxes"){if(window.LS&&LS.boxesSheet)LS.boxesSheet()}else if(a==="warn"){if(window.LS&&LS.warnSheet)LS.warnSheet()}else if(a==="stk"){if(window.LS&&LS.stickerSheet)LS.stickerSheet()}else if(a==="svc"){if(window.LS&&LS.serviceSheet)LS.serviceSheet()}else if(a==="flip")click("flip");else if(a==="mic")click("mic");else if(a==="view")click("pv");
     else if(a==="rank")click("hostRank");else if(a==="set")click("toolsfab");
   });
 }
