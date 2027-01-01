@@ -22721,7 +22721,13 @@ html.gl-live .preview.pin{-webkit-user-select:none;user-select:none;-webkit-tap-
 })();
 </script>
 <style id="tt-battle">
-.bt-ui.co :is(.bt-bar,.bt-time,.bt-res,.bt-x2,.bt-mx,.bt-task,.bt-glove){display:none !important}
+.bt-win{position:absolute;top:calc(var(--pt) + 4px);background:linear-gradient(90deg,#b7791f,#ecc94b);color:#1a1200;border-radius:999px;padding:3px 10px;font:900 12px system-ui;white-space:nowrap}
+.bt-win.a{left:6px}.bt-win.b{right:6px}
+.bt-top{position:absolute;top:calc(var(--pt) + var(--ph) - 66px);display:flex;gap:6px}
+.bt-top.a{left:8px}.bt-top.b{right:8px;flex-direction:row-reverse}
+.bt-top span{position:relative;width:30px;height:30px;border-radius:50%;background:#3a3550 center/cover;border:2px solid #ffd54a;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:800 13px system-ui}
+.bt-top b{position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);background:#ffd54a;color:#1a1200;border-radius:8px;padding:0 4px;font:900 9px system-ui}
+.bt-ui.co :is(.bt-win,.bt-top,.bt-bar,.bt-time,.bt-res,.bt-x2,.bt-mx,.bt-task,.bt-glove){display:none !important}
 .bt-ui.co .bt-end{top:calc(var(--pt) + var(--ph) + 8px)}
 #coOne{position:fixed;right:10px;top:calc(62px + env(safe-area-inset-top));z-index:60;background:#0008;color:#fff;border:1px solid #fff5;border-radius:999px;padding:8px 13px;font:700 13px system-ui}
 #coOne.on{background:#fe2c55;border-color:#fe2c55}
@@ -22834,7 +22840,7 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     if(!ui||ui.parentNode!==el){
       if(ui)ui.remove();
       ui=document.createElement("div");ui.className="bt-ui";
-      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div><div class="bt-x2 a"></div><div class="bt-x2 b"></div><div class="bt-mx a"></div><div class="bt-mx b"></div><div class="bt-task"></div>'+(b.host?'<button type="button" class="bt-end">End battle</button>':'<button type="button" class="bt-glove">'+GLOVE+'<span></span></button>');
+      ui.innerHTML='<div class="bt-bar"><i></i><i></i></div><div class="bt-opp"><p>Connecting…</p></div><div class="bt-time"></div><div class="bt-n a"></div><div class="bt-n b"></div><div class="bt-res a"></div><div class="bt-res b"></div><div class="bt-win a"></div><div class="bt-win b"></div><div class="bt-top a"></div><div class="bt-top b"></div><div class="bt-x2 a"></div><div class="bt-x2 b"></div><div class="bt-mx a"></div><div class="bt-mx b"></div><div class="bt-task"></div>'+(b.host?'<button type="button" class="bt-end">End battle</button>':'<button type="button" class="bt-glove">'+GLOVE+'<span></span></button>');
       el.appendChild(ui);
       var task=ui.querySelector(".bt-task");
       task.onclick=function(e){e.stopPropagation();var gb=document.getElementById("giftBtn");if(!b.host&&gb)gb.click();};
@@ -22866,6 +22872,13 @@ html body #hostBar .hb-sp #cohostfab{width:40px !important;height:40px !importan
     var ra=ui.querySelector(".bt-res.a"),rb=ui.querySelector(".bt-res.b");
     ra.textContent=running?"":me.score>he.score?"🏆 WIN":me.score<he.score?"LOSE":"DRAW";
     rb.textContent=running?"":he.score>me.score?"🏆 WIN":he.score<me.score?"LOSE":"DRAW";
+    [me,he].forEach(function(sd,i){
+      var c=i?".b":".a",w=ui.querySelector(".bt-win"+c),t="WIN x "+(sd.wins||0);if(w.textContent!==t)w.textContent=t;
+      var box=ui.querySelector(".bt-top"+c),list=sd.top||[],key=JSON.stringify(list);if(box.__k===key)return;box.__k=key;box.textContent="";
+      list.forEach(function(g,n){var d=document.createElement("span");d.title=g.name;
+        if(g.avatar)d.style.backgroundImage="url("+JSON.stringify(g.avatar)+")";else d.textContent=String(g.name).charAt(0).toUpperCase();
+        var r=document.createElement("b");r.textContent=n+1;d.appendChild(r);box.appendChild(d);});
+    });
     var eb=ui.querySelector(".bt-end");if(eb){eb.style.display=running?"":"none";eb.textContent=co?"End co-host":"End battle";}
     [".bt-x2.a",".bt-x2.b"].forEach(function(q,i){
       var x=ui.querySelector(q),s=Math.max(0,Math.ceil((boostEnd[i]-Date.now())/1000));
