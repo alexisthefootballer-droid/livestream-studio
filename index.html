@@ -4324,9 +4324,8 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
             o.loopVid.muted = false;
           }
           if (LS.mus) {
-            // music goes out as its own audio track so viewers always hear it, at full quality
-            try { musDest = actx.createMediaStreamDestination(); LS.mus.tap(musDest); } catch (e) { musDest = null; }
-            if (!musDest) LS.mus.tap(mixDest);
+            // music is mixed into the same sound line as the voice, so whoever hears the host hears the music
+            LS.mus.tap(mixDest);
           }
           audioOut = mixDest.stream.getAudioTracks()[0] || null;
         } catch (e) { audioOut = null; mixDest = null; }
@@ -4335,7 +4334,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         if (t.kind === "audio" && audioOut) continue;
         await room.localParticipant.publishTrack(t, t.kind === "video" ? { source: LK.Track.Source.Camera, videoEncoding: LS.videoEncoding(o.tools || LS.TOOLS_DEFAULT) } : { source: LK.Track.Source.Microphone });
       }
-      if (audioOut) await room.localParticipant.publishTrack(audioOut, { source: LK.Track.Source.Microphone });
+      if (audioOut) await room.localParticipant.publishTrack(audioOut, { source: LK.Track.Source.Microphone, dtx: false, red: false, audioPreset: { maxBitrate: 96000 } });
       if (musDest) {
         const mtk = musDest.stream.getAudioTracks()[0];
         let okm = false;
@@ -4642,6 +4641,9 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
           });
           const unblock = () => { if (audioBlocked) { audioBlocked = false; try { roomEl.startAudio(); } catch (e) { /* ignore */ } $$("audio", audioBox).forEach((a2) => a2.play && a2.play().catch(() => {})); } };
           v.addEventListener("click", unblock);
+          // any tap on the screen starts the sound, also on the chat and buttons
+          document.addEventListener("pointerup", unblock, true);
+          stops.push(() => document.removeEventListener("pointerup", unblock, true));
 
           async function connectRoom() {
             const token = await getToken(st.room_name, false);
