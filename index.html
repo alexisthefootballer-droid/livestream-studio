@@ -4888,7 +4888,8 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         sb.from("streams").select("id").eq("host_id", data.id).eq("is_live", true).gt("last_seen", new Date(Date.now() - 60000).toISOString()).limit(1),
       ]);
       if (dead) return;
-      const live = liveRes && liveRes.data && liveRes.data[0];
+      let live = liveRes && liveRes.data && liveRes.data[0];
+      if (live && !me) { try { const v = await sb.rpc("live_status_visible", { p_hosts: [data.id] }); if (!v.error && !(v.data || []).length) live = null; } catch (e) { /* ignore */ } if (dead) return; }
       body.innerHTML = `
         <span class="ring lg" style="--h:260">${LS.photo(data, 92)}</span>
         <h2>${esc(data.display_name || data.username)}</h2>
@@ -5922,7 +5923,9 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       { const ss = LS.getSettings ? await LS.getSettings() : null; if (ss && ss.notif_live === false) return; }
       const fset = await LS.myFollows();
       if (!fset.size) return;
-      const rows = (await liveRows()).filter((r) => fset.has(r.host_id) && r.host_id !== LS.user.id && !seen.has(r.id));
+      let rows = (await liveRows()).filter((r) => fset.has(r.host_id) && r.host_id !== LS.user.id && !seen.has(r.id));
+      if (!rows.length) return;
+      try { const v = await sb.rpc("live_status_visible", { p_hosts: rows.map((r) => r.host_id) }); if (!v.error && Array.isArray(v.data)) { const ok = new Set(v.data); rows = rows.filter((r) => ok.has(r.host_id)); } } catch (e) { /* ignore */ }
       if (!rows.length) return;
       await profs(rows.map((r) => r.host_id));
       rows.forEach((r) => {
@@ -19703,13 +19706,19 @@ setInterval(poll,4000);
 #gpOv .me img{width:100%;height:100%;object-fit:cover}
 #gpOv .me div{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #gpOv .gear,#gpOv .back{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#2b2c36;color:#fff;font-size:22px;padding:0}
-#gpOv .hr{display:flex;align-items:center;gap:12px;padding:14px 2px}
-#gpOv .hr b{flex:1;font-size:16px}
-#gpOv .sw{width:54px;height:32px;flex:none;border:0;border-radius:99px;background:#4a4b57;position:relative;padding:0}
-#gpOv .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+#gpOv .sh.ls{background:#fff;color:#111}
+#gpOv .hd{display:flex;align-items:center;border-bottom:1px solid #e5e5ea;margin:-6px -16px 6px;padding:0 8px 8px}
+#gpOv .hd b{flex:1;text-align:center;font-size:17px}
+#gpOv .hd i,#gpOv .hd .back{width:44px;height:44px;flex:none}
+#gpOv .hd .back{background:none;color:#111;font-size:32px}
+#gpOv .hr{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;background:none;color:inherit;font:400 15px system-ui,sans-serif;text-align:left;padding:14px 0}
+#gpOv .hr b{flex:1;font-weight:500}
+#gpOv .hr span{color:#8a8a92;white-space:nowrap}
+#gpOv .sw{width:54px;height:32px;flex:none;border:0;border-radius:99px;background:#d6d6db;position:relative;padding:0}
+#gpOv .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .2s}
 #gpOv .sw[aria-checked="true"]{background:#fe2c55}
 #gpOv .sw[aria-checked="true"]::after{left:25px}
-#gpOv .hint{color:#aaa;font-size:13px;padding:0 2px 18px}
+#gpOv .hint{color:#8a8a92;font-size:13px;padding:0 0 14px}
 #gpOv .tl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 #gpOv .tl button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;border-radius:16px;background:#2b2c36;color:#fff;padding:18px 4px 12px;font:600 13px system-ui,sans-serif}
 #gpOv .tl i{font-style:normal;font-size:28px;line-height:1}
@@ -19736,7 +19745,53 @@ function hear(on){
   mon=new Audio();mon.srcObject=new MediaStream([t]);
   var p=mon.play();if(p&&p.catch)p.catch(function(){LS.hearStop()});
 }
-function shut(){["gpOv","gpAsk"].forEach(function(id){var o=document.getElementById(id);if(o)o.remove()})}
+var WHO=[["everyone","Everyone"],["followers","Followers"],["friends","Friends"],["nobody","Only me"]],who=null;
+function whoName(v){return (WHO.filter(function(x){return x[0]===v})[0]||WHO[0])[1]}
+async function loadWho(){
+  if(!LS.sb||!LS.user)return "everyone";
+  var r=await LS.sb.from("user_settings").select("live_status_who").eq("user_id",LS.user.id).maybeSingle();
+  if(r.error)throw r.error;
+  return (r.data&&r.data.live_status_who)||"everyone";
+}
+function btn(cls,text){var b=el("button",cls,text);b.type="button";return b}
+function liveSettings(ov,main){
+  var st=el("div","sh ls");
+  function head(title,back){
+    st.textContent="";
+    var hd=el("div","hd"),bk=btn("back","\u2039");bk.setAttribute("aria-label","Back");bk.onclick=function(e){e.stopPropagation();back()};
+    hd.appendChild(bk);hd.appendChild(el("b",null,title));hd.appendChild(el("i"));st.appendChild(hd);
+  }
+  function first(){
+    head("LIVE settings",function(){ov.replaceChild(main,st)});
+    var r1=btn("hr"),v=el("span",null,(who?whoName(who):"\u2026")+" \u203A");r1.appendChild(el("b",null,"Who can see your LIVE status"));r1.appendChild(v);
+    r1.onclick=function(e){e.stopPropagation();pick()};st.appendChild(r1);
+    var r2=el("div","hr"),sw=btn("sw");sw.setAttribute("role","switch");sw.setAttribute("aria-label","Hear your voice");sw.setAttribute("aria-checked",String(!!mon));
+    sw.onclick=function(){hear(!mon);sw.setAttribute("aria-checked",String(!!mon))};
+    r2.appendChild(el("b",null,"Hear your voice"));r2.appendChild(sw);st.appendChild(r2);
+    st.appendChild(el("div","hint","Plug in wired earphones to hear yourself without an echo."));
+    if(!who)loadWho().then(function(x){who=x;v.textContent=whoName(x)+" \u203A"}).catch(function(){v.textContent="\u203A"});
+  }
+  function pick(){
+    head("Who can see your LIVE status",first);
+    st.appendChild(el("div","hint","Who sees that you are LIVE on your profile and gets your LIVE alerts."));
+    var err=el("div","hint");
+    WHO.forEach(function(o){
+      var b=btn("hr");b.appendChild(el("b",null,o[1]));b.appendChild(el("span",null,who===o[0]?"\u2713":""));
+      b.onclick=async function(e){
+        e.stopPropagation();err.textContent="Saving\u2026";
+        try{
+          var r=await LS.sb.from("user_settings").upsert({user_id:LS.user.id,live_status_who:o[0]},{onConflict:"user_id"});
+          if(r.error)throw r.error;
+          who=o[0];first();
+        }catch(x){err.textContent="Could not save. Check your internet and try again."}
+      };
+      st.appendChild(b);
+    });
+    st.appendChild(err);
+  }
+  first();return st;
+}
+function shut(){who=null;["gpOv","gpAsk"].forEach(function(id){var o=document.getElementById(id);if(o)o.remove()})}
 window.addEventListener("hashchange",shut);
 function ask(jb,host){
   var a=el("div");a.id="gpAsk";var bx=el("div","bx");
@@ -19758,17 +19813,7 @@ LS.guestPanel=function(jb){
   if(me.avatar_url){var im=el("img");im.src=me.avatar_url;im.alt="";av.appendChild(im)}else av.textContent=name.charAt(0).toUpperCase();
   top.appendChild(av);top.appendChild(el("div",null,name));
   var gear=el("button","gear","\u2699\uFE0F");gear.type="button";gear.setAttribute("aria-label","Settings");top.appendChild(gear);sh.appendChild(top);
-  gear.onclick=function(e){
-    e.stopPropagation();
-    var st=el("div","sh"),hd=el("div","me"),bk=el("button","back","\u2039");bk.type="button";bk.setAttribute("aria-label","Back");
-    bk.onclick=function(ev){ev.stopPropagation();ov.replaceChild(sh,st)};
-    hd.appendChild(bk);hd.appendChild(el("div",null,"Settings"));st.appendChild(hd);
-    var row=el("div","hr"),sw=el("button","sw");sw.type="button";sw.setAttribute("role","switch");sw.setAttribute("aria-label","Hear your voice");sw.setAttribute("aria-checked",String(!!mon));
-    sw.onclick=function(){hear(!mon);sw.setAttribute("aria-checked",String(!!mon))};
-    row.appendChild(el("b",null,"Hear your voice"));row.appendChild(sw);st.appendChild(row);
-    st.appendChild(el("div","hint","Plug in earphones first, or you will hear an echo."));
-    ov.replaceChild(st,sh);
-  };
+  gear.onclick=function(e){e.stopPropagation();ov.replaceChild(liveSettings(ov,sh),sh)};
   var tl=el("div","tl");
   [["gMicBtn","\uD83C\uDF99\uFE0F","Microphone"],["gCamBtn","\uD83D\uDCF7","Camera"]].forEach(function(t){
     var real=document.getElementById(t[0]);if(!real)return;
