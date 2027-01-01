@@ -23219,6 +23219,19 @@ function say(t){var m=ov&&ov.querySelector("#cmMsg");if(!m)return;m.textContent=
 function ctx(){var AC=window.AudioContext||window.webkitAudioContext;if(!ac)ac=new AC();ac.resume();return ac}
 function decode(a){return new Promise(function(ok,no){ctx().decodeAudioData(a,ok,no)})}
 function use(b,n){stop();buf=b;name=n;say("");paint()}
+/* keep the first 60 seconds of a long or big song, as a small WAV file (fades out at the end) */
+async function cut60(d){
+  var sr=32000,len=Math.min(d.duration,60),Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  var c=new Off(1,Math.max(1,Math.floor(len*sr)),sr),s=c.createBufferSource(),g=c.createGain();
+  s.buffer=d;s.connect(g);g.connect(c.destination);
+  if(d.duration>60){g.gain.setValueAtTime(1,len-2);g.gain.linearRampToValueAtTime(0,len)}
+  s.start();
+  var x=(await c.startRendering()).getChannelData(0),n=x.length,v=new DataView(new ArrayBuffer(44+n*2));
+  function w(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))}
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++){var y=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,y*32767,true)}
+  return new Blob([v.buffer],{type:"audio/wav"});
+}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fromFile(done){var i=document.createElement("input");i.type="file";i.accept="audio/*";i.style.display="none";document.body.appendChild(i);i.onchange=function(){var f=i.files&&i.files[0];i.remove();if(f)done(f)};i.click()}
 /* Sound list: MingleDeck's own sounds (uploaded by admins, free for everyone), or a file from the phone. */
@@ -23244,12 +23257,13 @@ function pick(){
     else if(k==="use"){msg.textContent="Loading sound\u2026";try{var f=await fetch(url(r));if(!f.ok)throw 0;use(await decode(await f.arrayBuffer()),r.title);close()}catch(x){msg.textContent="Could not load that sound."}}
     else if(k==="phone")fromFile(async function(f){msg.textContent="Loading sound\u2026";try{use(await decode(await f.arrayBuffer()),f.name.replace(/\.[a-z0-9]+$/i,""));close()}catch(x){msg.textContent="That sound file can't be played. Try another one."}});
     else if(k==="up")fromFile(async function(f){
-      if(f.size>5242880){msg.textContent="The file is too big. Use one under 5 MB.";return}
+      if(f.size>41943040){msg.textContent="The file is too big. Use one under 40 MB.";return}
       msg.textContent="Uploading\u2026";
       try{var d=await decode(await f.arrayBuffer()),secs=Math.max(1,Math.round(d.duration));
-        if(secs>60){msg.textContent="The sound is too long. Use 60 seconds or less.";return}
-        var ext=(f.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,""),path=crypto.randomUUID()+"."+ext;
-        var up=await sb.storage.from("sounds").upload(path,f,{contentType:f.type||"audio/mpeg"});if(up.error)throw up.error;
+        var body=f,type=f.type||"audio/mpeg",ext=(f.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,"");
+        if(d.duration>60.4||f.size>5242880){msg.textContent="Long song: keeping the first 60 seconds\u2026";body=await cut60(d);type="audio/wav";ext="wav";secs=Math.min(60,secs)}
+        var path=crypto.randomUUID()+"."+ext;
+        var up=await sb.storage.from("sounds").upload(path,body,{contentType:type});if(up.error)throw up.error;
         var title=(o.querySelector("input").value.trim()||f.name.replace(/\.[a-z0-9]+$/i,"")).slice(0,60);
         var ins=await sb.from("sounds").insert({title:title,path:path,seconds:secs});if(ins.error){await sb.storage.from("sounds").remove([path]);throw ins.error}
         o.querySelector("input").value="";msg.textContent="Uploaded. Everyone can use it now.";load()}
