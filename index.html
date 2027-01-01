@@ -22637,7 +22637,7 @@ setInterval(async function(){
   wrap();
   var l=L(),on=false;
   if(document.querySelector(".preview.pin"))on=host;
-  else{host=false;var m=location.hash.match(/#\/live\/([0-9a-f-]{36})/i),c=l&&l.curLive;
+  else{if(!(l&&l.hostStreamId))host=false;var m=location.hash.match(/#\/live\/([0-9a-f-]{36})/i),c=l&&l.curLive;
     if(m&&c&&c.streamId&&l.sb){var k=c.streamId;
       if(seen[k]===undefined){seen[k]=false;try{var r=await l.sb.from("streams").select("effect").eq("id",k).maybeSingle();seen[k]=!!JSON.parse((r.data&&r.data.effect)||"{}").voice}catch(e){delete seen[k]}}
       on=!!seen[k]}}
