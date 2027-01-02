@@ -3352,6 +3352,73 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
   const profileUrl = (name) => `${location.host}${location.pathname.replace(/index\.html$/, "")}#/u/${name}`;
 
   // shrink the chosen photo to a 256px square before uploading
+  /* move and zoom a photo inside the circle before it is saved */
+  const cropPhoto = (file) => new Promise((resolve) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.onload = () => {
+      const o = document.createElement("div");
+      o.id = "mdCrop";
+      o.style.cssText = "position:fixed;inset:0;z-index:2147483600;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 0 30px;user-select:none";
+      const V = Math.min(window.innerWidth, window.innerHeight - 220, 480), R = V - 32;
+      o.innerHTML = '<b style="font-size:18px">Move and zoom</b><canvas style="touch-action:none;cursor:grab;width:' + V + 'px;height:' + V + 'px"></canvas><div style="text-align:center;width:100%"><p style="color:#9a9aa3;margin:0 0 16px">Use two fingers to zoom. Drag to move.</p><div style="display:flex;gap:12px;padding:0 18px;max-width:480px;margin:0 auto"><button type="button" data-no style="flex:1;border:1px solid #3a3a42;background:none;color:#fff;border-radius:999px;padding:14px;font:600 16px inherit">Cancel</button><button type="button" data-yes class="btn big" style="flex:1;margin:0">Use photo</button></div></div>';
+      document.body.appendChild(o);
+      const c = o.querySelector("canvas"), x = c.getContext("2d"), d = window.devicePixelRatio || 1;
+      c.width = c.height = Math.round(V * d);
+      const cover = R / Math.min(img.width, img.height), min = R / Math.max(img.width, img.height), max = cover * 6;
+      let k = cover, px = 0, py = 0;
+      const keep = () => {
+        const mx = Math.max(0, (img.width * k - R) / 2), my = Math.max(0, (img.height * k - R) / 2);
+        px = Math.max(-mx, Math.min(mx, px)); py = Math.max(-my, Math.min(my, py));
+      };
+      const paint = (ctx, size, scale) => {
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, size, size);
+        const w = img.width * k * scale, h = img.height * k * scale;
+        ctx.drawImage(img, size / 2 - w / 2 + px * scale, size / 2 - h / 2 + py * scale, w, h);
+      };
+      const draw = () => {
+        keep(); paint(x, c.width, d);
+        x.fillStyle = "rgba(0,0,0,.6)"; x.beginPath(); x.rect(0, 0, c.width, c.height);
+        x.moveTo(c.width / 2 + R * d / 2, c.height / 2); x.arc(c.width / 2, c.height / 2, R * d / 2, 0, Math.PI * 2); x.fill("evenodd");
+        x.strokeStyle = "#fff"; x.lineWidth = 2 * d; x.beginPath(); x.arc(c.width / 2, c.height / 2, R * d / 2, 0, 7); x.stroke();
+      };
+      const zoom = (f, cx, cy) => {
+        const nk = Math.max(min, Math.min(max, k * f)), r = nk / k;
+        px = cx - (cx - px) * r; py = cy - (cy - py) * r; k = nk;
+      };
+      const pts = new Map();
+      const at = (e) => { const b = c.getBoundingClientRect(); return { x: e.clientX - b.left - V / 2, y: e.clientY - b.top - V / 2 }; };
+      c.addEventListener("pointerdown", (e) => { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } pts.set(e.pointerId, at(e)); });
+      c.addEventListener("pointermove", (e) => {
+        if (!pts.has(e.pointerId)) return;
+        const old = pts.get(e.pointerId), now = at(e);
+        if (pts.size === 1) { px += now.x - old.x; py += now.y - old.y; }
+        else if (pts.size === 2) {
+          const other = [...pts.entries()].find((p) => p[0] !== e.pointerId)[1];
+          const d0 = Math.hypot(old.x - other.x, old.y - other.y), d1 = Math.hypot(now.x - other.x, now.y - other.y);
+          px += (now.x - old.x) / 2; py += (now.y - old.y) / 2;
+          if (d0 > 0) zoom(d1 / d0, (now.x + other.x) / 2, (now.y + other.y) / 2);
+        }
+        pts.set(e.pointerId, now); draw();
+      });
+      const up = (e) => pts.delete(e.pointerId);
+      c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+      c.addEventListener("wheel", (e) => { e.preventDefault(); const p = at(e); zoom(e.deltaY < 0 ? 1.08 : 1 / 1.08, p.x, p.y); draw(); }, { passive: false });
+      const done = (blob) => { window.removeEventListener("hashchange", gone); o.remove(); URL.revokeObjectURL(url); resolve(blob); };
+      const gone = () => done(null);
+      window.addEventListener("hashchange", gone);
+      o.querySelector("[data-no]").addEventListener("click", () => done(null));
+      o.querySelector("[data-yes]").addEventListener("click", () => {
+        const out = document.createElement("canvas"); out.width = out.height = 512;
+        keep(); paint(out.getContext("2d"), 512, 512 / R);
+        out.toBlob((b) => done(b), "image/jpeg", 0.9);
+      });
+      draw();
+    };
+    img.src = url;
+  });
+  LS.cropPhoto = cropPhoto;
+
   const shrink = (file) => new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -3649,10 +3716,15 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     const pick = () => $("#efile", view).click();
     $("#ecam", view).addEventListener("click", pick);
     $("#echg", view).addEventListener("click", pick);
-    $("#efile", view).addEventListener("change", (e) => {
+    let cropped = null;
+    $("#efile", view).addEventListener("change", async (e) => {
       const f = e.target.files[0];
+      e.target.value = "";
       if (!f) return;
-      $("#epre", view).innerHTML = `<img class="av-img" style="width:116px;height:116px" src="${URL.createObjectURL(f)}" alt="">`;
+      const blob = await cropPhoto(f);
+      if (!blob) return;
+      cropped = blob;
+      $("#epre", view).innerHTML = `<img class="av-img" style="width:116px;height:116px" src="${URL.createObjectURL(blob)}" alt="">`;
     });
     $("#ecopy", view).addEventListener("click", async () => {
       const text = "https://" + $("#eurl", view).textContent;
@@ -3671,9 +3743,8 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         const by = parseInt($("#ey", view).value, 10), yr = new Date().getFullYear();
         if ($("#ey", view).value.trim() && !(by >= 1920 && by <= yr - 18)) { msg("Birth year must show an age of 18 or older."); return; }
         const upd = { display_name: $("#en", view).value.trim() || null, username, bio: $("#eb", view).value.trim() || null, links: link || null, country: $("#ec", view).value.trim() || null, birth_year: $("#ey", view).value.trim() ? by : null };
-        const file = $("#efile", view).files[0];
-        if (file) {
-          const blob = await shrink(file);
+        if (cropped) {
+          const blob = await shrink(cropped);
           const path = LS.user.id + "/avatar.jpg";
           const up = await withTimeout(sb.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg" }), 25000);
           if (up.error) { msg("Photo upload failed: " + up.error.message); return; }
