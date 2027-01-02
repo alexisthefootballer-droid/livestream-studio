@@ -24820,5 +24820,100 @@ html body #hostBar .hb-sp:empty{display:none}
   setInterval(place, 700);
 })();
 </script>
+<script id="md-pbg">
+/* Profile background: a full screen picture behind a profile. */
+(function () {
+  const LS = window.LS; if (!LS) return;
+  const css = document.createElement("style");
+  css.textContent = "html.md-bg body,html.md-bg #app{background:transparent!important}#mdBg{position:fixed;inset:0;z-index:-1;background:#0c0c12 center/cover no-repeat}html.md-bg #app{text-shadow:0 1px 3px rgba(0,0,0,.75)}#mdBgB{position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:60;white-space:nowrap;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:99px;padding:9px 14px;font:600 13px inherit}#mdBgS{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}#mdBgS div{width:100%;max-width:520px;margin:0 auto;background:#17171f;border-radius:20px 20px 0 0;padding:14px}#mdBgS button{display:block;width:100%;margin:8px 0;padding:15px;border:0;border-radius:14px;background:#24242f;color:#fff;font:600 16px inherit}";
+  document.head.appendChild(css);
+  const route = () => {
+    const h = location.hash;
+    if (h === "#/profile") return LS.user ? { mine: true, key: "me:" + LS.user.id, id: LS.user.id } : null;
+    const m = h.match(/^#\/u\/([^/?]+)/);
+    return m ? { mine: false, key: "u:" + m[1], name: decodeURIComponent(m[1]) } : null;
+  };
+  let key = null, url = null, busy = false;
+
+  function show() {
+    let bg = document.getElementById("mdBg");
+    if (url) {
+      if (!bg) { bg = document.createElement("div"); bg.id = "mdBg"; document.body.appendChild(bg); }
+      if (bg.dataset.u !== url) { bg.dataset.u = url; bg.style.backgroundImage = 'linear-gradient(rgba(8,8,14,.15),rgba(8,8,14,.4) 45%,rgba(8,8,14,.8)),url("' + url.replace(/["\\]/g, "") + '")'; }
+    } else if (bg) bg.remove();
+    document.documentElement.classList.toggle("md-bg", !!url);
+  }
+  async function tick() {
+    const r = route(), btn = document.getElementById("mdBgB");
+    if (!r || !LS.sb) { key = null; url = null; show(); if (btn) btn.remove(); return; }
+    if (r.mine && !btn) {
+      const app = document.getElementById("app");
+      if (app) { const b = document.createElement("button"); b.type = "button"; b.id = "mdBgB"; b.textContent = "🖼 Change background"; b.addEventListener("click", tap); app.appendChild(b); }
+    } else if (!r.mine && btn) btn.remove();
+    if (r.key !== key) {
+      key = r.key; url = null; show();
+      const want = key;
+      try {
+        const q = LS.sb.from("profiles").select("bg_url");
+        const res = await (r.mine ? q.eq("id", r.id) : q.eq("username", r.name)).maybeSingle();
+        if (key === want) { url = (res.data && res.data.bg_url) || null; show(); }
+      } catch (e) { if (key === want) key = null; }
+    }
+  }
+
+  const say = (t) => { const d = document.createElement("div"); d.className = "sp-toast"; d.style.zIndex = 2147483600; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+  function tap() {
+    if (busy) return;
+    if (!url) { pick(); return; }
+    const s = document.createElement("div"); s.id = "mdBgS";
+    s.innerHTML = '<div><button type="button" data-a="new">Choose a new picture</button><button type="button" data-a="del" style="color:#ff5a74">Remove background</button><button type="button" data-a="x">Cancel</button></div>';
+    s.addEventListener("click", (e) => {
+      const a = e.target.dataset && e.target.dataset.a;
+      if (!a && e.target !== s) return;
+      s.remove();
+      if (a === "new") pick(); else if (a === "del") save(null);
+    });
+    document.body.appendChild(s);
+  }
+  function pick() {
+    const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.id = "mdBgF"; f.hidden = true;
+    const old = document.getElementById("mdBgF"); if (old) old.remove();
+    f.addEventListener("change", () => { const x = f.files && f.files[0]; f.remove(); if (x) save(x); });
+    document.body.appendChild(f); f.click();
+  }
+  const resize = (file) => new Promise((res, rej) => {
+    const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob((b) => (b ? res(b) : rej(new Error("photo"))), "image/jpeg", 0.84);
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("photo")); };
+    im.src = u;
+  });
+  async function save(file) {
+    if (!LS.user) return;
+    const sb = LS.sb, uid = LS.user.id, path = uid + "/bg.jpg";
+    busy = true; say(file ? "Saving your background…" : "Removing…");
+    try {
+      let next = null;
+      if (file) {
+        const up = await sb.storage.from("avatars").upload(path, await resize(file), { upsert: true, contentType: "image/jpeg" });
+        if (up.error) throw up.error;
+        next = sb.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+      }
+      const r = await sb.from("profiles").update({ bg_url: next }).eq("id", uid);
+      if (r.error) throw r.error;
+      if (!file) sb.storage.from("avatars").remove([path]).then(() => {}, () => {});
+      if (key === "me:" + uid) { url = next; show(); }
+      say(file ? "Background saved" : "Background removed");
+    } catch (e) { say("Could not save. Try another picture or check your internet."); }
+    busy = false;
+  }
+  window.addEventListener("hashchange", () => setTimeout(tick, 30));
+  setInterval(tick, 600);
+})();
+</script>
 </body>
 </html>
