@@ -3118,7 +3118,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("Saving took too long. Check your internet and tap Save again.")), ms))]);
   const nice = (m) => {
     m = String(m || "");
-    if (/invalid login/i.test(m)) return "Wrong email or password."; if (/under_18/i.test(m)) return "Sorry, you must be 18 or older to create a MingleDeck account.";
+    if (/invalid login/i.test(m)) return "Wrong email, username or password."; if (/under_18/i.test(m)) return "Sorry, you must be 18 or older to create a MingleDeck account.";
     if (/already registered|already been registered/i.test(m)) return "That email already has an account. Log in instead.";
     if (/rate limit/i.test(m)) return "Too many tries. Wait a few minutes and try again.";
     if (/password/i.test(m) && /6/.test(m)) return "Use a password with at least 6 characters.";
@@ -3126,6 +3126,17 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     if (/email not confirmed/i.test(m)) return "Confirm your email first. Check your inbox for the link.";
     return m || "Something went wrong. Try again.";
   };
+  const isEmail = (v) => /^\S+@\S+\.\S+$/.test(v);
+  /* username log in goes through the server, so emails are never shown to the app */
+  async function nameCall(body) {
+    try {
+      const r = await fetch(SB_URL + "/functions/v1/username-login", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return { error: { message: d.error || "Something went wrong. Try again." } };
+      if (d.access_token) return await sb.auth.setSession({ access_token: d.access_token, refresh_token: d.refresh_token });
+      return { error: null };
+    } catch (e) { return { error: { message: "Could not connect. Check your internet and try again." } }; }
+  }
   const cleanName = (v) => String(v || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
   const photo = (pr, size) =>
     pr && pr.avatar_url
@@ -3163,17 +3174,24 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       $("#unwrap", view).classList.toggle("hidden", mode === "login"); $("#dobwrap", view).classList.toggle("hidden", mode === "login");
       $("#asub", view).textContent = mode === "signup" ? "Create account" : "Log in";
       $("#afw", view).classList.toggle("hidden", mode !== "login");
+      const ae = $("#ae", view), li = mode === "login";
+      ae.closest("label").firstChild.textContent = li ? "Email or username" : "Email";
+      ae.type = li ? "text" : "email";
+      ae.placeholder = li ? "you@example.com or username" : "you@example.com";
+      ae.autocomplete = li ? "username" : "email";
+      ae.setAttribute("autocapitalize", "none"); ae.setAttribute("spellcheck", "false");
       $("#ap", view).autocomplete = mode === "signup" ? "new-password" : "current-password";
       msg("");
     });
     $("#afp", view).addEventListener("click", async () => {
       const email = $("#ae", view).value.trim(), btn = $("#afp", view);
-      if (!/^\S+@\S+\.\S+$/.test(email)) { msg("Type your email above, then tap Forgot password."); $("#ae", view).focus(); return; }
+      const byName = !isEmail(email);
+      if (byName && !/^@?[a-zA-Z0-9_]{3,20}$/.test(email)) { msg("Type your email or username above, then tap Forgot password."); $("#ae", view).focus(); return; }
       btn.disabled = true; msg("Sending…", true);
       try {
-        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/?reset=1" });
+        const { error } = byName ? await nameCall({ action: "reset", username: email }) : await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/?reset=1" });
         if (error) { btn.disabled = false; msg(nice(error.message)); return; }
-        msg("If that email has an account, we sent it a link. Check your inbox and spam.", true);
+        msg(byName ? "If that account exists, we sent a link to its email. Check your inbox and spam." : "If that email has an account, we sent it a link. Check your inbox and spam.", true);
         setTimeout(() => { btn.disabled = false; }, 60000);
       } catch (err) { btn.disabled = false; msg("Could not send. Check your internet and try again."); }
     });
@@ -3201,7 +3219,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
           if (!data.session) { msg("Account created. Check your email for a confirmation link, then come back and log in.", true); return; }
           location.hash = "#/profile";
         } else {
-          const { error } = await sb.auth.signInWithPassword({ email, password });
+          const { error } = isEmail(email) ? await sb.auth.signInWithPassword({ email, password }) : await nameCall({ username: email, password });
           if (error) {
             if (/banned/i.test(String(error.message || ""))) {
               let info = null; try { const r = await sb.rpc("ban_info", { p_login: email }); info = r.data; } catch (x) { /* ignore */ }
