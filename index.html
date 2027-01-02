@@ -3046,6 +3046,9 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
   const { $, $$, esc, avatar } = LS;
   const SB_URL = "https://clxedhgoyjkeovbeioyj.supabase.co";
   const SB_KEY = "sb_publishable_tZlW4N46fRDHyafQpzy2TA_aCniI3kd";
+  /* read the address before the sign-in library clears it */
+  const fromReset = /type=recovery/.test(location.hash);
+  const deadLink = /[?&]reset=1/.test(location.search) && /error(_code)?=/.test(location.hash);
   const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
   LS.sb = sb;
   LS.user = null;
@@ -3064,8 +3067,41 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
     if (h === "#/profile" || h === "#/auth") window.dispatchEvent(new HashChangeEvent("hashchange"));
   }
 
+  function cleanAddress(hash) { try { history.replaceState(null, "", location.pathname + (hash || "")); } catch (e) { /* ignore */ } }
+  function resetBox(inner) {
+    let o = document.getElementById("mdReset");
+    if (!o) {
+      o = document.createElement("div"); o.id = "mdReset";
+      o.style.cssText = "position:fixed;inset:0;z-index:2147483600;background:#0c0c12;color:#fff;overflow:auto;padding:48px 18px";
+      document.body.appendChild(o);
+    }
+    o.innerHTML = '<div style="max-width:420px;margin:0 auto">' + inner + "</div>";
+    return o;
+  }
+  function newPasswordScreen(email) {
+    if (document.getElementById("mdReset")) return;
+    const o = resetBox('<h2 style="margin:0 0 6px">Choose a new password</h2><p style="color:#9a9aa3;margin:0 0 18px">' + esc(email || "") + '</p><form id="mdRf"><label class="field">New password<input id="mdP1" type="password" autocomplete="new-password" placeholder="at least 8 characters"></label><label class="field">Type it again<input id="mdP2" type="password" autocomplete="new-password"></label><div class="formmsg" id="mdRm" role="status"></div><button class="btn big" type="submit">Save new password</button></form>');
+    o.querySelector("#mdRf").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const a = o.querySelector("#mdP1").value, b = o.querySelector("#mdP2").value, m = o.querySelector("#mdRm"), btn = o.querySelector("button");
+      if (a.length < 8) { m.textContent = "Use at least 8 characters."; return; }
+      if (a !== b) { m.textContent = "The two passwords are not the same."; return; }
+      btn.disabled = true; m.textContent = "";
+      const { error } = await sb.auth.updateUser({ password: a });
+      if (error) { btn.disabled = false; m.textContent = /different|same/i.test(error.message) ? "Choose a different password from your old one." : "Could not save. Tap Forgot password to get a new link."; return; }
+      cleanAddress("#/profile");
+      resetBox('<h2>Password saved ✓</h2><p style="color:#9a9aa3">Use your new password on all your phones and laptop.</p><button class="btn big" type="button">Continue</button>').querySelector("button").addEventListener("click", () => location.reload());
+    });
+  }
+  if (deadLink) {
+    cleanAddress("#/auth");
+    resetBox('<h2>This link has expired</h2><p style="color:#9a9aa3">Go to Log in and tap Forgot password to get a new one.</p><button class="btn big" type="button">OK</button>').querySelector("button").addEventListener("click", () => document.getElementById("mdReset").remove());
+  }
+
   if (sb) {
+    sb.auth.onAuthStateChange((event, session) => { if (event === "PASSWORD_RECOVERY" && session) newPasswordScreen(session.user.email); });
     sb.auth.getSession().then(async ({ data }) => {
+      if (fromReset && data.session) newPasswordScreen(data.session.user.email);
       LS.user = data.session ? data.session.user : null;
       await loadProfile();
       refreshIfOnAccountScreen();
@@ -3112,6 +3148,7 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
         <label class="field" id="dobwrap">Date of birth (you must be 18 or older)<input id="adob" type="date" autocomplete="bday" max="2100-01-01"></label>
         <label class="field">Email<input id="ae" type="email" autocomplete="email" placeholder="you@example.com" required></label>
         <label class="field">Password<input id="ap" type="password" autocomplete="current-password" minlength="6" placeholder="at least 6 characters" required></label>
+        <div id="afw" class="hidden" style="text-align:right;margin:-4px 2px 10px"><button type="button" id="afp" style="background:none;border:0;color:#fe2c55;font:600 14.5px inherit;padding:6px 0">Forgot password?</button></div>
         <div class="formmsg" id="am" role="status"></div>
         <button class="btn big" type="submit" id="asub">Create account</button>
         <p style="text-align:center;color:#9a9aa3;font-size:13.5px;line-height:1.5;margin:16px 6px 0">By continuing, you agree to our <a href="/terms.html" target="_blank" rel="noopener" style="color:#fe2c55">Terms of Service</a> and confirm you have read our <a href="/privacy.html" target="_blank" rel="noopener" style="color:#fe2c55">Privacy Policy</a>.</p>
@@ -3125,8 +3162,20 @@ setTimeout(function(){clearInterval(iv);hide()},7000);})();</script></div>
       $$("#mode button", view).forEach((x) => x.classList.toggle("on", x === b));
       $("#unwrap", view).classList.toggle("hidden", mode === "login"); $("#dobwrap", view).classList.toggle("hidden", mode === "login");
       $("#asub", view).textContent = mode === "signup" ? "Create account" : "Log in";
+      $("#afw", view).classList.toggle("hidden", mode !== "login");
       $("#ap", view).autocomplete = mode === "signup" ? "new-password" : "current-password";
       msg("");
+    });
+    $("#afp", view).addEventListener("click", async () => {
+      const email = $("#ae", view).value.trim(), btn = $("#afp", view);
+      if (!/^\S+@\S+\.\S+$/.test(email)) { msg("Type your email above, then tap Forgot password."); $("#ae", view).focus(); return; }
+      btn.disabled = true; msg("Sending…", true);
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/?reset=1" });
+        if (error) { btn.disabled = false; msg(nice(error.message)); return; }
+        msg("If that email has an account, we sent it a link. Check your inbox and spam.", true);
+        setTimeout(() => { btn.disabled = false; }, 60000);
+      } catch (err) { btn.disabled = false; msg("Could not send. Check your internet and try again."); }
     });
     $("#af", view).addEventListener("submit", async (e) => {
       e.preventDefault();
