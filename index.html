@@ -7875,7 +7875,7 @@ window.LSQR=function(text){for(var t=2;t<=30;t++){try{var q=new Q(t,EC.M);q.addD
           const a = getS();
           if (!a.length) { body.innerHTML = `<div class="sp-empty">No searches yet.</div>`; return; }
           body.innerHTML = `<div class="sp-card" style="margin-top:14px">${a.map((t, i) => `<div class="sp-u"><b style="font-weight:500">🔍 ${esc(t)}</b><button type="button" data-i="${i}">Remove</button></div>`).join("")}</div>`;
-          body.appendChild(clearBtn(() => { setS([]); draw(); }));
+          body.appendChild(clearBtn(() => { setS([]); draw(); if (sb && LS.user) sb.from("search_log").delete().eq("user_id", LS.user.id).then(() => {}, () => {}); }));
           $(".sp-card", body).addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (!b) return; const x = getS(); x.splice(+b.dataset.i, 1); setS(x); draw(); });
         };
         draw(); return;
@@ -24693,5 +24693,114 @@ html body #hostBar .hb-sp{flex:0 0 auto !important}
 html body #hostBar .hb-sp:empty{display:none}
 }
 </style>
+<script id="md-trends">
+/* Search Trends: what people search on MingleDeck (totals only). */
+(function () {
+  const LS = window.LS; if (!LS || !LS.screens) return;
+  const S = LS.screens, esc = LS.esc;
+  const css = document.createElement("style");
+  css.textContent = "#mdTr{position:fixed;inset:0;z-index:2147483000;background:#0c0c12;color:#fff;overflow:auto;padding-bottom:40px}#mdTr .w{max-width:520px;margin:0 auto}#mdTr header{display:flex;align-items:center;gap:12px;padding:14px}#mdTr header button{background:none;border:0;color:#fff;font-size:24px}#mdTr h2{margin:0;font-size:20px}#mdTr p{margin:0 16px;color:#9a9aa3;font-size:13.5px;line-height:1.4}#mdTr .bt{display:flex;gap:10px;margin:14px 16px}#mdTr .bt button,.md-trgo{flex:1;background:#191827;border:0;color:#fff;border-radius:12px;padding:13px;font:600 14px inherit}#mdTr .tabs{display:flex;gap:8px;margin:0 16px 4px}#mdTr .tabs button{background:none;border:1px solid #34324a;border-radius:99px;padding:8px 15px;color:#b9b7c9;font:13px inherit}#mdTr .tabs button.on{background:linear-gradient(135deg,#fe3d74,#7c5cff);border-color:transparent;color:#fff;font-weight:700}#mdTr .row{display:flex;align-items:center;gap:10px;margin:0 16px;padding:13px 0;border-bottom:1px solid #22202f}#mdTr .row>div{flex:1;min-width:0}#mdTr .row b{display:block;font-size:15.5px;margin-bottom:4px;overflow-wrap:anywhere}#mdTr small{color:#8d8a9f;font-size:12.5px}#mdTr em{font-style:normal;color:#39d98a;margin-left:6px}#mdTr .sv{background:none;border:0;color:#b9b7c9;font-size:24px}#mdTr .sv.on{color:#ffc83d}#mdTr .cam{width:42px;height:42px;border-radius:50%;background:#23213a;border:0;font-size:18px;flex:none}#mdTr .none{padding:36px 24px;text-align:center;color:#9a9aa3;line-height:1.5}.md-trgo{display:block;width:calc(100% - 28px);margin:10px 14px 2px;text-align:left}";
+  document.head.appendChild(css);
+
+  const clean = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim().slice(0, 40).trim();
+  const ok = (t) => t.length >= 2 && t.indexOf("@") < 0 && !/[0-9]{6,}/.test(t);
+  async function log(t) {
+    t = clean(t);
+    if (!LS.sb || !LS.user || !ok(t)) return;
+    try { await LS.sb.from("search_log").insert({ term: t }); } catch (e) { /* already counted today */ }
+  }
+
+  let cap = null;
+  function open() {
+    if (!LS.sb || !LS.user) { location.hash = "#/auth"; return; }
+    const sb = LS.sb;
+    const o = document.createElement("div"); o.id = "mdTr";
+    o.innerHTML = '<div class="w"><header><button type="button" data-back aria-label="Back">←</button><h2>Search Trends</h2></header><p>See what people search for, then post about it.</p><div class="bt"><button type="button" data-view="analytics">📊 Analytics</button><button type="button" data-view="saved">⭐ Saved</button></div><div class="tabs"><button type="button" class="on" data-view="all">All</button><button type="button" data-view="gap">Content gap</button><button type="button" data-view="trend">Trending</button></div><div data-body><div class="none">Loading…</div></div></div>';
+    document.body.appendChild(o);
+    const body = o.querySelector("[data-body]");
+    let rows = [], saved = new Set(), view = "all", failed = false;
+    const close = () => { window.removeEventListener("hashchange", close); o.remove(); };
+    window.addEventListener("hashchange", close);
+
+    const rise = (r) => r.recent > r.previous ? (r.previous ? "▲ " + Math.round((r.recent - r.previous) * 100 / r.previous) + "%" : "▲ New") : "";
+    const row = (term, r) => '<div class="row"><div><b>' + esc(term) + '</b><small>' + (r ? "🔍 " + r.searches + " searches · " + r.videos + (r.videos === 1 ? " video" : " videos") + (rise(r) ? "<em>" + rise(r) + "</em>" : "") : "Not enough searches yet") + '</small></div><button type="button" class="sv' + (saved.has(term) ? " on" : "") + '" data-save="' + esc(term) + '" aria-label="Save">' + (saved.has(term) ? "★" : "☆") + '</button><button type="button" class="cam" data-cam="' + esc(term) + '" aria-label="Post a video">🎥</button></div>';
+    const none = (t) => '<div class="none">' + t + "</div>";
+
+    async function draw() {
+      o.querySelectorAll("[data-view]").forEach((b) => { if (b.parentNode.className === "tabs") b.classList.toggle("on", b.dataset.view === view); });
+      if (failed) { body.innerHTML = none("Could not load. Check your internet and try again."); return; }
+      if (view === "saved") {
+        const by = new Map(rows.map((r) => [r.term, r]));
+        body.innerHTML = saved.size ? [...saved].map((t) => row(t, by.get(t))).join("") : none("Nothing saved yet. Tap ☆ on a topic.");
+        return;
+      }
+      if (view === "analytics") {
+        body.innerHTML = none("Loading…");
+        const since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+        const [a, v] = await Promise.all([sb.from("search_log").select("term").eq("user_id", LS.user.id).gte("day", since).limit(1000), sb.from("videos").select("caption,views,likes_count").eq("user_id", LS.user.id).limit(500)]);
+        if (view !== "analytics") return;
+        const vids = (v.data || []).filter((x) => [...saved].some((t) => String(x.caption || "").toLowerCase().includes(t)));
+        const sum = (k) => vids.reduce((n, x) => n + (Number(x[k]) || 0), 0);
+        const line = (a1, b1) => '<div class="row"><div><small>' + a1 + '</small></div><b style="margin:0">' + b1 + "</b></div>";
+        body.innerHTML = line("Your searches (last 30 days)", (a.data || []).length) + line("Saved topics", saved.size) + line("Your videos on saved topics", vids.length) + line("Views on those videos", sum("views")) + line("Likes on those videos", sum("likes_count"));
+        return;
+      }
+      let list = rows.slice();
+      if (view === "gap") list = list.filter((r) => r.videos < 3);
+      if (view === "trend") list = list.filter((r) => r.recent > r.previous).sort((a, b) => (b.recent - b.previous) - (a.recent - a.previous));
+      body.innerHTML = list.length ? list.map((r) => row(r.term, r)).join("") : none("No topics yet. A topic shows here after at least 2 people search for it.");
+    }
+
+    o.addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-back")) { close(); return; }
+      if (b.dataset.view) { view = b.dataset.view; draw(); return; }
+      if (b.dataset.save) {
+        const t = b.dataset.save, on = saved.has(t);
+        b.disabled = true;
+        const r = on ? await sb.from("search_saved").delete().eq("user_id", LS.user.id).eq("term", t) : await sb.from("search_saved").insert({ term: t });
+        b.disabled = false;
+        if (r && r.error) return;
+        if (on) saved.delete(t); else saved.add(t);
+        draw(); return;
+      }
+      if (b.dataset.cam) {
+        const t = b.dataset.cam;
+        close(); cap = { t, at: Date.now() };
+        if (LS.openCreateSheet) LS.openCreateSheet(); else location.hash = "#/upload-video";
+      }
+    });
+
+    (async () => {
+      try {
+        const [a, s] = await Promise.all([sb.rpc("search_trends"), sb.from("search_saved").select("term").order("created_at", { ascending: false })]);
+        failed = !!(a.error || s.error);
+        rows = Array.isArray(a.data) ? a.data : [];
+        saved = new Set((Array.isArray(s.data) ? s.data : []).map((x) => x.term));
+      } catch (e) { failed = true; }
+      draw();
+    })();
+  }
+  LS.openTrends = open;
+
+  /* the search page is drawn by the router, so add to it after it appears */
+  const onSearch = () => /^#\/discover/.test(location.hash);
+  function place() {
+    /* put the chosen topic in the caption of the new post */
+    const c = cap && (document.getElementById("crCap") || document.getElementById("ucap"));
+    if (c) { if (Date.now() - cap.at < 600000 && !c.value) c.value = cap.t; cap = null; }
+    if (!onSearch() || document.querySelector(".md-trgo")) return;
+    const q = document.getElementById("q"), bar = q && q.closest(".searchbar");
+    if (!bar) return;
+    const go = document.createElement("button"); go.type = "button"; go.className = "md-trgo"; go.textContent = "📈 Search Trends  ›";
+    go.addEventListener("click", open);
+    bar.after(go);
+  }
+  const typed = (e) => { if (onSearch() && e.target && e.target.id === "q" && (e.type !== "keydown" || e.key === "Enter")) log(e.target.value); };
+  ["keydown", "search", "change"].forEach((n) => document.addEventListener(n, typed, true));
+  window.addEventListener("hashchange", () => setTimeout(place, 50));
+  setInterval(place, 700);
+})();
+</script>
 </body>
 </html>
